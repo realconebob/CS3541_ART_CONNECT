@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "602449853599",
+    "project_id": "art-connect-b3fa6",
+    "storage_bucket": "art-connect-b3fa6.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:602449853599:android:49f54692f1137dc2ae76aa",
+        "android_client_info": {
+          "package_name": "com.example.art_connect"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCsgNI3TuUy2mqZ6ewTyb7GmBS7hCJld0c"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
