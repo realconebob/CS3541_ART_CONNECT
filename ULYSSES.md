@@ -20,6 +20,7 @@ A Ulysses pact is a contract made now to protect from spurious future decisions.
 - Development Branch: Working but untested code changes should be merged into "dev", so that that they can be tested
 
 - Main Merging: Main must only ever merge dev, and only after the code in dev has been reasonably tested
+  - An exception may be granted to non-code changes, such as changes to this file or API credentials
 
 - Feature branches: New features must be developed in a separate feature branch
 
