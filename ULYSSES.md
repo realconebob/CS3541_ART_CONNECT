@@ -49,3 +49,5 @@ A Ulysses pact is a contract made now to protect from spurious future decisions.
   - Avoid nullable variables when possible
   - Do not use global variables
     - An exception may be made if and only if you can explain why there is no better way to do whatever you're trying to do without the use of a global
+  - Do not use [Magic Numbers](https://en.wikipedia.org/wiki/Magic_number_(programming))
+    - A number is not magical if its meaning immediately obvious
