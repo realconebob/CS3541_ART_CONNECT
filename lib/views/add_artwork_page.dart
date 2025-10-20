@@ -1,26 +1,21 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
 
-
-
-//these will be used later when we have to store the image data
-File? _imageFile;
-String imageTitle = '';
-String imageDescription = '';
-List<String> imageTags = [];
 //gemini 2.5 pro was used to format this layout and suggest widgets to use
 class AddArtworkPage extends StatefulWidget {
   const AddArtworkPage({super.key});
-  
 
   @override
   State<AddArtworkPage> createState() => _AddArtworkPageState();
-  
 }
 
 
 class _AddArtworkPageState extends State<AddArtworkPage> {
-
+  //these will be used later when we have to store the image data
+  File? _imageFile;
+  String imageTitle = '';
+  String imageDescription = '';
+  List<String> imageTags = [];
 
   @override
   Widget build(BuildContext context) {
@@ -30,8 +25,8 @@ class _AddArtworkPageState extends State<AddArtworkPage> {
         actions: [
           // This button triggers the post
           TextButton(
-            //update this to send the data to presenter when presenter is made
-            onPressed: null, 
+            // TODO: update this to send the data to presenter when presenter is made
+            onPressed: null,
             child: const Text(
               'POST',
               style: TextStyle(
@@ -47,11 +42,9 @@ class _AddArtworkPageState extends State<AddArtworkPage> {
         child: Padding(
           padding: const EdgeInsets.all(16.0),
           child: Form(
-            
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                
                 GestureDetector(
                   //this triggers the image selection
                   onTap: null, //update this as well
@@ -87,18 +80,15 @@ class _AddArtworkPageState extends State<AddArtworkPage> {
 
                 // --- Title Field ---
                 TextFormField(
-                  
                   decoration: const InputDecoration(
                     labelText: 'Title',
                     border: OutlineInputBorder(),
                   ),
-                
                 ),
                 const SizedBox(height: 16),
 
                 // --- Description Field ---
                 TextFormField(
-                  
                   decoration: const InputDecoration(
                     labelText: 'Description (Optional)',
                     border: OutlineInputBorder(),
@@ -110,9 +100,8 @@ class _AddArtworkPageState extends State<AddArtworkPage> {
 
                 // --- Tags Field ---
                 TextFormField(
-                  
                   decoration: const InputDecoration(
-                    labelText: 'Tags (comma seperated)',
+                    labelText: 'Tags (comma separated)',
                     hintText: 'e.g., painting, digital, watercolor',
                     border: OutlineInputBorder(),
                   ),
