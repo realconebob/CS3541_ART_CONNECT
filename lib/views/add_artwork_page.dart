@@ -3,12 +3,12 @@ import 'package:flutter/material.dart';
 
 
 
-
+//these will be used later when we have to store the image data
 File? _imageFile;
 String imageTitle = '';
 String imageDescription = '';
 List<String> imageTags = [];
-//gemini 2.5 pro was used to format this layout
+//gemini 2.5 pro was used to format this layout and suggest widgets to use
 class AddArtworkPage extends StatefulWidget {
   const AddArtworkPage({super.key});
   
