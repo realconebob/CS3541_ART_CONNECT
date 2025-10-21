@@ -14,46 +14,61 @@ class DatabaseAccess {
   String imageTitle = '';
   String imageDescription = '';
   List<String> imageTags = [];
+  List<ImageObject> imagesToReturn = [];
 
 
   //presenter calls this to get the data of a given image
 
-  ImageObject? search (String? imageId, String? title, List<String>? imageTags) {
+  List<ImageObject>? search (String? searchedImageId, String? searchedTitle, List<String>? searchedImageTags) {
 
-      List queryValues = [imageId, title, imageTags];
-      List<String> imageIdsToReturn = [];
+      
+      imagesToReturn = [];
+
+      //if all parameters are null, we return everything.
+      if (searchedImageId == '' && searchedTitle == '' && searchedImageTags == []) {
+        imagesToReturn = db.localImages;
+      }
 
           for (ImageObject image in db.localImages) {
              
-             if (imageId != null) {
-              if (image.imageId == imageId) {
-                imageIdsToReturn.add(image.imageId);
+             //this is our way to "break" if we find a match by any search parameter given
+              bool alreadyMatched = false;
+
+
+
+
+             if (searchedImageId != null && alreadyMatched == false) {
+              if (image.imageId == searchedImageId) {
+                imagesToReturn.add(image);
+                alreadyMatched = true;
                 }
               }
-              if (title != null) {
-             if (image.imageTitle  == title) {
-              imageIdsToReturn.add(image.imageId);
+              if (searchedTitle != null && alreadyMatched == false) {
+             if (image.imageTitle  == searchedTitle) {
+              imagesToReturn.add(image);
+              alreadyMatched = true;
              
                 }
               }
              
-             if (imageTags != null) {
-             for (int i = 0; i <= image.imageTags.length; i++) {
-              if (image.imageTags[i] == imageTags?[i]) {
-                imageIdsToReturn.add(image.imageId);
+             //check if the given image has been matched by a different parameter
+             if (searchedImageTags != null && alreadyMatched == false) {
+
+              //check if a previous tag has already matched as well as index < length
+              //this should hopefully save some computation for long lists of tags
+             for (int i = 0; i < image.imageTags.length && alreadyMatched == false; i++) {
+              if (image.imageTags[i] == searchedImageTags?[i]) {
+                imagesToReturn.add(image);
+                alreadyMatched = true;
+                
 
               }
              }
             }
+
           }
+          return imagesToReturn;
   }
-
-
-
-  
-
-
-
  } 
 
 
