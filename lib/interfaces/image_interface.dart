@@ -8,4 +8,6 @@ abstract interface class IImage {
   Map<String, List<String>> get getImageMetadata;
 
   File? get getImageFile;
+
+  // TODO: Consider setters
 }
