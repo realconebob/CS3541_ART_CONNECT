@@ -1,5 +1,4 @@
 import 'dart:io';
-import 'dart:nativewrappers/_internal/vm_shared/lib/collection_patch.dart';
 import 'package:art_connect/interfaces/image_interface.dart';
 
 class ImageObject implements IImage {
@@ -7,7 +6,9 @@ class ImageObject implements IImage {
   List<String> _tags;
   File _file;
 
-  // TODO: Make the constructor
+  ImageObject.internal(this._title, this._desc, this._id, this._tags, this._file);
+  ImageObject({required String title, required String desc, required String id, required List<String> tags, required File file}):
+    this.internal(title, desc, id, tags, file);
 
   @override String get getImageTitle => _title;
   @override String get getImageDesc => _desc;
