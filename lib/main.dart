@@ -7,7 +7,7 @@ import 'views/auth_gate.dart';
 // Need the main, which will run the app, providing the main stateless widget
 //
 Future<void> main() async{
-  WidgetsFlutterBinding.ensureInitialized;
+  WidgetsFlutterBinding.ensureInitialized();
 
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
@@ -33,7 +33,7 @@ class MyApp extends StatelessWidget {
       ),
       initialRoute: '/',
       routes: {
-        '/': (context) => const AuthGate(clientId:  'YOUR_GOOGLE_CLIENT_ID'), // Replace with your actual client ID
+        '/': (context) => const AuthGate(clientId:  'YOUR_GOOGLE_CLIENT_ID'), 
       },
     );
   }
