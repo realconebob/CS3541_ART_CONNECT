@@ -2,6 +2,8 @@ import 'dart:io';
 import 'package:art_connect/interfaces/image_interface.dart';
 import 'local_database_for_testing.dart';
 
+// TODO: Take a close look at what this file is actually trying to do so I can refactor it
+
 class DatabaseAccess {
 
   //we will upgrade this to firebase at some point

@@ -7,5 +7,5 @@ abstract interface class IImage {
   List<String> get getImageTags;
   Map<String, List<String>> get getImageMetadata;
 
-  File get getImageFile;
+  File? get getImageFile;
 }
