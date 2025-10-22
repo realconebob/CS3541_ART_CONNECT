@@ -2,12 +2,13 @@ import 'package:firebase_auth/firebase_auth.dart' hide EmailAuthProvider;
 import 'package:firebase_ui_auth/firebase_ui_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_ui_oauth_google/firebase_ui_oauth_google.dart';
-
+import 'HomePage.dart';
 
 
 class AuthGate extends StatelessWidget {
   const AuthGate({super.key, required this.clientId});
 
+  final Homepage _homePage = const Homepage();
   final String clientId;
 
   @override
@@ -51,12 +52,8 @@ class AuthGate extends StatelessWidget {
             },
           );
         }
-        return const Scaffold(
-          body: Center(
-            child: Text('You are logged in!'),
-          ),
-        );
-      }, 
+        return _homePage;
+      },
     );
   }
 }

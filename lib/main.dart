@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'firebase_options.dart';
-import 'auth_gate.dart';
+import 'views/auth_gate.dart';
 
 //
 // Need the main, which will run the app, providing the main stateless widget
