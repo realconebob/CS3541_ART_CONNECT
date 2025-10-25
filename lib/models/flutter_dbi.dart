@@ -3,11 +3,23 @@ import 'package:art_connect/interfaces/database_interface.dart';
 import 'package:art_connect/interfaces/image_interface.dart';
 import 'package:art_connect/interfaces/post_interface.dart';
 
-class FlutterDbi implements DBI{
+import 'package:cloud_firestore/cloud_firestore.dart';
+
+class FlutterDbi implements DBI {
+  final FirebaseFirestore _firebase = FirebaseFirestore.instance;
+
   @override
   bool addBlocked(List<IArtist> toBlock, {required String artistId}) {
-    // TODO: implement addBlocked
-    throw UnimplementedError();
+    // TODO: Figure out what needs to be done for error checking
+
+    for(IArtist curArtist in toBlock) {
+      _firebase.collection(artistId).add({
+        "timestamp": FieldValue.serverTimestamp(),
+        "artistId": curArtist.getArtistId
+      });
+    }
+
+    return true;
   }
 
   @override
