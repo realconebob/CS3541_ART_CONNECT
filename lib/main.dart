@@ -1,6 +1,7 @@
-import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'firebase_options.dart';
+
+import 'package:flutter/material.dart';
 import 'auth_gate.dart';
 
 //
@@ -8,21 +9,15 @@ import 'auth_gate.dart';
 //
 Future<void> main() async{
   WidgetsFlutterBinding.ensureInitialized;
-
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
   );
-
   runApp(const MyApp());
 }
 
-/// MyApp - the main stateless widget. It sets up the
-///views used in this simple application.
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
 
-  // This widget is the root of your application and launches the
-  // main view --> MyHomePage
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
