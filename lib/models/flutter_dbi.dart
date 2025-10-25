@@ -5,6 +5,18 @@ import 'package:art_connect/interfaces/post_interface.dart';
 
 class FlutterDbi implements DBI{
   @override
+  bool addBlocked(List<IArtist> toBlock, {required String artistId}) {
+    // TODO: implement addBlocked
+    throw UnimplementedError();
+  }
+
+  @override
+  bool addFollowing(List<IArtist> toFollow, {required String artistId}) {
+    // TODO: implement addFollowing
+    throw UnimplementedError();
+  }
+
+  @override
   Map<String, dynamic> getArtistAssocInfo({required String artistId}) {
     // TODO: implement getArtistAssocInfo
     throw UnimplementedError();
@@ -41,6 +53,48 @@ class FlutterDbi implements DBI{
   @override
   List<String> getRandomArtistIds({required int max}) {
     // TODO: implement getRandomArtistIds
+    throw UnimplementedError();
+  }
+
+  @override
+  bool modifyAssocData(String key, data, {required String artistId}) {
+    // TODO: implement modifyAssocData
+    throw UnimplementedError();
+  }
+
+  @override
+  bool removeBlocked(List<IArtist> toUnblock, {required String artistId}) {
+    // TODO: implement removeBlocked
+    throw UnimplementedError();
+  }
+
+  @override
+  bool removeFollowing(List<IArtist> toUnfollow, {required String artistId}) {
+    // TODO: implement removeFollowing
+    throw UnimplementedError();
+  }
+
+  @override
+  bool removeImages(List<IImage> toRemove, {required String artistId}) {
+    // TODO: implement removeImages
+    throw UnimplementedError();
+  }
+
+  @override
+  bool removePosts(List<IPost> toRemove, {required String artistId}) {
+    // TODO: implement removePosts
+    throw UnimplementedError();
+  }
+
+  @override
+  bool uploadImages(List<IImage> toAdd, {required String artistId}) {
+    // TODO: implement uploadImages
+    throw UnimplementedError();
+  }
+
+  @override
+  bool uploadPosts(List<IPost> toAdd, {required String artistId}) {
+    // TODO: implement uploadPosts
     throw UnimplementedError();
   }
 

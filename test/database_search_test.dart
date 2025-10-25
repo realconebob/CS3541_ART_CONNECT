@@ -1,15 +1,12 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:art_connect/interfaces/artist_interface.dart';
-import 'package:art_connect/interfaces/database_interface.dart';
 import 'package:art_connect/interfaces/image_interface.dart';
-import 'package:art_connect/interfaces/post_interface.dart';
 import 'package:art_connect/models/image_object.dart';
 import 'dart:io';
 
 /* TODO: I'm not sure what the point of this is. I've kept it in for posterity, but now that we have an actual database api this doesn't seem particularly necessary */
 
-class testingDB implements DBI {
+class testingDB {
   static final testingDB _instance = testingDB._();
   List<IImage> _localImages;
 
@@ -43,38 +40,8 @@ class testingDB implements DBI {
     return _instance;
   }
 
-  @override
-  Map<String, dynamic> getArtistAssocInfo({required String artistId}) {
-    throw UnimplementedError();
-  }
-
-  @override
-  List<IArtist> getBlocked({required String artistId}) {
-    throw UnimplementedError();
-  }
-
-  @override
-  List<IArtist> getFollowing({required String artistId}) {
-    throw UnimplementedError();
-  }
-
-  @override
-  List<IImage> getImages({required String artistId}) {
-    return _localImages;
-  }
-
-  @override DBI get getInstance => _instance;
-
-  @override
-  List<IPost> getPosts({required String artistId}) {
-    throw UnimplementedError();
-  }
-
-  @override
-  List<String> getRandomArtistIds({required int max}) {
-    throw UnimplementedError();
-  }
-
+  testingDB get getInstance => _instance;
+  List<IImage> get getImages => _localImages;
 }
 
 class DatabaseAccess {
@@ -95,10 +62,10 @@ class DatabaseAccess {
 
     //if all parameters are null, we return everything.
     if (searchedImageId == '' && searchedTitle == '' && searchedImageTags == []) {
-      imagesToReturn = db.getImages(artistId: "");
+      imagesToReturn = db.getImages;
     }
 
-    for (IImage image in db.getImages(artistId: "")) {
+    for (IImage image in db.getImages) {
       //this is our way to "break" if we find a match by any search parameter given
       bool alreadyMatched = false;
 
@@ -145,11 +112,11 @@ void main() {
 
   test('empty parameters should return all images', () {
     print('images to return: ${searcher.imagesToReturn}');
-    print(testDB.getImages(artistId: ""));
+    print(testDB.getImages);
 
     searcher.search('', '', []);
 
     print('images to return: ${searcher.imagesToReturn}');
-    expect(searcher.imagesToReturn, testDB.getImages(artistId: ""));
+    expect(searcher.imagesToReturn, testDB.getImages);
   });
 }
