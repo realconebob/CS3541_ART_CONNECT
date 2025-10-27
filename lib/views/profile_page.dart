@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'edit_profile_page.dart';
 
 class ProfilePage extends StatelessWidget {
   const ProfilePage({super.key});
@@ -32,7 +33,7 @@ class ProfilePage extends StatelessWidget {
 
             // Bio
             const Text(
-              'This is a short artist bio or description placeholder.',
+              'for a short artist bio placeholder.',
               textAlign: TextAlign.center,
               style: TextStyle(fontSize: 16, color: Colors.grey),
             ),
@@ -42,6 +43,11 @@ class ProfilePage extends StatelessWidget {
             ElevatedButton.icon(
               onPressed: () {
                 // TODO: navigate to EditProfilePage
+
+                Navigator.push(
+                 context,
+                  MaterialPageRoute(builder: (context) => const EditProfilePage()),
+                );
               },
               icon: const Icon(Icons.edit),
               label: const Text('Edit Profile'),
@@ -71,7 +77,7 @@ class ProfilePage extends StatelessWidget {
 
             const SizedBox(height: 25),
 
-            // Optional stats (you can skip this if not ready)
+            // mock stats
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
               children: const [
