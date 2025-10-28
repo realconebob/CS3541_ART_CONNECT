@@ -1,3 +1,4 @@
+import 'package:art_connect/views/add_artwork_page.dart';
 import 'package:flutter/material.dart';
 
 class Navbar extends StatelessWidget {
@@ -32,7 +33,9 @@ class Navbar extends StatelessWidget {
           ),
           IconButton(
             icon: const Icon(Icons.add_circle, color: Colors.white),
-            onPressed: () {},
+            onPressed: () {
+              
+            },
           ),
           IconButton(
             icon: const Icon(Icons.message_rounded, color: Colors.white),
