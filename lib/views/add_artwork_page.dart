@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
+import 'navBar.dart';
 
 //gemini 2.5 pro was used to format this layout and suggest widgets to use
 class AddArtworkPage extends StatefulWidget {
@@ -55,7 +56,7 @@ class _AddArtworkPageState extends State<AddArtworkPage> {
                       border: Border.all(color: Colors.grey[400]!),
                       borderRadius: BorderRadius.circular(8.0),
                     ),
-                    child:  _imageFile != null
+                    child: _imageFile != null
                         ? ClipRRect(
                             borderRadius: BorderRadius.circular(8.0),
                             child: Image.file(
@@ -63,7 +64,7 @@ class _AddArtworkPageState extends State<AddArtworkPage> {
                               fit: BoxFit.cover,
                             ),
                           )
-                          //we show this filler if _imageFile is null
+                        //we show this filler if _imageFile is null
                         : const Center(
                             child: Column(
                               mainAxisAlignment: MainAxisAlignment.center,
@@ -111,6 +112,7 @@ class _AddArtworkPageState extends State<AddArtworkPage> {
           ),
         ),
       ),
-    );
+      bottomNavigationBar: const Navbar(currentPage: 'Add Artwork'),
+    ); 
   }
 }
