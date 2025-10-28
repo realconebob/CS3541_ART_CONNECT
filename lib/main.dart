@@ -1,3 +1,4 @@
+import 'package:art_connect/views/add_artwork_page.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'firebase_options.dart';
 import 'package:flutter/material.dart';
@@ -26,9 +27,11 @@ class MyApp extends StatelessWidget {
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
         useMaterial3: true,
       ),
+      
       initialRoute: '/',
       routes: {
-        '/': (context) => const AuthGate(clientId:  'YOUR_GOOGLE_CLIENT_ID'), 
+        '/': (context) => const AuthGate(clientId:  'YOUR_GOOGLE_CLIENT_ID'),
+        '/add': (context) => const AddArtworkPage(),
       },
     );
   }
