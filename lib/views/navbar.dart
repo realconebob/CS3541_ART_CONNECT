@@ -1,10 +1,29 @@
 import 'package:flutter/material.dart';
+import '/views/HomePage.dart';
+import '/views/search_page.dart';
+import '/views/add_artwork_page.dart';
+import '/views/profile_page.dart';
+// Note: You will need to create a 'dm_page.dart' for the message icon to work
 
 class Navbar extends StatelessWidget {
-  const Navbar({super.key});
+  /// Add this 'currentPage' field. This will tell the navbar which page it's on.
+  /// We will pass "Home", "Search", "Profile", etc. from each page.
+  final String currentPage;
+  
+  const Navbar({
+    super.key,
+    required this.currentPage,
+  });
 
   @override
   Widget build(BuildContext context) {
+    // These boolean flags will check which page is active
+    final bool isHome = currentPage == 'Home';
+    final bool isSearch = currentPage == 'Search';
+    final bool isAdd = currentPage == 'Add';
+    final bool isMessages = currentPage == 'Messages';
+    final bool isProfile = currentPage == 'Profile';
+
     return Container(
       height: 60,
       decoration: BoxDecoration(
@@ -17,32 +36,71 @@ class Navbar extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
         children: [
+          // --- HOME ICON ---
           IconButton(
-            icon: const Icon(Icons.home, color: Colors.white),
-            onPressed: () {},
-          ),
-          IconButton(
-            icon: const Icon(Icons.search, color: Colors.white),
+            // Use a ternary operator to change color if active
+            icon: Icon(Icons.home, color: isHome ? Colors.white : Colors.white70),
             onPressed: () {
-                showSearch(
-                context: context, 
-                delegate: CustomSearchDelegate(),
+              // Only navigate if NOT already on this page
+              if (!isHome) {
+                Navigator.pushReplacement(
+                  context,
+                  MaterialPageRoute(builder: (context) => const Homepage()),
+                );
+              }
+            },
+          ),
+          
+          // --- SEARCH ICON ---
+          IconButton(
+            icon: Icon(Icons.search, color: isSearch ? Colors.white : Colors.white70),
+            onPressed: () {
+              if (!isSearch) {
+                Navigator.pushReplacement(
+                  context,
+                  MaterialPageRoute(builder: (context) => const SearchPage()),
+                );
+              }
+            },
+          ),
+
+          // --- ADD ARTWORK ICON ---
+          IconButton(
+            icon: Icon(Icons.add_circle, color: isAdd ? Colors.white : Colors.white70),
+            onPressed: () {
+              // "Add" is a pop-up action, so we use 'push' (not 'pushReplacement')
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => const AddArtworkPage()),
               );
             },
           ),
+
+          // --- MESSAGES ICON ---
           IconButton(
-            icon: const Icon(Icons.add_circle, color: Colors.white),
+            icon: Icon(Icons.message_rounded, color: isMessages ? Colors.white : Colors.white70),
             onPressed: () {
-             Navigator.pushNamed(context, '/add');
+              // TODO: Create a 'DmPage' and link it here
+              // if (!isMessages) {
+              //   Navigator.pushReplacement(
+              //     context,
+              //     MaterialPageRoute(builder: (context) => const DmPage()),
+              //   );
+              // }
             },
           ),
+
+          // --- PROFILE ICON ---
           IconButton(
-            icon: const Icon(Icons.message_rounded, color: Colors.white),
-            onPressed: () {},
-          ),
-          IconButton(
-            icon: const Icon(Icons.account_circle, color: Colors.white),
-            onPressed: () {},
+            icon: Icon(Icons.account_circle, color: isProfile ? Colors.white : Colors.white70),
+            onPressed: () {
+              if (!isProfile) {
+                Navigator.pushReplacement(
+                  context,
+                  MaterialPageRoute(builder: (context) => const ProfilePage()),
+                );
+              }
+            },
           ),
         ],
       ),
@@ -50,66 +108,5 @@ class Navbar extends StatelessWidget {
   }
 }
 
-class CustomSearchDelegate extends SearchDelegate{
-
-  List<String> searchHistory = [];
-
-  @override
-  List<Widget>? buildActions(BuildContext context) {
-    return[
-      IconButton(
-        onPressed: (){
-          query = '';
-        },
-        icon: Icon(Icons.clear),
-      ),
-    ];
-  }
-
-  @override
-  Widget? buildLeading(BuildContext context) {
-    return IconButton(
-      onPressed: () {
-        close(context, null);
-      },
-      icon: Icon(Icons.arrow_back),
-    );
-  }
-
-  @override
-  Widget buildResults(BuildContext context) {
-    List<String> matchQuery = [];
-    for(var history in searchHistory){
-      if (history.toLowerCase().contains(query.toLowerCase())){
-        matchQuery.add(history);
-      }
-    }
-    return ListView.builder(
-      itemCount: matchQuery.length,
-      itemBuilder: (context, index) {
-        var result = matchQuery[index];
-        return ListTile(title: Text(result));
-      },
-    );
-  }
-
-  @override
-  Widget buildSuggestions(BuildContext context) {
-    List<String> matchQuery = [];
-
-    for(var history in searchHistory) {
-      if(history.toLowerCase().contains(query.toLowerCase())){
-        matchQuery.add(history);
-      }
-    }
-    return ListView.builder(
-      itemCount: matchQuery.length,
-      itemBuilder: (context, index) {
-        var result = matchQuery[index];
-        return ListTile(title: Text(result));
-      },
-    );
-  }
-}
-
-
+// You can REMOVE the CustomSearchDelegate class from this file.
+// It's no longer needed because we are navigating to 'search_page.dart' instead.
