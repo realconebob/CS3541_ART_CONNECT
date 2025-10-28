@@ -6,6 +6,9 @@ import 'package:art_connect/models/security.dart';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 
+// Use the docs
+// https://firebase.google.com/docs/firestore/manage-data/add-data
+
 enum FFDBIDocs {
   // DO NOT EVER EDIT THESE STRINGS. IT *WILL* BREAK THE DATABASE!
     // IN GENERAL, DO NOT EDIT STRINGS IN THIS FILE ONCE A COMMIT HAS BEEN MADE. IT WILL BREAK THINGS
@@ -32,13 +35,13 @@ class FlutterFireDBI implements DBI {
   }
 
   @override
-  bool addBlocked(List<IArtist> toBlock, {required String artistId}) {
-    if(!_secgate.checkAuth(artistId)) return false;
+  bool addBlocked(List<IArtist> toBlock, {required IArtist target}) {
+    if(!_secgate.checkAuth(target)) return false;
     // TODO: Check to see that firebase is active / can be reached
 
     for(IArtist curArtist in toBlock) {
       _firebase
-        .collection(artistId)
+        .collection(target.getArtistId)
         .doc(FFDBIDocs.blockedUsers.toString())
         .update({
           "entries":
@@ -68,8 +71,8 @@ class FlutterFireDBI implements DBI {
   }
 
   @override
-  bool addFollowing(List<IArtist> toFollow, {required String artistId}) {
-    if(!_secgate.checkAuth(artistId)) return false;
+  bool addFollowing(List<IArtist> toFollow, {required IArtist target}) {
+    if(!_secgate.checkAuth(target)) return false;
 
 
 
@@ -77,40 +80,39 @@ class FlutterFireDBI implements DBI {
   }
 
   @override
-  Map<String, dynamic>? getArtistAssocInfo({required String artistId}) {
+  Map<String, dynamic>? getArtistAssocInfo({required IArtist target}) {
     // TODO: implement getArtistAssocInfo
-    if(!_secgate.checkAuth(artistId)) return null;
+    if(!_secgate.checkAuth(target)) return null;
     throw UnimplementedError();
   }
 
   @override
-  List<IArtist>? getBlocked({required String artistId}) {
+  List<IArtist>? getBlocked({required IArtist target}) {
     // TODO: implement getBlocked
-    if(!_secgate.checkAuth(artistId)) return null;
+    if(!_secgate.checkAuth(target)) return null;
     throw UnimplementedError();
   }
 
   @override
-  List<IArtist>? getFollowing({required String artistId}) {
+  List<IArtist>? getFollowing({required IArtist target}) {
     // TODO: implement getFollowing
-    if(!_secgate.checkAuth(artistId)) return null;
+    if(!_secgate.checkAuth(target)) return null;
     throw UnimplementedError();
   }
 
   @override
-  List<IImage>? getImages({required String artistId}) {
+  List<IImage>? getImages({required IArtist target}) {
     // TODO: implement getImages
-    if(!_secgate.checkAuth(artistId)) return null;
+    if(!_secgate.checkAuth(target)) return null;
     throw UnimplementedError();
   }
 
-  @override
-  DBI get getInstance => _instance;
+  static DBI get getInstance => _instance;
 
   @override
-  List<IPost>? getPosts({required String artistId}) {
+  List<IPost>? getPosts({required IArtist target}) {
     // TODO: implement getPosts
-    if(!_secgate.checkAuth(artistId)) return null;
+    if(!_secgate.checkAuth(target)) return null;
     throw UnimplementedError();
   }
 
@@ -121,51 +123,51 @@ class FlutterFireDBI implements DBI {
   }
 
   @override
-  bool modifyAssocData(String key, data, {required String artistId}) {
+  bool modifyAssocData(String key, data, {required IArtist target}) {
     // TODO: implement modifyAssocData
-    if(!_secgate.checkAuth(artistId)) return false;
+    if(!_secgate.checkAuth(target)) return false;
     throw UnimplementedError();
   }
 
   @override
-  bool removeBlocked(List<IArtist> toUnblock, {required String artistId}) {
+  bool removeBlocked(List<IArtist> toUnblock, {required IArtist target}) {
     // TODO: implement removeBlocked
-    if(!_secgate.checkAuth(artistId)) return false;
+    if(!_secgate.checkAuth(target)) return false;
     throw UnimplementedError();
   }
 
   @override
-  bool removeFollowing(List<IArtist> toUnfollow, {required String artistId}) {
+  bool removeFollowing(List<IArtist> toUnfollow, {required IArtist target}) {
     // TODO: implement removeFollowing
-    if(!_secgate.checkAuth(artistId)) return false;
+    if(!_secgate.checkAuth(target)) return false;
     throw UnimplementedError();
   }
 
   @override
-  bool removeImages(List<IImage> toRemove, {required String artistId}) {
+  bool removeImages(List<IImage> toRemove, {required IArtist target}) {
     // TODO: implement removeImages
-    if(!_secgate.checkAuth(artistId)) return false;
+    if(!_secgate.checkAuth(target)) return false;
     throw UnimplementedError();
   }
 
   @override
-  bool removePosts(List<IPost> toRemove, {required String artistId}) {
+  bool removePosts(List<IPost> toRemove, {required IArtist target}) {
     // TODO: implement removePosts
-    if(!_secgate.checkAuth(artistId)) return false;
+    if(!_secgate.checkAuth(target)) return false;
     throw UnimplementedError();
   }
 
   @override
-  bool uploadImages(List<IImage> toAdd, {required String artistId}) {
+  bool uploadImages(List<IImage> toAdd, {required IArtist target}) {
     // TODO: implement uploadImages
-    if(!_secgate.checkAuth(artistId)) return false;
+    if(!_secgate.checkAuth(target)) return false;
     throw UnimplementedError();
   }
 
   @override
-  bool uploadPosts(List<IPost> toAdd, {required String artistId}) {
+  bool uploadPosts(List<IPost> toAdd, {required IArtist target}) {
     // TODO: implement uploadPosts
-    if(!_secgate.checkAuth(artistId)) return false;
+    if(!_secgate.checkAuth(target)) return false;
     throw UnimplementedError();
   }
 
