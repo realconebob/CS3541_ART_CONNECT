@@ -9,7 +9,6 @@ class Homepage extends StatefulWidget{
 }
 
 class _HomepageState extends State<Homepage> {
-  
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -26,7 +25,7 @@ class _HomepageState extends State<Homepage> {
          child: SizedBox(
           width: 550,
           height: 350,
-        
+
          ),
         ),
       ),

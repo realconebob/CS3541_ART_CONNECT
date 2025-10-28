@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:firebase_ui_oauth_google/firebase_ui_oauth_google.dart';
 import 'home_page.dart';
 
-
 class AuthGate extends StatelessWidget {
   const AuthGate({super.key, required this.clientId});
 
@@ -17,7 +16,7 @@ class AuthGate extends StatelessWidget {
       stream: FirebaseAuth.instance.authStateChanges(),
       builder: (context, snapshot) {
         if (!snapshot.hasData) {
-          return SignInScreen(                                      
+          return SignInScreen(
             providers: [
               EmailAuthProvider(),
               GoogleProvider(clientId: clientId),

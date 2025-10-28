@@ -9,7 +9,6 @@ class AddArtworkPage extends StatefulWidget {
   State<AddArtworkPage> createState() => _AddArtworkPageState();
 }
 
-
 class _AddArtworkPageState extends State<AddArtworkPage> {
   //these will be used later when we have to store the image data
   String imageId = '';
