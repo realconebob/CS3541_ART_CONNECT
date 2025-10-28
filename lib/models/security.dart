@@ -9,10 +9,7 @@ class Security {
     return _instance;
   }
 
-  bool checkAuth(String artistId) {
-    throw UnimplementedError();
-  }
-  static bool checkOtherAuth(IArtist user, String artistId) {
+  bool checkAuth(IArtist target) {
     throw UnimplementedError();
   }
 

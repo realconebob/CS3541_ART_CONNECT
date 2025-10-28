@@ -1,7 +1,11 @@
-import 'dart:io';
 import 'package:art_connect/interfaces/image_interface.dart';
+import 'package:art_connect/shared.dart';
+import 'dart:io';
 
 class ImageObject implements IImage {
+  static const TITLE_MAX_LEN = 1 << 6;
+  static const DESC_MAX_LEN = 1 << 12;
+
   String _title, _desc, _id;
   List<String> _tags;
   File? _file;
@@ -24,4 +28,34 @@ class ImageObject implements IImage {
     "tags": getImageTags
   };
 
+  @override set setImageTitle(String newTitle) {
+    String tmp = newTitle;
+    if(newTitle.length > TITLE_MAX_LEN) {
+      tmp = newTitle.substring(0, TITLE_MAX_LEN + 1);
+    }
+    _title = tmp;
+  } // TODO: Consider constraints
+
+  @override set setImageDesc(String newDesc) {
+    String tmp = newDesc;
+    if(newDesc.length > DESC_MAX_LEN) {
+      tmp = newDesc.substring(0, DESC_MAX_LEN + 1);
+    }
+    _desc = tmp;
+  } // TODO: Consider constraints
+
+  @override set setImageTags(List<String> newTags) {_tags = newTags;} // TODO: Consider constraints
+
+  @override set setImageMetadata(Map<String, List<String>> newMetadata) {
+    for(String key in newMetadata.keys) {
+      switch(key) {
+        case "tags": setImageTags = castOrExcept<List<String>>(newMetadata[key]);
+        case "title": setImageTitle = castOrExcept<List<String>>(newMetadata[key]).first;
+        case "description": setImageDesc = castOrExcept<List<String>>(newMetadata[key]).first;
+      }
+    }
+
+  } // TODO: Consider constraints
+
+  @override set setImageFile(File imageFile) {_file = imageFile;} // TODO: Consider constraints
 }
