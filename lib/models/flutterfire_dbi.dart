@@ -6,16 +6,28 @@ import 'package:art_connect/models/security.dart';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 
-class FlutterDbi implements DBI {
-  static final FlutterDbi _instance = FlutterDbi._();
+enum FFDBIDocs {
+  // DO NOT EVER EDIT THESE STRINGS. IT *WILL* BREAK THE DATABASE!
+    // IN GENERAL, DO NOT EDIT STRINGS IN THIS FILE ONCE A COMMIT HAS BEEN MADE. IT WILL BREAK THINGS
+  blockedUsers("blocked_users"),
+  followedUsers("followed_users"),
+  posts("posts");
+
+  final String _path;
+  const FFDBIDocs(this._path);
+  @override String toString() => _path;
+}
+
+class FlutterFireDBI implements DBI {
+  static final FlutterFireDBI _instance = FlutterFireDBI._();
   final FirebaseFirestore _firebase;
   final Security _secgate;
 
-  FlutterDbi._():
+  FlutterFireDBI._():
     _firebase = FirebaseFirestore.instance,
     _secgate  = Security();
 
-  factory FlutterDbi() {
+  factory FlutterFireDBI() {
     return _instance;
   }
 
@@ -25,10 +37,29 @@ class FlutterDbi implements DBI {
     // TODO: Check to see that firebase is active / can be reached
 
     for(IArtist curArtist in toBlock) {
-      _firebase.collection(artistId).add({
-        "timestamp": FieldValue.serverTimestamp(),
-        "artistId": curArtist.getArtistId
-      });
+      _firebase
+        .collection(artistId)
+        .doc(FFDBIDocs.blockedUsers.toString())
+        .update({
+          "entries":
+          FieldValue.arrayUnion([{
+              "timestamp": FieldValue.serverTimestamp(),
+              "artistId": curArtist.getArtistId
+            }
+          ])
+        })
+
+        .then((value) { // TODO: For testing purposes. Find out if useful. If not, remove
+          print("Blocked user successfully");
+          return;
+        })
+
+        .catchError((err) { // TODO: For testing purposes. Find out if useful. If not, remove
+          print("Could not block user: $err");
+        });
+
+      // I think this is right
+      // TODO: Test this behavior to check that it's correct before running off and implementing everything else off this
     }
 
     // TODO: Check to see if everything was added properly
@@ -38,8 +69,10 @@ class FlutterDbi implements DBI {
 
   @override
   bool addFollowing(List<IArtist> toFollow, {required String artistId}) {
-    // TODO: implement addFollowing
     if(!_secgate.checkAuth(artistId)) return false;
+
+
+
     throw UnimplementedError();
   }
 
@@ -72,7 +105,6 @@ class FlutterDbi implements DBI {
   }
 
   @override
-  // TODO: implement getInstance
   DBI get getInstance => _instance;
 
   @override
