@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'navBar.dart';
+import 'navbar.dart';
 
 class EditProfilePage extends StatefulWidget {
   const EditProfilePage({super.key});
