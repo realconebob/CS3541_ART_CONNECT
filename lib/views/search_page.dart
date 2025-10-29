@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'navBar.dart';
+import '/data/mock_data.dart';
 
 /// The dedicated screen for searching artists and art pieces.
 class SearchPage extends StatefulWidget {
@@ -10,23 +11,13 @@ class SearchPage extends StatefulWidget {
 }
 
 class _SearchPageState extends State<SearchPage> {
-  // Mock data for demonstration purposes
-  final List<Map<String, String>> _allResults = [
-    {'type': 'Artist', 'title': 'Maya Lin', 'subtitle': 'Sculptor & Architect'},
-    {'type': 'Art Piece', 'title': 'The Wailing Woman', 'subtitle': 'Abstract Digital Painting'},
-    {'type': 'Artist', 'title': 'Jean-Michel Basquiat', 'subtitle': 'Street Art & Neo-Expressionism'},
-    {'type': 'Art Piece', 'title': 'Starry Night Replica', 'subtitle': 'Oil on Canvas'},
-    {'type': 'Artist', 'title': 'Frida Kahlo', 'subtitle': 'Mexican Self-Portrait Artist'},
-  ];
-
   List<Map<String, String>> _filteredResults = [];
   final TextEditingController _searchController = TextEditingController();
 
   @override
   void initState() {
     super.initState();
-    // Initially display all results
-    _filteredResults = _allResults;
+    _filteredResults = mockAllSearchResults; 
     _searchController.addListener(_performSearch);
   }
 
@@ -40,7 +31,7 @@ class _SearchPageState extends State<SearchPage> {
   void _performSearch() {
     final query = _searchController.text.toLowerCase();
     setState(() {
-      _filteredResults = _allResults.where((item) {
+      _filteredResults = mockAllSearchResults.where((item) {
         return item['title']!.toLowerCase().contains(query) ||
                item['subtitle']!.toLowerCase().contains(query) ||
                item['type']!.toLowerCase().contains(query);
@@ -52,11 +43,10 @@ class _SearchPageState extends State<SearchPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Search'),
+        title: const Text('Art/Artist name or description.'),
       ),
       body: Column(
       children: <Widget>[
-        // --- Search Input Field ---
         Padding(
           padding: const EdgeInsets.all(12.0),
           child: TextField(
@@ -75,7 +65,6 @@ class _SearchPageState extends State<SearchPage> {
           ),
         ),
 
-        // --- Search Results List ---
         Expanded(
           child: _filteredResults.isEmpty && _searchController.text.isNotEmpty
               ? const Center(child: Text('No results found for your query.'))
@@ -101,9 +90,11 @@ class _SearchPageState extends State<SearchPage> {
                   },
                 ),
         ),
+        
       ],
     ),
-    bottomNavigationBar: const Navbar(currentPage: 'Search'),
+    bottomNavigationBar: const Navbar(activePage: NavPage.profile),
     );
+    
   }
 }

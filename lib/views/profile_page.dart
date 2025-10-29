@@ -92,7 +92,7 @@ class ProfilePage extends StatelessWidget {
         ),
         
       ),
-      bottomNavigationBar: const Navbar(currentPage: 'My Profile'),
+      bottomNavigationBar: const Navbar(activePage: NavPage.profile),
     );
     
   }
