@@ -1,13 +1,10 @@
 import 'package:flutter/material.dart';
-import '/views/HomePage.dart';
+import '/views/home_page.dart';
 import '/views/search_page.dart';
 import '/views/add_artwork_page.dart';
 import '/views/profile_page.dart';
-// Note: You will need to create a 'dm_page.dart' for the message icon to work
 
 class Navbar extends StatelessWidget {
-  /// Add this 'currentPage' field. This will tell the navbar which page it's on.
-  /// We will pass "Home", "Search", "Profile", etc. from each page.
   final String currentPage;
   
   const Navbar({
@@ -36,12 +33,12 @@ class Navbar extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
         children: [
-          // --- HOME ICON ---
+          // - HOME ICON -
           IconButton(
-            // Use a ternary operator to change color if active
+          
             icon: Icon(Icons.home, color: isHome ? Colors.white : Colors.white70),
             onPressed: () {
-              // Only navigate if NOT already on this page
+              // only navigate if NOT already on this page
               if (!isHome) {
                 Navigator.pushReplacement(
                   context,
@@ -51,7 +48,7 @@ class Navbar extends StatelessWidget {
             },
           ),
           
-          // --- SEARCH ICON ---
+          // - SEARCH ICON -
           IconButton(
             icon: Icon(Icons.search, color: isSearch ? Colors.white : Colors.white70),
             onPressed: () {
@@ -64,11 +61,11 @@ class Navbar extends StatelessWidget {
             },
           ),
 
-          // --- ADD ARTWORK ICON ---
+          // - ADD ARTWORK ICON -
           IconButton(
             icon: Icon(Icons.add_circle, color: isAdd ? Colors.white : Colors.white70),
             onPressed: () {
-              // "Add" is a pop-up action, so we use 'push' (not 'pushReplacement')
+              
               Navigator.push(
                 context,
                 MaterialPageRoute(builder: (context) => const AddArtworkPage()),
@@ -76,7 +73,7 @@ class Navbar extends StatelessWidget {
             },
           ),
 
-          // --- MESSAGES ICON ---
+          // - MESSAGES ICON -
           IconButton(
             icon: Icon(Icons.message_rounded, color: isMessages ? Colors.white : Colors.white70),
             onPressed: () {
@@ -90,7 +87,7 @@ class Navbar extends StatelessWidget {
             },
           ),
 
-          // --- PROFILE ICON ---
+          // - PROFILE ICON -
           IconButton(
             icon: Icon(Icons.account_circle, color: isProfile ? Colors.white : Colors.white70),
             onPressed: () {
@@ -107,6 +104,3 @@ class Navbar extends StatelessWidget {
     );
   }
 }
-
-// You can REMOVE the CustomSearchDelegate class from this file.
-// It's no longer needed because we are navigating to 'search_page.dart' instead.

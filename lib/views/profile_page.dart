@@ -88,15 +88,6 @@ class ProfilePage extends StatelessWidget {
                 _ProfileStat(label: "Following", value: "85"),
               ],
             ),
-            Card(
-          elevation: 3,
-          child: ListTile(
-            leading: const Icon(Icons.settings, color: Colors.deepPurple),
-            title: const Text('Account Settings'),
-            onTap: () { //TODO 
-                     },
-          ),
-        ),
           ],
         ),
         
