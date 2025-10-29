@@ -1,4 +1,4 @@
-import 'package:art_connect/views/HomePage.dart';
+import 'package:art_connect/views/home_page.dart';
 import 'package:art_connect/views/add_artwork_page.dart';
 import 'package:art_connect/views/edit_profile_page.dart';
 import 'package:art_connect/views/profile_page.dart';
