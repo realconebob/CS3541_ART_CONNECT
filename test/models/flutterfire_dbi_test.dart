@@ -1,12 +1,12 @@
 import 'package:art_connect/firebase_options.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_core_platform_interface/test.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:art_connect/interfaces/database_interface.dart';
 import 'package:art_connect/models/flutterfire_dbi.dart';
 import 'package:art_connect/interfaces/artist_interface.dart';
 import 'package:art_connect/interfaces/image_interface.dart';
-import 'package:integration_test/integration_test.dart';
 
 class BasicArtist implements IArtist {
   final String _id;
@@ -21,9 +21,9 @@ class BasicArtist implements IArtist {
 
 Future<void> main() async {
   TestWidgetsFlutterBinding.ensureInitialized();
-  await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform
-  );
+  setupFirebaseCoreMocks();
+  await Firebase.initializeApp();
+  // RAAAAAAAAAAAAAAHHHHHHHHHHHHHHHHHHHHHHHHHH IT WORKS
 
   group("Pushing data to firebase", () {
     test("Add artist to blocked user list", () {
