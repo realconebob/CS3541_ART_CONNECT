@@ -16,7 +16,7 @@ class _SearchPageState extends State<SearchPage> {
   @override
   @override
   void initState() {
-    super.initState(); 
+    super.initState();
     _searchController.addListener(_performSearch);
   }
 
@@ -84,11 +84,11 @@ class _SearchPageState extends State<SearchPage> {
                   },
                 ),
         ),
-        
+
       ],
     ),
     bottomNavigationBar: const Navbar(activePage: NavPage.profile),
     );
-    
+
   }
 }
