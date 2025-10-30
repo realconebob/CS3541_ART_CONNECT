@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'navBar.dart';
-import '/data/mock_data.dart';
 
 /// The dedicated screen for searching artists and art pieces.
 class SearchPage extends StatefulWidget {
@@ -15,9 +14,9 @@ class _SearchPageState extends State<SearchPage> {
   final TextEditingController _searchController = TextEditingController();
 
   @override
+  @override
   void initState() {
-    super.initState();
-    _filteredResults = mockAllSearchResults; 
+    super.initState(); 
     _searchController.addListener(_performSearch);
   }
 
@@ -31,12 +30,7 @@ class _SearchPageState extends State<SearchPage> {
   void _performSearch() {
     final query = _searchController.text.toLowerCase();
     setState(() {
-      _filteredResults = mockAllSearchResults.where((item) {
-        return item['title']!.toLowerCase().contains(query) ||
-               item['subtitle']!.toLowerCase().contains(query) ||
-               item['type']!.toLowerCase().contains(query);
-      }).toList();
-    });
+         });
   }
 
   @override
