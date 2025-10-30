@@ -29,7 +29,7 @@ class _HomepageState extends State<Homepage> {
          ),
         ),
       ),
-      bottomNavigationBar: const Navbar(),
+      bottomNavigationBar: const Navbar(activePage: NavPage.home),
     );
   }
 }
