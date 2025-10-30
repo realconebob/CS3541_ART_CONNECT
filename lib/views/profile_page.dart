@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'edit_profile_page.dart';
-import 'navBar.dart';
+import 'navbar.dart';
 import 'settings_page.dart';
 
 class ProfilePage extends StatelessWidget {
