@@ -1,0 +1,56 @@
+import 'dart:io';
+
+import 'package:art_connect/interfaces/artist_interface.dart';
+import 'package:art_connect/interfaces/database_interface.dart';
+import 'package:art_connect/interfaces/image_interface.dart';
+import 'package:art_connect/interfaces/post_interface.dart';
+import 'package:art_connect/models/flutterfire_dbi.dart';
+
+import 'package:art_connect/models/image_object.dart';
+import 'package:art_connect/models/security.dart';
+import 'package:art_connect/shared.dart';
+import 'package:art_connect/views/add_artwork_page.dart';
+import 'package:image_picker/image_picker.dart';
+
+
+class AddArtPresenter {
+  
+  AddArtPresenter();
+  
+  DBI dbi = FlutterFireDBI.getInstance;
+  late IArtist user;
+
+  void uploadPost(String title, String desc, String id, List<String> tags, File? img) {
+
+    if (img == null) {
+      return;
+    }
+    
+    var imageToPass = ImageObject(title: title, desc: desc, id: id, tags: tags, file: img);
+    dbi.uploadImages([imageToPass], target: castOrExcept(Security().getCurrentUser));
+    print ('image uploaded');
+    
+
+    
+  
+  }
+
+  Future<File?> pickImageFromGallery() async {
+    ImagePicker picker = ImagePicker();
+      final XFile? image = await picker.pickImage(source: ImageSource.gallery);
+      
+      if (image != null) {
+        final fileToReturn =  File(image.path);
+        return fileToReturn;
+      }
+      else {return null;}
+    }
+  
+  
+
+
+
+}
+
+
+

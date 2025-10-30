@@ -1,3 +1,4 @@
+import 'package:art_connect/models/security.dart';
 import 'package:art_connect/views/add_artwork_page.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'firebase_options.dart';
@@ -8,11 +9,13 @@ import 'views/auth_gate.dart';
 // Need the main, which will run the app, providing the main stateless widget
 //
 Future<void> main() async{
+  
   WidgetsFlutterBinding.ensureInitialized();
 
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
   );
+
   runApp(const MyApp());
 }
 
