@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'navBar.dart';
+import 'navbar.dart';
 
 /// The dedicated screen for searching artists and art pieces.
 class SearchPage extends StatefulWidget {
