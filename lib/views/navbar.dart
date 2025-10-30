@@ -7,7 +7,7 @@ enum NavPage { home, search, add, messages, profile }
 
 class Navbar extends StatelessWidget {
   final NavPage activePage;
-  
+
   const Navbar({
     super.key,
     required this.activePage,
@@ -42,7 +42,7 @@ class Navbar extends StatelessWidget {
             icon: const Icon(Icons.search, color: Colors.white),
             onPressed: () {
                 showSearch(
-                context: context, 
+                context: context,
                 delegate: CustomSearchDelegate(),
               );
             },
@@ -75,7 +75,6 @@ class Navbar extends StatelessWidget {
 }
 
 class CustomSearchDelegate extends SearchDelegate{
-
   List<String> searchHistory = [];
 
   @override

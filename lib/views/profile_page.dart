@@ -90,11 +90,11 @@ class ProfilePage extends StatelessWidget {
             ),
           ],
         ),
-        
+
       ),
       bottomNavigationBar: const Navbar(activePage: NavPage.profile),
     );
-    
+
   }
 }
 

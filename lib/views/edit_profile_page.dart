@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'navbar.dart';
 
 class EditProfilePage extends StatefulWidget {
   const EditProfilePage({super.key});
@@ -134,11 +133,8 @@ class _EditProfilePageState extends State<EditProfilePage> {
               ),
             ],
           ),
-          
         ),
-        
       ),
     );
-    
   }
 }
