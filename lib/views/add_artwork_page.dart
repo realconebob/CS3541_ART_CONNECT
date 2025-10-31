@@ -1,6 +1,6 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
-import 'navbar.dart';
+import 'package:art_connect/views/navbar.dart';
 
 //gemini 2.5 pro was used to format this layout and suggest widgets to use
 class AddArtworkPage extends StatefulWidget {
@@ -113,6 +113,6 @@ class _AddArtworkPageState extends State<AddArtworkPage> {
         ),
       ),
       bottomNavigationBar: const Navbar(activePage: NavPage.add),
-    ); 
+    );
   }
 }
