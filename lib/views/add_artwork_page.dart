@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'package:art_connect/models/security.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:art_connect/models/image_object.dart';
 import 'package:art_connect/presenters/add_art_presenter.dart';
@@ -38,7 +39,20 @@ class _AddArtworkPageState extends State<AddArtworkPage> {
           TextButton(
             
             //update this to callbacks instead of direct calls
-            onPressed: () => _addArtPresenter.uploadPost(imageTitle, imageDescription, imageId, imageTags, _imageFile),
+            onPressed: () {
+              if (Security().getCurrentUser != null) {
+                _addArtPresenter.uploadPost(imageTitle, imageDescription, imageId, imageTags, _imageFile);
+              }
+              else {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text('You must be signed in to post.'),
+                    duration: Duration(seconds: 1),
+                  ),
+                );
+                null;
+              }
+            },
                 
             child: const Text(
               'POST',
@@ -138,7 +152,11 @@ class _AddArtworkPageState extends State<AddArtworkPage> {
                 TextFormField(
                   onChanged: (value) {
                     setState(() {
-                      imageTags = [value];
+                      imageTags = value
+                                      .split(',')
+                                      .map((tag) => tag.trim())
+                                      .where((tag) => tag.isNotEmpty)
+                                      .toList();
                     });
                   },
                   decoration: const InputDecoration(

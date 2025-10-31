@@ -5,7 +5,7 @@ import 'package:art_connect/interfaces/database_interface.dart';
 import 'package:art_connect/interfaces/image_interface.dart';
 import 'package:art_connect/interfaces/post_interface.dart';
 import 'package:art_connect/models/flutterfire_dbi.dart';
-
+import 'package:uuid/uuid.dart';
 import 'package:art_connect/models/image_object.dart';
 import 'package:art_connect/models/security.dart';
 import 'package:art_connect/shared.dart';
@@ -20,8 +20,9 @@ class AddArtPresenter {
   DBI dbi = FlutterFireDBI.getInstance;
   late IArtist user;
 
-  void uploadPost(String title, String desc, String id, List<String> tags, File? img) {
+  void uploadPost(String title, String desc, String id, List<String> tags, File? img) async {
 
+    id = Uuid().v4();
     if (img == null) {
       return;
     }
@@ -29,6 +30,16 @@ class AddArtPresenter {
     var imageToPass = ImageObject(title: title, desc: desc, id: id, tags: tags, file: img);
     dbi.uploadImages([imageToPass], target: castOrExcept(Security().getCurrentUser));
     print ('image uploaded');
+    try {
+    
+      await dbi.uploadImages([imageToPass], target: castOrExcept(Security().getCurrentUser));
+    
+      print('Image successfully uploaded');
+  
+    } catch (e) {
+      
+      print('Error during upload');
+    }
     
 
     
