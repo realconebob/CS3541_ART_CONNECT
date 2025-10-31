@@ -57,5 +57,17 @@ class ImageObject implements IImage {
 
   } // TODO: Consider constraints
 
-  @override set setImageFile(File imageFile) {_file = imageFile;} // TODO: Consider constraints
+  @override set setImageFile(File imageFile) {_file = imageFile;}
+
+  @override
+  set addImageTags(List<String> tags) {
+    _tags.addAll(tags);
+  }
+
+  @override
+  set delImageTags(List<String> tags) {
+    for(String tag in tags) {
+      _tags.remove(tag);
+    }
+  }
 }
