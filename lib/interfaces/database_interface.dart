@@ -7,24 +7,24 @@ abstract interface class DBI {
 
   static DBI get getInstance => throw UnimplementedError();
 
-  List<String>?  getRandomArtistIds({required int max});
-  List<IImage>?  getImages({required IArtist target});
-  List<IPost>?   getPosts({required IArtist target});
-  List<IArtist>? getFollowing({required IArtist target});
-  List<IArtist>? getBlocked({required IArtist target});
-  Map<String, dynamic>? getArtistAssocInfo({required IArtist target});
+  Future<List<String>?>  getRandomArtistIds({required int max});
+  Future<List<IImage>?>  getImages({required IArtist target});
+  Future<List<IPost>?>   getPosts({required IArtist target});
+  Future<List<IArtist>?> getFollowing({required IArtist target});
+  Future<List<IArtist>?> getBlocked({required IArtist target});
+  Future<Map<String, dynamic>?> getArtistAssocInfo({required IArtist target});
 
-  bool uploadImages(List<IImage> toAdd, {required IArtist target});
-  bool removeImages(List<IImage> toRemove, {required IArtist target});
+  Future<bool> uploadImages(List<IImage> toAdd, {required IArtist target});
+  Future<bool> removeImages(List<IImage> toRemove, {required IArtist target});
 
-  bool uploadPosts(List<IPost> toAdd, {required IArtist target});
-  bool removePosts(List<IPost> toRemove, {required IArtist target});
+  Future<bool> uploadPosts(List<IPost> toAdd, {required IArtist target});
+  Future<bool> removePosts(List<IPost> toRemove, {required IArtist target});
 
-  bool addFollowing(List<IArtist> toFollow, {required IArtist target});
-  bool removeFollowing(List<IArtist> toUnfollow, {required IArtist target});
+  Future<bool> addFollowing(List<IArtist> toFollow, {required IArtist target});
+  Future<bool> removeFollowing(List<IArtist> toUnfollow, {required IArtist target});
 
-  bool addBlocked(List<IArtist> toBlock, {required IArtist target});
-  bool removeBlocked(List<IArtist> toUnblock, {required IArtist target});
+  Future<bool> addBlocked(List<IArtist> toBlock, {required IArtist target});
+  Future<bool> removeBlocked(List<IArtist> toUnblock, {required IArtist target});
 
-  bool modifyAssocData(String key, dynamic data, {required IArtist target});
+  Future<bool> modifyAssocData(String key, dynamic data, {required IArtist target});
 }
