@@ -42,6 +42,7 @@ class _AddArtworkPageState extends State<AddArtworkPage> {
                   _imageFile,
                 );
               } else {
+                print(Security().getCurrentUser);
                 ScaffoldMessenger.of(context).showSnackBar(
                   const SnackBar(
                     content: Text('You must be signed in to post.'),

@@ -17,6 +17,7 @@ class AddArtPresenter {
 
   DBI dbi = FlutterFireDBI.getInstance;
   late IArtist user;
+  ImagePicker picker = ImagePicker();
 
   void uploadPost(
     String title,
@@ -29,7 +30,7 @@ class AddArtPresenter {
     if (img == null) {
       return;
     }
-
+    List<ImageObject> imagesToPass = [];
     var imageToPass = ImageObject(
       title: title,
       desc: desc,
@@ -39,7 +40,7 @@ class AddArtPresenter {
     );
 
     try {
-      //TODO: test the new implementation on pixel
+      
       dbi.uploadImages([
         imageToPass,
       ], target: castOrExcept(Security().getCurrentUser));
@@ -51,14 +52,36 @@ class AddArtPresenter {
   }
 
   Future<File?> pickImageFromGallery() async {
-    ImagePicker picker = ImagePicker();
+  
+    
+    
+    
     final XFile? image = await picker.pickImage(source: ImageSource.gallery);
-
+    
+    
     if (image != null) {
+       
       final fileToReturn = File(image.path);
       return fileToReturn;
+      
     } else {
       return null;
     }
   }
+  Future<List<File?>?>? pickImagesFromGallery() async {
+    
+    
+    
+    //for when we rebuild using multiple image selection
+    final List<XFile?> images = await picker.pickMultiImage();
+    
+    if (images.isNotEmpty) {
+      List<File?> filesToReturn = images.map((xFile) => File(xFile!.path)).toList();
+      
+      return filesToReturn;
+    } else {
+      return null;
+    }
+  }
+  
 }

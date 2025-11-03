@@ -1,3 +1,5 @@
+import 'package:art_connect/views/auth_gate.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'edit_profile_page.dart';
 import 'navbar.dart';
@@ -75,6 +77,8 @@ class ProfilePage extends StatelessWidget {
                 subtitle: const Text('Manage preferences and privacy'),
                 onTap: () {
                   // TODO: navigate to SettingsPage
+                  
+                  
                 },
               ),
             ),
@@ -90,6 +94,30 @@ class ProfilePage extends StatelessWidget {
                 _ProfileStat(label: "Following", value: "85"),
               ],
             ),
+
+            ElevatedButton.icon(
+              onPressed: () async {
+                //signout button
+
+                 await FirebaseAuth.instance.signOut();
+                  Navigator.pushReplacement(
+                      context, MaterialPageRoute(builder: (context) => AuthGate(clientId: '602449853599-n9amioseg9jchv40atd1acnt2il54pt7.apps.googleusercontent.com')));
+              },
+              
+              label: const Text('Sign Out'),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.deepPurple,
+                foregroundColor: Colors.white,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 32,
+                  vertical: 12,
+                ),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8),
+                ),
+              ),
+            ),
+
           ],
         ),
       ),
