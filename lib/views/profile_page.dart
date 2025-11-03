@@ -9,10 +9,7 @@ class ProfilePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('My Account'),
-        centerTitle: true,
-      ),
+      appBar: AppBar(title: const Text('My Account'), centerTitle: true),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(20),
         child: Column(
@@ -47,8 +44,10 @@ class ProfilePage extends StatelessWidget {
                 // TODO: navigate to EditProfilePage
 
                 Navigator.push(
-                 context,
-                  MaterialPageRoute(builder: (context) => const EditProfilePage()),
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => const EditProfilePage(),
+                  ),
                 );
               },
               icon: const Icon(Icons.edit),
@@ -56,7 +55,10 @@ class ProfilePage extends StatelessWidget {
               style: ElevatedButton.styleFrom(
                 backgroundColor: Colors.deepPurple,
                 foregroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 12,
+                ),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(8),
                 ),
@@ -90,11 +92,9 @@ class ProfilePage extends StatelessWidget {
             ),
           ],
         ),
-
       ),
       bottomNavigationBar: const Navbar(activePage: NavPage.profile),
     );
-
   }
 }
 
@@ -107,7 +107,10 @@ class _ProfileStat extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        Text(value, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
+        Text(
+          value,
+          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
+        ),
         const SizedBox(height: 4),
         Text(label, style: const TextStyle(color: Colors.grey)),
       ],

@@ -9,11 +9,15 @@ class BasicArtist implements IArtist {
   final String _id;
 
   BasicArtist(this._id);
-  @override String get getArtistId => _id;
+  @override
+  String get getArtistId => _id;
 
-  @override String get getBiography => throw UnimplementedError();
-  @override IImage get getProfilePicture => throw UnimplementedError();
-  @override String get getUsername => throw UnimplementedError();
+  @override
+  String get getBiography => throw UnimplementedError();
+  @override
+  IImage get getProfilePicture => throw UnimplementedError();
+  @override
+  String get getUsername => throw UnimplementedError();
 }
 
 void main() {
@@ -27,7 +31,7 @@ void main() {
       List<IArtist>? blocked = db.getBlocked(target: artist1);
       expect(blocked != null, true);
 
-      if(blocked == null) return; // Makes the compiler happy
+      if (blocked == null) return; // Makes the compiler happy
       expect(id2, blocked[0].getArtistId);
     });
   });

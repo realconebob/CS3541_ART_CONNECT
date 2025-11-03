@@ -7,9 +7,9 @@ abstract interface class DBI {
 
   static DBI get getInstance => throw UnimplementedError();
 
-  List<String>?  getRandomArtistIds({required int max});
-  List<IImage>?  getImages({required IArtist target});
-  List<IPost>?   getPosts({required IArtist target});
+  List<String>? getRandomArtistIds({required int max});
+  List<IImage>? getImages({required IArtist target});
+  List<IPost>? getPosts({required IArtist target});
   List<IArtist>? getFollowing({required IArtist target});
   List<IArtist>? getBlocked({required IArtist target});
   Map<String, dynamic>? getArtistAssocInfo({required IArtist target});

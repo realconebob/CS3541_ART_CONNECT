@@ -12,56 +12,53 @@ import 'package:art_connect/shared.dart';
 import 'package:art_connect/views/add_artwork_page.dart';
 import 'package:image_picker/image_picker.dart';
 
-
 class AddArtPresenter {
-  
   AddArtPresenter();
-  
+
   DBI dbi = FlutterFireDBI.getInstance;
   late IArtist user;
 
-  void uploadPost(String title, String desc, String id, List<String> tags, File? img) async {
-
+  void uploadPost(
+    String title,
+    String desc,
+    String id,
+    List<String> tags,
+    File? img,
+  ) async {
     id = Uuid().v4();
     if (img == null) {
       return;
     }
-    
-    var imageToPass = ImageObject(title: title, desc: desc, id: id, tags: tags, file: img);
-    
+
+    var imageToPass = ImageObject(
+      title: title,
+      desc: desc,
+      id: id,
+      tags: tags,
+      file: img,
+    );
+
     try {
-    
-    //TODO: test the new implementation on pixel
-      dbi.uploadImages([imageToPass], target: castOrExcept(Security().getCurrentUser));
-    
+      //TODO: test the new implementation on pixel
+      dbi.uploadImages([
+        imageToPass,
+      ], target: castOrExcept(Security().getCurrentUser));
+
       print('Image successfully uploaded');
-  
     } catch (e) {
-      
       print('Error during upload');
     }
-    
-
-    
-  
   }
 
   Future<File?> pickImageFromGallery() async {
     ImagePicker picker = ImagePicker();
-      final XFile? image = await picker.pickImage(source: ImageSource.gallery);
-      
-      if (image != null) {
-        final fileToReturn =  File(image.path);
-        return fileToReturn;
-      }
-      else {return null;}
+    final XFile? image = await picker.pickImage(source: ImageSource.gallery);
+
+    if (image != null) {
+      final fileToReturn = File(image.path);
+      return fileToReturn;
+    } else {
+      return null;
     }
-  
-  
-
-
-
+  }
 }
-
-
-

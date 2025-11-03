@@ -10,31 +10,32 @@ class testingDB {
   static final testingDB _instance = testingDB._();
   List<IImage> _localImages;
 
-  testingDB._(): _localImages = [
-    ImageObject(
-      title: "Misty Morning",
-      desc: "It all fades to grey..",
-      id: "0",
-      tags: ["watercolor", "impressionist"],
-      file: Object() as File
-    ),
+  testingDB._()
+    : _localImages = [
+        ImageObject(
+          title: "Misty Morning",
+          desc: "It all fades to grey..",
+          id: "0",
+          tags: ["watercolor", "impressionist"],
+          file: Object() as File,
+        ),
 
-    ImageObject(
-      title: "Midnight",
-      desc: "You can't see me",
-      id: "1",
-      tags: ["anime", "experimental"],
-      file: Object() as File
-    ),
+        ImageObject(
+          title: "Midnight",
+          desc: "You can't see me",
+          id: "1",
+          tags: ["anime", "experimental"],
+          file: Object() as File,
+        ),
 
-    ImageObject(
-      title: "White",
-      desc: "Flashbang",
-      id: "2",
-      tags: ["boring", "sellout"],
-      file: Object() as File
-    ),
-  ];
+        ImageObject(
+          title: "White",
+          desc: "Flashbang",
+          id: "2",
+          tags: ["boring", "sellout"],
+          file: Object() as File,
+        ),
+      ];
 
   factory testingDB() {
     return _instance;
@@ -57,11 +58,17 @@ class DatabaseAccess {
   List<IImage> imagesToReturn = [];
 
   //presenter calls this to get the data of a given image
-  List<IImage>? search (String? searchedImageId, String? searchedTitle, List<String>? searchedImageTags) {
+  List<IImage>? search(
+    String? searchedImageId,
+    String? searchedTitle,
+    List<String>? searchedImageTags,
+  ) {
     imagesToReturn = [];
 
     //if all parameters are null, we return everything.
-    if (searchedImageId == '' && searchedTitle == '' && searchedImageTags == []) {
+    if (searchedImageId == '' &&
+        searchedTitle == '' &&
+        searchedImageTags == []) {
       imagesToReturn = db.getImages;
     }
 
@@ -76,7 +83,7 @@ class DatabaseAccess {
         }
       }
       if (searchedTitle != null && alreadyMatched == false) {
-        if (image.getImageTitle  == searchedTitle) {
+        if (image.getImageTitle == searchedTitle) {
           imagesToReturn.add(image);
           alreadyMatched = true;
         }
@@ -84,10 +91,13 @@ class DatabaseAccess {
 
       //check if the given image has been matched by a different parameter
       if (searchedImageTags != null && alreadyMatched == false) {
-
         //check if a previous tag has already matched as well as index < length
         //this should hopefully save some computation for long lists of tags
-        for (int i = 0; i < image.getImageTags.length && alreadyMatched == false; i++) {
+        for (
+          int i = 0;
+          i < image.getImageTags.length && alreadyMatched == false;
+          i++
+        ) {
           if (image.getImageTags[i] == searchedImageTags[i]) {
             imagesToReturn.add(image);
             alreadyMatched = true;
@@ -98,7 +108,6 @@ class DatabaseAccess {
 
     return imagesToReturn;
   }
-
 }
 
 void main() {
