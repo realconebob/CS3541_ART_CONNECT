@@ -12,7 +12,7 @@ abstract interface class DBI {
   Future<List<IPost>?>   getPosts({required IArtist target});
   Future<List<IArtist>?> getFollowing({required IArtist target});
   Future<List<IArtist>?> getBlocked({required IArtist target});
-  Future<Map<String, dynamic>?> getArtistAssocInfo({required IArtist target});
+  Future<Map<String, dynamic>?> getArtistAssocInfo({required String artistId});
 
   Future<bool> uploadImages(List<IImage> toAdd, {required IArtist target});
   Future<bool> removeImages(List<IImage> toRemove, {required IArtist target});

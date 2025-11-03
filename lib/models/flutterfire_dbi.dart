@@ -102,10 +102,10 @@ class FlutterFireDBI implements DBI {
   }
 
   @override
-  Future<Map<String, dynamic>?> getArtistAssocInfo({required IArtist target}) async {
+  Future<Map<String, dynamic>?> getArtistAssocInfo({required String artistId}) async {
     Map<String, dynamic>? res;
     await _firebase
-      .collection(target.getArtistId)
+      .collection(artistId)
       .doc(/* TODO: Figure out how to iterate over all documents */)
       .get()
       .then(

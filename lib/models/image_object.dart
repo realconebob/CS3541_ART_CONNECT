@@ -1,4 +1,7 @@
+import 'package:art_connect/interfaces/artist_interface.dart';
+import 'package:art_connect/interfaces/database_interface.dart';
 import 'package:art_connect/interfaces/image_interface.dart';
+import 'package:art_connect/models/flutter_filehandler.dart';
 import 'package:art_connect/shared.dart';
 import 'dart:io';
 
@@ -13,6 +16,45 @@ class ImageObject implements IImage {
   ImageObject.internal(this._title, this._desc, this._id, this._tags, this._file);
   ImageObject({required String title, required String desc, required String id, required List<String> tags, required File file}):
     this.internal(title, desc, id, tags, file);
+  factory ImageObject.factory(Map<String, String> data) {
+    String? title, desc, id;
+    List<String>? tags;
+    String? encoded;
+
+    File? file;
+
+    for(String key in data.keys) {
+      // Dart is pissing me off by not being sensible over how enums work. As of now, there's no better way of doing this without
+      // literally adding features to the language
+        // Thanks, Google. Once again, you make a cool langauge and then RUIN it. First Go, now this bs
+      switch(key) {
+        // DO NOT TOUCH THESE STRINGS OR YOU WILL BREAK THINGS
+        case "title": title = data[key]; break;
+        case "description": desc = data[key]; break;
+        case "id": id = data[key]; break;
+        case "tags": tags = data[key]?.split(" "); break;
+        case "data": encoded = data[key]; break;
+        default: throw InvalidArgumentException("Got unrecognized key in ImageObject.factory(). Got: \"$key\"");
+      }
+    }
+    if(!checkNulls([title, desc, id, tags, encoded])) throw InvalidArgumentException("Necessary field left blank in string map");
+
+    FlutterFilehandler().writeToTemp(filename, data)
+  }
+
+
+
+  static Future<List<ImageObject>> imagesFromDB(DBI database, List<String> imageIds, IArtist target) async {
+    // Guess I'm deciding the implementation of the storage now too
+    List<Map<String, String>> images = await database.getImagesById(imageIds, target: target);
+    List<ImageObject> res = <ImageObject>[];
+
+    for(Map<String, String> curImgData in images) {
+      res.add(ImageObject.factory(curImgData));
+    }
+
+    return res;
+  }
 
   @override String get getImageTitle => _title;
   @override String get getImageDesc => _desc;

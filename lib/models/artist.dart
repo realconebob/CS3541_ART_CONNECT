@@ -1,4 +1,5 @@
 import 'package:art_connect/interfaces/artist_interface.dart';
+import 'package:art_connect/interfaces/database_interface.dart';
 import 'package:art_connect/interfaces/image_interface.dart';
 import 'package:art_connect/models/image_object.dart';
 import 'package:art_connect/shared.dart';
@@ -26,7 +27,10 @@ class Artist implements IArtist {
     return Artist(id as String, uname as String, bio as String, pfp as IImage);
       // Yeah the typecasting is icky but checkNulls will throw an exception and prevent this from happening
   }
-  // TODO: Implement Artist.fromDB() constructor
+  static Future<Artist> artistFromDB(DBI database, String artistId) async {
+    Map<String, String> dbres = castOrExcept<Map<String, String>>(await database.getArtistAssocInfo(artistId: artistId));
+    return Artist.factory(dbres);
+  }
 
   @override String get getArtistId => _id;
   @override String get getUsername => _uname;
