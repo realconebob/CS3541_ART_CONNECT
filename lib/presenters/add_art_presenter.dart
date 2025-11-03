@@ -28,11 +28,11 @@ class AddArtPresenter {
     }
     
     var imageToPass = ImageObject(title: title, desc: desc, id: id, tags: tags, file: img);
-    dbi.uploadImages([imageToPass], target: castOrExcept(Security().getCurrentUser));
-    print ('image uploaded');
+    
     try {
     
-      await dbi.uploadImages([imageToPass], target: castOrExcept(Security().getCurrentUser));
+    //TODO: test the new implementation on pixel
+      dbi.uploadImages([imageToPass], target: castOrExcept(Security().getCurrentUser));
     
       print('Image successfully uploaded');
   
