@@ -40,7 +40,6 @@ class AddArtPresenter {
     );
 
     try {
-      
       dbi.uploadImages([
         imageToPass,
       ], target: castOrExcept(Security().getCurrentUser));
@@ -52,36 +51,28 @@ class AddArtPresenter {
   }
 
   Future<File?> pickImageFromGallery() async {
-  
-    
-    
-    
     final XFile? image = await picker.pickImage(source: ImageSource.gallery);
-    
-    
+
     if (image != null) {
-       
       final fileToReturn = File(image.path);
       return fileToReturn;
-      
     } else {
       return null;
     }
   }
+
   Future<List<File?>?>? pickImagesFromGallery() async {
-    
-    
-    
     //for when we rebuild using multiple image selection
     final List<XFile?> images = await picker.pickMultiImage();
-    
+
     if (images.isNotEmpty) {
-      List<File?> filesToReturn = images.map((xFile) => File(xFile!.path)).toList();
-      
+      List<File?> filesToReturn = images
+          .map((xFile) => File(xFile!.path))
+          .toList();
+
       return filesToReturn;
     } else {
       return null;
     }
   }
-  
 }

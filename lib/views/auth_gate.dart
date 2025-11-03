@@ -10,7 +10,7 @@ class AuthGate extends StatelessWidget {
 
   final Homepage _homePage = const Homepage();
   final String clientId;
-  
+
   @override
   Widget build(BuildContext context) {
     return StreamBuilder<User?>(

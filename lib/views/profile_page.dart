@@ -77,8 +77,6 @@ class ProfilePage extends StatelessWidget {
                 subtitle: const Text('Manage preferences and privacy'),
                 onTap: () {
                   // TODO: navigate to SettingsPage
-                  
-                  
                 },
               ),
             ),
@@ -99,11 +97,18 @@ class ProfilePage extends StatelessWidget {
               onPressed: () async {
                 //signout button
 
-                 await FirebaseAuth.instance.signOut();
-                  Navigator.pushReplacement(
-                      context, MaterialPageRoute(builder: (context) => AuthGate(clientId: '602449853599-n9amioseg9jchv40atd1acnt2il54pt7.apps.googleusercontent.com')));
+                await FirebaseAuth.instance.signOut();
+                Navigator.pushReplacement(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => AuthGate(
+                      clientId:
+                          '602449853599-n9amioseg9jchv40atd1acnt2il54pt7.apps.googleusercontent.com',
+                    ),
+                  ),
+                );
               },
-              
+
               label: const Text('Sign Out'),
               style: ElevatedButton.styleFrom(
                 backgroundColor: Colors.deepPurple,
@@ -117,7 +122,6 @@ class ProfilePage extends StatelessWidget {
                 ),
               ),
             ),
-
           ],
         ),
       ),
