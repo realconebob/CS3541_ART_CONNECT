@@ -63,13 +63,17 @@ class PostCard extends StatelessWidget {
                 const SizedBox(width: 16),
                 IconButton(
                   icon: const Icon(Icons.comment_outlined),
-                  onPressed: () {},
+                  onPressed: () {
+
+                  },
                 ),
                 Text('$comments'),
                 const Spacer(),
                 IconButton(
                   icon: const Icon(Icons.share_outlined),
-                  onPressed: () {},
+                  onPressed: () {
+                    
+                  },
                 ),
               ],
             ),
