@@ -23,8 +23,8 @@ T castOrExcept<T>(dynamic val, [String? msg]) {
 }
 
 bool checkNulls(List<dynamic> toTest) {
-  for(dynamic cur in toTest) {
-    if(cur == null) return false;
+  for (dynamic cur in toTest) {
+    if (cur == null) return false;
   }
   return true;
 }
