@@ -1,6 +1,9 @@
 import 'package:art_connect/views/home_page.dart';
 import 'package:art_connect/views/profile_page.dart';
 import 'package:flutter/material.dart';
+import 'package:art_connect/views/add_artwork_page.dart';
+import 'package:art_connect/views/event_page.dart';
+
 
 enum NavPage { home, search, add, messages, profile }
 
@@ -48,9 +51,53 @@ class Navbar extends StatelessWidget {
             },
           ),
           IconButton(
-            icon: const Icon(Icons.add_circle, color: Colors.white),
+            icon: Icon(Icons.add_circle, color: activePage == NavPage.add ? Colors.white : Colors.white70),
             onPressed: () {
-             Navigator.pushNamed(context, '/add');
+              // --- NEW LOGIC: Show a pop-up modal ---
+              showModalBottomSheet(
+                context: context,
+                builder: (BuildContext context) {
+                  return Container(
+                    padding: const EdgeInsets.all(16.0),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: <Widget>[
+                        const Text(
+                          'Create New Post',
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 18,
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                        ListTile(
+                          leading: const Icon(Icons.palette),
+                          title: const Text('Post New Artwork'),
+                          onTap: () {
+                            Navigator.pop(context); // Close the modal
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(builder: (context) => const AddArtworkPage()),
+                            );
+                          },
+                        ),
+                        // Acceptance Criteria 2: select 'event'
+                        ListTile(
+                          leading: const Icon(Icons.event),
+                          title: const Text('Create New Event'),
+                          onTap: () {
+                            Navigator.pop(context); // Close the modal
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(builder: (context) => const AddEventPage()),
+                            );
+                          },
+                        ),
+                      ],
+                    ),
+                  );
+                },
+              );
             },
           ),
           IconButton(
