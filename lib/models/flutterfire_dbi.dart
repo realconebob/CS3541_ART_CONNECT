@@ -298,4 +298,17 @@ class FlutterFireDBI implements DBI {
     throw UnimplementedError();
   }
 
+  @override
+  Future<List<Map<String, String>>?> getImageDataById(List<String> imageIds, {required IArtist target}) {
+    // TODO: implement getImagesById
+        // Have fun
+    throw UnimplementedError();
+  }
+
+  @override
+  Future<IImage?> getArtistPFP({required String artistId}) {
+    // TODO: Implement
+    throw UnimplementedError();
+  }
+
 }

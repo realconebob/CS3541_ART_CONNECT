@@ -1,10 +1,16 @@
 import 'dart:io';
+import 'dart:math';
 
 abstract interface class IFileHandler {
-  Future<File> writeToTemp(String data, [String? filename]);
-  Future<File> writeToDocs(String data, [String? filename]);
+  static const randMax = 999999;
 
-  static String getRandFileName() {
-    return "";
+  Future<File> writeToTemp(String data, String ext, [String? filename]);
+  Future<File> writeToDocs(String data, String ext, [String? filename]);
+  Future<String> readFromTemp(String filename);
+  Future<String> readFromDocs(String filename);
+
+  static String getRandFileName(String extension) {
+    DateTime now = DateTime.now();
+    return "FILE_ArtConnect_${now.year}${now.month}${now.day}_${now.hour}${now.minute}${now.second}${Random().nextInt(randMax)}.$extension";
   }
 }

@@ -1,7 +1,6 @@
 import 'package:art_connect/interfaces/artist_interface.dart';
 import 'package:art_connect/interfaces/database_interface.dart';
 import 'package:art_connect/interfaces/image_interface.dart';
-import 'package:art_connect/models/image_object.dart';
 import 'package:art_connect/shared.dart';
 
 class Artist implements IArtist {
@@ -10,18 +9,15 @@ class Artist implements IArtist {
   IImage _pfp;
 
   Artist(this._id, this._uname, this._bio, this._pfp);
-  factory Artist.factory(Map<String, String> data) {
+  static Future<Artist> artistFactory(DBI database, Map<String, String> data) async {
     String? id, uname, bio;
     IImage? pfp;
 
-    for(String key in data.keys) {
-      switch(key) {
-        case "artistId": id = data[key];
-        case "username": uname = data[key];
-        case "biography": bio = data[key];
-        case "profile_picture": pfp = ImageObject.fromDB(data[key]);
-      }
-    }
+    id =    data["artistId"];
+    uname = data["username"];
+    bio =   data["biography"];
+    pfp =   await database.getArtistPFP(artistId: castOrExcept<String>(id));
+
     if(!checkNulls([id, uname, bio, pfp])) throw InvalidArgumentError();
 
     return Artist(id as String, uname as String, bio as String, pfp as IImage);
@@ -29,7 +25,7 @@ class Artist implements IArtist {
   }
   static Future<Artist> artistFromDB(DBI database, String artistId) async {
     Map<String, String> dbres = castOrExcept<Map<String, String>>(await database.getArtistAssocInfo(artistId: artistId));
-    return Artist.factory(dbres);
+    return Artist.artistFactory(database, dbres);
   }
 
   @override String get getArtistId => _id;
