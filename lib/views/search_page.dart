@@ -1,5 +1,5 @@
+import 'package:art_connect/views/navbar.dart';
 import 'package:flutter/material.dart';
-import 'navbar.dart';
 
 /// The dedicated screen for searching artists and art pieces.
 class SearchPage extends StatefulWidget {
@@ -87,7 +87,6 @@ class _SearchPageState extends State<SearchPage> {
 
       ],
     ),
-    bottomNavigationBar: const Navbar(activePage: NavPage.profile),
     );
 
   }
