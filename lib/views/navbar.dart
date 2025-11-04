@@ -53,7 +53,7 @@ class Navbar extends StatelessWidget {
           IconButton(
             icon: Icon(Icons.add_circle, color: activePage == NavPage.add ? Colors.white : Colors.white70),
             onPressed: () {
-              // --- NEW LOGIC: Show a pop-up modal ---
+              // popup modal-
               showModalBottomSheet(
                 context: context,
                 builder: (BuildContext context) {
@@ -70,23 +70,23 @@ class Navbar extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(height: 16),
-                        ListTile(
+                        ListTile( //accept crit1 : post new art
                           leading: const Icon(Icons.palette),
                           title: const Text('Post New Artwork'),
                           onTap: () {
-                            Navigator.pop(context); // Close the modal
+                            Navigator.pop(context); //close modal
                             Navigator.push(
                               context,
                               MaterialPageRoute(builder: (context) => const AddArtworkPage()),
                             );
                           },
                         ),
-                        // Acceptance Criteria 2: select 'event'
+                        // acceptance crit2: select 'event'
                         ListTile(
                           leading: const Icon(Icons.event),
                           title: const Text('Create New Event'),
                           onTap: () {
-                            Navigator.pop(context); // Close the modal
+                            Navigator.pop(context); // close modal
                             Navigator.push(
                               context,
                               MaterialPageRoute(builder: (context) => const AddEventPage()),
