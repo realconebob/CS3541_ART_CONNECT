@@ -2,8 +2,8 @@ import 'package:art_connect/views/auth_gate.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'edit_profile_page.dart';
-import 'navbar.dart';
-import 'settings_page.dart';
+import 'package:art_connect/views/navbar.dart';
+import 'package:art_connect/views/settings_page.dart';
 
 class ProfilePage extends StatelessWidget {
   const ProfilePage({super.key});

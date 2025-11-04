@@ -11,9 +11,20 @@ class InvalidArgumentException implements Exception {
   }
 }
 
+class InvalidArgumentError extends InvalidArgumentException {
+  InvalidArgumentError([super.message]);
+}
+
 T? castOrNull<T>(dynamic val) => (val is T) ? val : null;
 T castOrExcept<T>(dynamic val, [String? msg]) {
   T? tmp = castOrNull<T>(val);
   if (tmp == null) throw InvalidArgumentException(msg);
   return tmp;
+}
+
+bool checkNulls(List<dynamic> toTest) {
+  for(dynamic cur in toTest) {
+    if(cur == null) return false;
+  }
+  return true;
 }

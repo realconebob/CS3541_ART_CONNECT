@@ -4,7 +4,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:art_connect/models/image_object.dart';
 import 'package:art_connect/presenters/add_art_presenter.dart';
 import 'package:flutter/material.dart';
-import 'navbar.dart';
+import 'package:art_connect/views/navbar.dart';
 
 //gemini 2.5 pro was used to format this layout and suggest widgets to use
 class AddArtworkPage extends StatefulWidget {

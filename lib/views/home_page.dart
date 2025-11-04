@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'navbar.dart';
+import 'package:art_connect/views/navbar.dart';
 
 class Homepage extends StatefulWidget {
   const Homepage({super.key});
