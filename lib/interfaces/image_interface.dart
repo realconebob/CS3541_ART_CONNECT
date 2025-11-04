@@ -8,9 +8,11 @@ abstract interface class IImage {
   Map<String, List<String>> get getImageMetadata;
   File? get getImageFile;
 
-  set setImageTitle(String newTitle);
-  set setImageDesc(String newDesc);
-  set setImageTags(List<String> newTags);
-  set setImageMetadata(Map<String, List<String>> newMetadata);
+  set setImageTitle(String title);
+  set setImageDesc(String desc);
+  set setImageTags(List<String> tags);
+  set addImageTags(List<String> tags);
+  set delImageTags(List<String> tags);
+  set setImageMetadata(Map<String, List<String>> metadata);
   set setImageFile(File imageFile);
 }
