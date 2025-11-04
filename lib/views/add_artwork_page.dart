@@ -113,6 +113,6 @@ class _AddArtworkPageState extends State<AddArtworkPage> {
         ),
       ),
       bottomNavigationBar: const Navbar(activePage: NavPage.add),
-    );
+    ); 
   }
 }
