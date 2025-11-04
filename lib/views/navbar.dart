@@ -1,7 +1,17 @@
+import 'package:art_connect/views/home_page.dart';
+import 'package:art_connect/views/profile_page.dart';
 import 'package:flutter/material.dart';
 
+enum NavPage { home, search, add, messages, profile }
+
+
 class Navbar extends StatelessWidget {
-  const Navbar({super.key});
+  final NavPage activePage;
+
+  const Navbar({
+    super.key,
+    required this.activePage,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -18,14 +28,21 @@ class Navbar extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
         children: [
           IconButton(
-            icon: const Icon(Icons.home, color: Colors.white),
-            onPressed: () {},
+            icon: Icon(Icons.home, color: activePage == NavPage.home ? Colors.white : Colors.white70),
+            onPressed: () {
+              if (activePage != NavPage.home) {
+                Navigator.pushReplacement(
+                  context,
+                  MaterialPageRoute(builder: (context) => const Homepage()),
+                );
+              }
+            },
           ),
           IconButton(
             icon: const Icon(Icons.search, color: Colors.white),
             onPressed: () {
                 showSearch(
-                context: context, 
+                context: context,
                 delegate: CustomSearchDelegate(),
               );
             },
@@ -41,8 +58,15 @@ class Navbar extends StatelessWidget {
             onPressed: () {},
           ),
           IconButton(
-            icon: const Icon(Icons.account_circle, color: Colors.white),
-            onPressed: () {},
+            icon: Icon(Icons.account_circle, color: activePage == NavPage.profile ? Colors.white : Colors.white70),
+            onPressed: () {
+              if (activePage != NavPage.profile) {
+                Navigator.pushReplacement(
+                  context,
+                  MaterialPageRoute(builder: (context) => const ProfilePage()),
+                );
+              }
+            },
           ),
         ],
       ),
@@ -51,7 +75,6 @@ class Navbar extends StatelessWidget {
 }
 
 class CustomSearchDelegate extends SearchDelegate{
-
   List<String> searchHistory = [];
 
   @override

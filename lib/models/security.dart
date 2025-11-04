@@ -10,7 +10,8 @@ class Security {
   }
 
   bool checkAuth(IArtist target) {
-    throw UnimplementedError();
+    // TODO: Implement this
+    return true;
   }
 
   set setCurrentUser(IArtist user) {

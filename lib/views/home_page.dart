@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'post_card.dart';
-import 'navbar.dart';
+import 'package:art_connect/views/navbar.dart';
 
 class Homepage extends StatefulWidget {
   const Homepage({super.key});
@@ -93,7 +93,7 @@ class _HomepageState extends State<Homepage> {
           );
         },
       ),
-      bottomNavigationBar: const Navbar(),
+      bottomNavigationBar: const Navbar(activePage: NavPage.home),
     );
   }
 }

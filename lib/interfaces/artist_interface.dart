@@ -1,8 +1,12 @@
 import "image_interface.dart";
 
 abstract interface class IArtist {
-  IImage get getProfilePicture;
   String get getArtistId;
   String get getUsername;
   String get getBiography;
+  IImage get getProfilePicture;
+
+  set setUsername(String newUname);
+  set setBiography(String newBio);
+  set setProfilePicture(IImage newImage);
 }
