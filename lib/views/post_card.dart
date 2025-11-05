@@ -5,6 +5,7 @@ class PostCard extends StatelessWidget {
   final String username;
   final String postImage;
   final String caption;
+  final int dislikes;
   final int likes;
   final int comments;
 
@@ -16,30 +17,36 @@ class PostCard extends StatelessWidget {
     required this.caption,
     required this.likes,
     required this.comments,
+    required this.dislikes,
   });
 
   @override
   Widget build(BuildContext context) {
     return Card(
-      margin: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadiusGeometry.circular(15),
-      ),
-      elevation: 4,
+      margin: const EdgeInsets.symmetric(vertical: 35, horizontal: 12),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+      elevation: 20,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           ListTile(
             leading: CircleAvatar(backgroundImage: NetworkImage(profileImage)),
-            title: Text(
-              username,
-              style: const TextStyle(fontWeight: FontWeight.bold),
+            title: TextButton(
+              style: TextButton.styleFrom(
+                alignment: Alignment.centerLeft,
+                textStyle: const TextStyle(fontWeight: FontWeight.bold),
+              ),
+              child: Text(username),
+              onPressed: () {},
             ),
-            trailing: const Icon(Icons.more_vert),
+            trailing: IconButton(
+              icon: const Icon(Icons.more_vert),
+              onPressed: () {},
+            ),
           ),
 
           ClipRRect(
-            borderRadius: BorderRadiusGeometry.circular(10),
+            borderRadius: BorderRadius.circular(10),
             child: Image.network(
               postImage,
               fit: BoxFit.cover,
@@ -57,23 +64,27 @@ class PostCard extends StatelessWidget {
                   icon: const Icon(Icons.favorite_border),
                   onPressed: () {},
                 ),
-
                 const SizedBox(width: 4),
                 Text('$likes'),
-                const SizedBox(width: 16),
+                const SizedBox(width: 10),
+
+                IconButton(
+                  icon: const Icon(Icons.thumb_down_outlined),
+                  onPressed: () {},
+                ),
+                const SizedBox(width: 4),
+                Text('$dislikes'),
+                const SizedBox(width: 10),
+
                 IconButton(
                   icon: const Icon(Icons.comment_outlined),
-                  onPressed: () {
-
-                  },
+                  onPressed: () {},
                 ),
                 Text('$comments'),
                 const Spacer(),
                 IconButton(
                   icon: const Icon(Icons.share_outlined),
-                  onPressed: () {
-                    
-                  },
+                  onPressed: () {},
                 ),
               ],
             ),
@@ -89,7 +100,7 @@ class PostCard extends StatelessWidget {
               TextSpan(
                 children: [
                   TextSpan(
-                    text: '$username',
+                    text: '$username ',
                     style: const TextStyle(fontWeight: FontWeight.bold),
                   ),
                   TextSpan(text: caption),

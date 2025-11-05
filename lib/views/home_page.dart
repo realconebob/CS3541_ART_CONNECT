@@ -21,9 +21,10 @@ class _HomepageState extends State<Homepage> {
       'profileImage': 'https://i.pravatar.cc/150?img=${index + 1}',
       'username': 'user_$index',
       'postImage': 'https://picsum.photos/400/250?image=${index + 10}',
-      'caption': 'Post number $index',
+      'caption': 'Post number: $index',
       'likes': (index * 3) + 1,
       'comments': (index % 5) + 1,
+      'dislikes': (index * 3) + 1,
     },
   );
 
@@ -90,6 +91,7 @@ class _HomepageState extends State<Homepage> {
             caption: post['caption'],
             likes: post['likes'],
             comments: post['comments'],
+            dislikes: post['dislikes'],
           );
         },
       ),
