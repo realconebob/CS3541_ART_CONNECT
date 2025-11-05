@@ -30,8 +30,8 @@ class AddArtPresenter {
     if (img == null) {
       return;
     }
-    List<ImageObject> imagesToPass = [];
-    var imageToPass = ImageObject(
+    
+    ImageObject imageToPass = ImageObject(
       title: title,
       desc: desc,
       id: id,
@@ -42,7 +42,7 @@ class AddArtPresenter {
     try {
       dbi.uploadImages([
         imageToPass,
-      ], target: castOrExcept(Security().getCurrentUser));
+      ], target: castOrExcept<IArtist>(Security().getCurrentUser));
 
       print('Image successfully uploaded');
     } catch (e) {
