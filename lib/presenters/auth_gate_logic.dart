@@ -17,7 +17,7 @@ class AuthGateLogic {
     String? artistId = snapshot.data?.uid;
     print(artistId);
     var artistToReturn = await Artist.artistFromDB(DBI.getInstance, artistId!);
-    Security().setCurrentUser(artistToReturn);
+    Security().setCurrentUser = artistToReturn;
      return artistToReturn;
     
 }
