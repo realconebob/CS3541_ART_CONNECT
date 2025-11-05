@@ -4,14 +4,10 @@ import 'package:flutter/material.dart';
 
 enum NavPage { home, search, add, messages, profile }
 
-
 class Navbar extends StatelessWidget {
   final NavPage activePage;
 
-  const Navbar({
-    super.key,
-    required this.activePage,
-  });
+  const Navbar({super.key, required this.activePage});
 
   @override
   Widget build(BuildContext context) {
@@ -28,7 +24,10 @@ class Navbar extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
         children: [
           IconButton(
-            icon: Icon(Icons.home, color: activePage == NavPage.home ? Colors.white : Colors.white70),
+            icon: Icon(
+              Icons.home,
+              color: activePage == NavPage.home ? Colors.white : Colors.white70,
+            ),
             onPressed: () {
               if (activePage != NavPage.home) {
                 Navigator.pushReplacement(
@@ -41,16 +40,13 @@ class Navbar extends StatelessWidget {
           IconButton(
             icon: const Icon(Icons.search, color: Colors.white),
             onPressed: () {
-                showSearch(
-                context: context,
-                delegate: CustomSearchDelegate(),
-              );
+              showSearch(context: context, delegate: CustomSearchDelegate());
             },
           ),
           IconButton(
             icon: const Icon(Icons.add_circle, color: Colors.white),
             onPressed: () {
-             Navigator.pushNamed(context, '/add');
+              Navigator.pushNamed(context, '/add');
             },
           ),
           IconButton(
@@ -58,7 +54,12 @@ class Navbar extends StatelessWidget {
             onPressed: () {},
           ),
           IconButton(
-            icon: Icon(Icons.account_circle, color: activePage == NavPage.profile ? Colors.white : Colors.white70),
+            icon: Icon(
+              Icons.account_circle,
+              color: activePage == NavPage.profile
+                  ? Colors.white
+                  : Colors.white70,
+            ),
             onPressed: () {
               if (activePage != NavPage.profile) {
                 Navigator.pushReplacement(
@@ -74,14 +75,14 @@ class Navbar extends StatelessWidget {
   }
 }
 
-class CustomSearchDelegate extends SearchDelegate{
+class CustomSearchDelegate extends SearchDelegate {
   List<String> searchHistory = [];
 
   @override
   List<Widget>? buildActions(BuildContext context) {
-    return[
+    return [
       IconButton(
-        onPressed: (){
+        onPressed: () {
           query = '';
         },
         icon: Icon(Icons.clear),
@@ -102,8 +103,8 @@ class CustomSearchDelegate extends SearchDelegate{
   @override
   Widget buildResults(BuildContext context) {
     List<String> matchQuery = [];
-    for(var history in searchHistory){
-      if (history.toLowerCase().contains(query.toLowerCase())){
+    for (var history in searchHistory) {
+      if (history.toLowerCase().contains(query.toLowerCase())) {
         matchQuery.add(history);
       }
     }
@@ -120,8 +121,8 @@ class CustomSearchDelegate extends SearchDelegate{
   Widget buildSuggestions(BuildContext context) {
     List<String> matchQuery = [];
 
-    for(var history in searchHistory) {
-      if(history.toLowerCase().contains(query.toLowerCase())){
+    for (var history in searchHistory) {
+      if (history.toLowerCase().contains(query.toLowerCase())) {
         matchQuery.add(history);
       }
     }
@@ -134,5 +135,3 @@ class CustomSearchDelegate extends SearchDelegate{
     );
   }
 }
-
-

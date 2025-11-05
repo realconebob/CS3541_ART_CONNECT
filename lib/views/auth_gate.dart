@@ -21,14 +21,11 @@ class AuthGate extends StatelessWidget {
             providers: [
               EmailAuthProvider(),
               GoogleProvider(clientId: clientId),
-              ],
+            ],
             headerBuilder: (context, constraints, shrinkOffset) {
               return Padding(
                 padding: const EdgeInsets.all(20),
-                child: AspectRatio(
-                  aspectRatio: 1,
-                  child: Image.asset(''),
-                ),
+                child: AspectRatio(aspectRatio: 1, child: Image.asset('')),
               );
             },
             subtitleBuilder: (context, action) {
@@ -60,11 +57,17 @@ class AuthGate extends StatelessWidget {
                         } on FirebaseAuthException catch (e) {
                           // Show a simple snackbar on error
                           ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(content: Text('Guest sign-in failed: ${e.message}')),
+                            SnackBar(
+                              content: Text(
+                                'Guest sign-in failed: ${e.message}',
+                              ),
+                            ),
                           );
                         } catch (e) {
                           ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(content: Text('Guest sign-in failed')),
+                            const SnackBar(
+                              content: Text('Guest sign-in failed'),
+                            ),
                           );
                         }
                       },

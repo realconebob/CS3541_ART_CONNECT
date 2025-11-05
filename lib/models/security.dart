@@ -17,5 +17,6 @@ class Security {
   set setCurrentUser(IArtist user) {
     _currentUser = user;
   }
+
   IArtist? get getCurrentUser => _currentUser;
 }
