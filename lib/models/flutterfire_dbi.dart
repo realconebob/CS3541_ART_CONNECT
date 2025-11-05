@@ -9,7 +9,19 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 // Use the docs
 // https://firebase.google.com/docs/firestore/manage-data/add-data
 
-enum FFDBIDocs {
+enum FFDBICollections {
+  // DO NOT EVER EDIT THESE STRINGS. IT *WILL* BREAK THE DATABASE!
+    // IN GENERAL, DO NOT EDIT STRINGS IN THIS FILE ONCE A COMMIT HAS BEEN MADE. IT WILL BREAK THINGS
+  artists("artists"),
+  posts("posts"),
+  images("images");
+
+  final String _path;
+  const FFDBICollections(this._path);
+  String get getPath => _path;
+}
+
+enum FFDBIFields {
   // DO NOT EVER EDIT THESE STRINGS. IT *WILL* BREAK THE DATABASE!
   // IN GENERAL, DO NOT EDIT STRINGS IN THIS FILE ONCE A COMMIT HAS BEEN MADE. IT WILL BREAK THINGS
   blockedUsers("blocked_users"),
@@ -18,9 +30,8 @@ enum FFDBIDocs {
   images("images");
 
   final String _path;
-  const FFDBIDocs(this._path);
-  @override
-  String toString() => _path;
+  const FFDBIFields(this._path);
+  String get getPath => _path;
 }
 
 class FlutterFireDBI implements DBI {
@@ -45,27 +56,24 @@ class FlutterFireDBI implements DBI {
     // TODO: Check to see that firebase is active / can be reached
 
     bool res = false;
-    for (IArtist curArtist in toBlock) {
+
+    for(IArtist curArtist in toBlock) {
       _firebase
-          .collection(target.getArtistId)
-          .doc(FFDBIDocs.blockedUsers.toString())
-          .update({
-            "entries": FieldValue.arrayUnion([
-              {
-                "timestamp": FieldValue.serverTimestamp(),
-                "artistId": curArtist.getArtistId,
-              },
-            ]),
-          })
-          .then((value) {
-            // Maybe do some other checks
+        .collection(FFDBICollections.artists.getPath)
+        .doc(target.getArtistId)
+        .update({
+            FFDBIFields.blockedUsers.getPath: FieldValue.arrayUnion([{
+                  "timestamp": FieldValue.serverTimestamp(),
+                  "artistId": curArtist.getArtistId
+                }])
+        })
+        .then(
+          (value) {
+            print("Successfully updated doc");
             res = true;
-            return;
-          })
-          .catchError((err) {
-            // TODO: For testing purposes. Find out if useful. If not, remove
-            print("Could not block user: $err");
-          });
+          },
+          onError:(e) => print("Error getting doc: $e")
+        );
     }
 
     return res;
