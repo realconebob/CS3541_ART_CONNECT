@@ -17,9 +17,6 @@ class Artist implements IArtist {
     IImage? pfp;
 
     id = data["artistId"];
-    
-    
-    
     uname = data["username"];
     bio = data["biography"];
     pfp = await database.getArtistPFP(artistId: castOrExcept<String>(id));
