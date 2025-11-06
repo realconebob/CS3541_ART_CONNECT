@@ -5,7 +5,7 @@ import 'package:art_connect/views/add_artwork_page.dart';
 import 'package:art_connect/views/event_page.dart';
 
 
-enum NavPage { home, search, add, messages, profile }
+enum NavPage { home, add, messages, profile }
 
 
 class Navbar extends StatelessWidget {

@@ -19,7 +19,7 @@ class _AddEventPageState extends State<AddEventPage> {
         actions: [
           TextButton(
             onPressed: () {
-              // TODO: Add logic to save the event to Firebase
+              // todo: logic to save the event to Firebase
               if (_formKey.currentState!.validate()) {
                 // Acceptance Criteria 3: Event will be posted (for now, a pop-up)
                 ScaffoldMessenger.of(context).showSnackBar(

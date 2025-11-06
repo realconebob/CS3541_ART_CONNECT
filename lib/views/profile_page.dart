@@ -1,6 +1,7 @@
+import 'package:art_connect/views/settings_page.dart';
 import 'package:flutter/material.dart';
 import 'edit_profile_page.dart';
-import 'navbar.dart';
+import 'package:art_connect/views/navbar.dart';
 
 class ProfilePage extends StatelessWidget {
   const ProfilePage({super.key});
@@ -70,9 +71,13 @@ class ProfilePage extends StatelessWidget {
                 leading: const Icon(Icons.settings, color: Colors.deepPurple),
                 title: const Text('Account Settings'),
                 subtitle: const Text('Manage preferences and privacy'),
-                onTap: () {
-                  // TODO: navigate to SettingsPage
-                },
+                onTap: () { //navigate to settings page 
+      
+                Navigator.pushReplacement(
+                  context,
+                  MaterialPageRoute(builder: (context) => const SettingsPage()),
+              );
+              },
               ),
             ),
 

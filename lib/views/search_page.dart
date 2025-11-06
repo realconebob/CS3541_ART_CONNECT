@@ -1,4 +1,3 @@
-import 'package:art_connect/views/navbar.dart';
 import 'package:flutter/material.dart';
 
 /// The dedicated screen for searching artists and art pieces.
