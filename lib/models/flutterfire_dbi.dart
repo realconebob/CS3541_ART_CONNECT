@@ -90,7 +90,7 @@ class FlutterFireDBI implements DBI {
     for (IArtist curArtist in toFollow) {
       await _firebase
           .collection(target.getArtistId)
-          .doc(FFDBIDocs.followedUsers.toString())
+          .doc(FFDBIFields.followedUsers.toString())
           .update({
             "entries": FieldValue.arrayUnion([
               {
@@ -135,7 +135,7 @@ class FlutterFireDBI implements DBI {
     List<IArtist>? res;
     await _firebase
         .collection(target.getArtistId)
-        .doc(FFDBIDocs.blockedUsers.toString())
+        .doc(FFDBIFields.blockedUsers.toString())
         .get()
         .then((DocumentSnapshot doc) {
           final data = doc.data() as Map<String, dynamic>;
@@ -155,7 +155,7 @@ class FlutterFireDBI implements DBI {
     List<IArtist>? res;
     await _firebase
         .collection(target.getArtistId)
-        .doc(FFDBIDocs.followedUsers.toString())
+        .doc(FFDBIFields.followedUsers.toString())
         .get()
         .then((DocumentSnapshot doc) {
           final data = doc.data() as Map<String, dynamic>;
@@ -175,7 +175,7 @@ class FlutterFireDBI implements DBI {
     List<IImage>? res;
     await _firebase
         .collection(target.getArtistId)
-        .doc(FFDBIDocs.images.toString())
+        .doc(FFDBIFields.images.toString())
         .get()
         .then((DocumentSnapshot doc) {
           final data = doc.data() as Map<String, dynamic>;
@@ -197,7 +197,7 @@ class FlutterFireDBI implements DBI {
     List<IPost>? res;
     await _firebase
         .collection(target.getArtistId)
-        .doc(FFDBIDocs.images.toString())
+        .doc(FFDBIFields.images.toString())
         .get()
         .then((DocumentSnapshot doc) {
           final data = doc.data() as Map<String, dynamic>;
@@ -239,7 +239,7 @@ class FlutterFireDBI implements DBI {
     for (IArtist curArtist in toUnblock) {
       _firebase
           .collection(target.getArtistId)
-          .doc(FFDBIDocs.blockedUsers.toString())
+          .doc(FFDBIFields.blockedUsers.toString())
           .update({
             "entries": FieldValue.arrayRemove([
               {"artistId": curArtist.getArtistId},
