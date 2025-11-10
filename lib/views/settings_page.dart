@@ -81,7 +81,7 @@ class _SettingsPageState extends State<SettingsPage> {
               setState(() {
                 _isDarkMode = value;
               });
-              // Show simple feedback
+              // show message
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(content: Text('Dark mode not implemented yet.')),
               );
@@ -100,7 +100,7 @@ class _SettingsPageState extends State<SettingsPage> {
             },
           ),
           
-          // --- NEW LOCATION SETTINGS (as requested) ---
+          //event preferences UI
           const Divider(),
           const Padding(
             padding: EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
@@ -119,7 +119,7 @@ class _SettingsPageState extends State<SettingsPage> {
             subtitle: Text(_selectedLocation),
             trailing: const Icon(Icons.arrow_forward_ios, size: 16),
             onTap: () {
-              // 2. When: they set or update their preferred location using google maps
+              //user sets or updates their preferred location using google maps
               // This is the placeholder for that action.
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(content: Text('Google Maps location picker not implemented yet.')),
@@ -137,9 +137,9 @@ class _SettingsPageState extends State<SettingsPage> {
                 ),
                 Slider(
                   value: _proximity,
-                  min: 5,  // Minimum 5 miles
-                  max: 100, // Maximum 100 miles
-                  divisions: 19, // Creates steps of 5 miles
+                  min: 5,  // min 5 miles
+                  max: 100, // max 100 miles
+                  divisions: 19, // inc/dec of 5 miles
                   label: '${_proximity.toInt()} miles',
                   onChanged: (double value) {
                     setState(() {
@@ -147,8 +147,7 @@ class _SettingsPageState extends State<SettingsPage> {
                     });
                   },
                   onChangeEnd: (double value) {
-                    // 3. Then: Their home feed will include events...
-                    // This simulates "saving" the setting.
+                    // user home feed will include events now
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(content: Text('Proximity set to ${value.toInt()} miles.')),
                     );
@@ -157,7 +156,7 @@ class _SettingsPageState extends State<SettingsPage> {
               ],
             ),
           ),
-          // --- END NEW LOCATION SETTINGS ---
+    
 
           const Divider(),
           ListTile(
