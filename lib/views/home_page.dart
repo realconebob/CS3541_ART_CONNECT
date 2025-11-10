@@ -22,7 +22,7 @@ class _HomepageState extends State<Homepage> {
           shadowColor: Colors.black,
           color: Colors.blueAccent[100], //idk random
           child: Image.asset(
-                'placeholder.jpeg',  //forfirebase testing
+                'assets/images/placeholder.png',  //forfirebase testing
                 fit: BoxFit.cover, //image covers box
               ),
         ),
