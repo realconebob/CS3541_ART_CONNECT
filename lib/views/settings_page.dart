@@ -9,7 +9,6 @@ class SettingsPage extends StatefulWidget {
 }
 
 class _SettingsPageState extends State<SettingsPage> {
-  // State variable to track dark mode
   bool _isDarkMode = false;
 
   // Function to show a confirmation dialog for logout
@@ -44,10 +43,14 @@ class _SettingsPageState extends State<SettingsPage> {
                 await FirebaseAuth.instance.signOut();
                 
                 // 3. --- THIS IS THE FIX ---
-                // Pop all pages until we're back at the root (the AuthGate)
-                // We use 'context' (from the main widget) to access the Navigator
+                // Force navigate to the root ('/') and remove all other pages.
+                // Your AuthGate lives at '/' and will see you are signed out,
+                // then show the SignInScreen.
                 if (context.mounted) {
-                  Navigator.of(context).popUntil((route) => route.isFirst);
+                  Navigator.of(context).pushNamedAndRemoveUntil(
+                    '/', 
+                    (Route<dynamic> route) => false
+                  );
                 }
               },
             ),
@@ -61,12 +64,12 @@ class _SettingsPageState extends State<SettingsPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
+      
       appBar: AppBar(
+        leading: BackButton(),
         title: const Text("Settings"),
         backgroundColor: Theme.of(context).colorScheme.inversePrimary,
-        
       ),
-
       body: ListView(
         children: [
           
@@ -77,19 +80,23 @@ class _SettingsPageState extends State<SettingsPage> {
             onChanged: (bool value) {
               setState(() {
                 _isDarkMode = value;
-                // TODO: Add logic for dark mode
               });
-            
+              // Show simple feedback
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(content: Text('Dark mode not implemented yet.')),
+              );
             },
           ),
 
-          // opt 2 managing notis (maggie recommends)
           ListTile(
             leading: const Icon(Icons.notifications_outlined),
             title: const Text('Manage Notifications'),
             trailing: const Icon(Icons.arrow_forward_ios, size: 16),
             onTap: () {
-              // TODO: Navigate to a new notification settings page (scrum master recommendation)
+              // TODO: Navigate to a new notification settings page
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(content: Text('Notification settings not implemented yet.')),
+              );
             },
           ),
 
@@ -100,7 +107,6 @@ class _SettingsPageState extends State<SettingsPage> {
               style: TextStyle(color: Colors.red),
             ),
             onTap: () async {
-              // confirmation dialog before logging out
               await _showLogoutConfirmation();
             },
           ),
