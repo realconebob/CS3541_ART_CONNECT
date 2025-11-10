@@ -81,7 +81,7 @@ class AuthGate extends StatelessWidget {
           );
         }
         //convert to callback
-        AuthGateLogic().getUserFromLogin(snapshot);
+        //AuthGateLogic().getUserFromLogin(snapshot);
         return _homePage;
       },
     );
