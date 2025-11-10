@@ -10,6 +10,9 @@ class SettingsPage extends StatefulWidget {
 
 class _SettingsPageState extends State<SettingsPage> {
   bool _isDarkMode = false;
+  // --- NEW STATE VARIABLES FOR EVENT PREFERENCES ---
+  String _selectedLocation = "Not Set"; // 1. Given: User is on settings page
+  double _proximity = 25.0; // Default proximity
 
   // Function to show a confirmation dialog for logout
   Future<void> _showLogoutConfirmation() async {
@@ -42,10 +45,7 @@ class _SettingsPageState extends State<SettingsPage> {
                 // 2. Sign out
                 await FirebaseAuth.instance.signOut();
                 
-                // 3. --- THIS IS THE FIX ---
-                // Force navigate to the root ('/') and remove all other pages.
-                // Your AuthGate lives at '/' and will see you are signed out,
-                // then show the SignInScreen.
+                // 3. Force navigate to the root ('/') and remove all other pages.
                 if (context.mounted) {
                   Navigator.of(context).pushNamedAndRemoveUntil(
                     '/', 
@@ -99,7 +99,67 @@ class _SettingsPageState extends State<SettingsPage> {
               );
             },
           ),
+          
+          // --- NEW LOCATION SETTINGS (as requested) ---
+          const Divider(),
+          const Padding(
+            padding: EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+            child: Text(
+              'Event Preferences',
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.bold,
+                color: Colors.deepPurple,
+              ),
+            ),
+          ),
+          ListTile(
+            leading: const Icon(Icons.location_on_outlined),
+            title: const Text('Preferred Event Location'),
+            subtitle: Text(_selectedLocation),
+            trailing: const Icon(Icons.arrow_forward_ios, size: 16),
+            onTap: () {
+              // 2. When: they set or update their preferred location using google maps
+              // This is the placeholder for that action.
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(content: Text('Google Maps location picker not implemented yet.')),
+              );
+            },
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Event Proximity (${_proximity.toInt()} miles)',
+                  style: const TextStyle(fontSize: 16),
+                ),
+                Slider(
+                  value: _proximity,
+                  min: 5,  // Minimum 5 miles
+                  max: 100, // Maximum 100 miles
+                  divisions: 19, // Creates steps of 5 miles
+                  label: '${_proximity.toInt()} miles',
+                  onChanged: (double value) {
+                    setState(() {
+                      _proximity = value;
+                    });
+                  },
+                  onChangeEnd: (double value) {
+                    // 3. Then: Their home feed will include events...
+                    // This simulates "saving" the setting.
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text('Proximity set to ${value.toInt()} miles.')),
+                    );
+                  },
+                ),
+              ],
+            ),
+          ),
+          // --- END NEW LOCATION SETTINGS ---
 
+          const Divider(),
           ListTile(
             leading: const Icon(Icons.logout, color: Colors.red),
             title: const Text(
