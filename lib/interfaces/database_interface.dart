@@ -7,13 +7,13 @@ abstract interface class DBI {
 
   static DBI get getInstance => throw UnimplementedError();
 
-  Future<List<String>?>  getRandomArtistIds({required int max});
-  Future<List<IImage>?>  getImages({required IArtist target});
-  Future<List<IPost>?>   getPosts({required IArtist target});
+  Future<List<String>?> getRandomArtistIds({required int max});
+  Future<List<IImage>?> getImages({required IArtist target});
+  Future<List<IPost>?> getPosts({required IArtist target});
   Future<List<IArtist>?> getFollowing({required IArtist target});
   Future<List<IArtist>?> getBlocked({required IArtist target});
   Future<Map<String, dynamic>?> getArtistAssocInfo({required String artistId});
-  Future<List<Map<String, String>>?>  getImageDataById(List<String> imageIds, {required IArtist target});
+  Future<List<Map<String, String>>?> getImageDataById(List<String> imageIds, {required IArtist target,});
   Future<IImage?> getArtistPFP({required String artistId});
 
   Future<bool> uploadImages(List<IImage> toAdd, {required IArtist target});

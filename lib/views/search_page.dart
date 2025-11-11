@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:art_connect/views/navbar.dart';
 
 /// The dedicated screen for searching artists and art pieces.
 class SearchPage extends StatefulWidget {
@@ -29,35 +28,36 @@ class _SearchPageState extends State<SearchPage> {
 
   void _performSearch() {
     final query = _searchController.text.toLowerCase();
-    setState(() {
-         });
+    setState(() {});
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Art/Artist name or description.'),
-      ),
+      appBar: AppBar(title: const Text('Art/Artist name or description.')),
       body: Column(
-      children: <Widget>[
-        Padding(
-          padding: const EdgeInsets.all(12.0),
-          child: TextField(
-            controller: _searchController,
-            decoration: InputDecoration(
-              hintText: 'Art/Artist name or description.', // Matches wireframe
-              prefixIcon: const Icon(Icons.search),
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(30.0),
-                borderSide: BorderSide.none,
+        children: <Widget>[
+          Padding(
+            padding: const EdgeInsets.all(12.0),
+            child: TextField(
+              controller: _searchController,
+              decoration: InputDecoration(
+                hintText:
+                    'Art/Artist name or description.', // Matches wireframe
+                prefixIcon: const Icon(Icons.search),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(30.0),
+                  borderSide: BorderSide.none,
+                ),
+                filled: true,
+                fillColor: Colors.grey.shade200,
+                contentPadding: const EdgeInsets.symmetric(
+                  vertical: 15.0,
+                  horizontal: 20.0,
+                ),
               ),
-              filled: true,
-              fillColor: Colors.grey.shade200,
-              contentPadding: const EdgeInsets.symmetric(vertical: 15.0, horizontal: 20.0),
             ),
           ),
-        ),
 
         Expanded(
           child: _filteredResults.isEmpty && _searchController.text.isNotEmpty
@@ -87,8 +87,6 @@ class _SearchPageState extends State<SearchPage> {
 
       ],
     ),
-    bottomNavigationBar: const Navbar(activePage: NavPage.profile),
     );
-
   }
 }
