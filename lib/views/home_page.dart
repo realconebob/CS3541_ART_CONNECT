@@ -1,11 +1,5 @@
 import 'package:flutter/material.dart';
-<<<<<<< HEAD
-import 'package:art_connect/models/post_repository.dart';
-import 'package:art_connect/presenters/postcard_presenter.dart';
-import 'post_card.dart';
-=======
 import 'package:art_connect/views/post_card.dart';
->>>>>>> 9d94be0a5be1381c6e9e49b1710302e8c0120a7b
 import 'package:art_connect/views/navbar.dart';
 
 class Homepage extends StatefulWidget {
