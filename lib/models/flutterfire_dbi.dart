@@ -2,6 +2,7 @@ import 'package:art_connect/interfaces/artist_interface.dart';
 import 'package:art_connect/interfaces/database_interface.dart';
 import 'package:art_connect/interfaces/image_interface.dart';
 import 'package:art_connect/interfaces/post_interface.dart';
+import 'package:art_connect/models/artist.dart';
 import 'package:art_connect/models/security.dart';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -152,20 +153,24 @@ class FlutterFireDBI implements DBI {
   Future<List<IArtist>?> getBlocked({required IArtist target}) async {
     if (!_secgate.checkAuth(target)) return null;
 
-    List<IArtist>? res;
-    // await _firebase
-    //     .collection(FFDBICollections.artists.getPath)
-    //     .doc(target.getArtistId)
-    //     .get()
-    //     .then((DocumentSnapshot doc) {
-    //       final data = doc.data() as Map<String, dynamic>;
-    //       res = <IArtist>[];
-    //       for (String key in data.keys) {
+    List<IArtist>? res = [];
+    List<String> artistIds = [];
 
-    //       }
-    //     }, onError: (e) => print("error getting doc: $e"));
+    await _firebase
+      .collection(FFDBICollections.artists.getPath)
+      .doc(target.getArtistId)
+      .get()
+      .then(
+        (doc) {
+          final data = doc.data() as Map<String, dynamic>;
+          artistIds = data[FFDBIFields.blockedUsers.getPath];
+        },
+        onError: (e) => print("Could not get blocked users: $e")
+      );
 
-    // TODO: Implement this properly
+    for(String curId in artistIds) {
+      res.add(await Artist.artistFromDB(this, curId));
+    }
 
     return res;
   }
