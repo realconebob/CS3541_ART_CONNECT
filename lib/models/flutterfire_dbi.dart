@@ -6,15 +6,22 @@ import 'package:art_connect/models/security.dart';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 
-// Use the docs
+// Learn from my lesson kids: There's no reason the database interface should return fully formed objects. It should return some
+// string that can be used in a factory to build objects for you, instead of bothering with this bs. Well, too late, we're far
+// too far in the project's timeline to go back and fix it
+
+// Note: Use the docs
 // https://firebase.google.com/docs/firestore/manage-data/add-data
+
+// Also, consult the datamodel doc
+// https://docs.google.com/document/d/12sbR_rXreOJzgnJC3sL1T8m-IUHg-j98KGOZkxrmxI4/edit?usp=sharing
 
 enum FFDBICollections {
   // DO NOT EVER EDIT THESE STRINGS. IT *WILL* BREAK THE DATABASE!
     // IN GENERAL, DO NOT EDIT STRINGS IN THIS FILE ONCE A COMMIT HAS BEEN MADE. IT WILL BREAK THINGS
   artists("artists"),
-  posts("posts"),
-  images("images");
+  images("images"),
+  posts("posts");
 
   final String _path;
   const FFDBICollections(this._path);
@@ -48,82 +55,97 @@ class FlutterFireDBI implements DBI {
   }
 
   @override
-  Future<bool> addBlocked(
-    List<IArtist> toBlock, {
-    required IArtist target,
-  }) async {
+  Future<bool> addBlocked(List<IArtist> toBlock, {required IArtist target}) async {
     if (!_secgate.checkAuth(target)) return false;
-    // TODO: Check to see that firebase is active / can be reached
-
     bool res = false;
 
-    for(IArtist curArtist in toBlock) {
-      _firebase
-        .collection(FFDBICollections.artists.getPath)
-        .doc(target.getArtistId)
-        .update({
-            FFDBIFields.blockedUsers.getPath: FieldValue.arrayUnion([{
-                  "timestamp": FieldValue.serverTimestamp(),
-                  "artistId": curArtist.getArtistId
-                }])
-        })
-        .then(
-          (value) {
-            print("Successfully updated doc");
-            res = true;
-          },
-          onError:(e) => print("Error getting doc: $e")
-        );
-    }
+    final DocumentReference doc = _firebase
+      .collection(FFDBICollections.artists.getPath)
+      .doc(target.getArtistId);
+
+    await _firebase.runTransaction(
+      (transaction) async {
+        for(IArtist cur in toBlock) {
+          transaction.set(
+            doc,
+            {
+              FFDBIFields.blockedUsers.getPath:
+                FieldValue.arrayUnion(
+                  [cur.getArtistId]
+                )
+            },
+            SetOptions(merge: true)
+          );
+        }
+
+        return;
+      }
+    )
+    .then(
+      (val) {
+        res = true;
+        print("Successfully blocked specified users");
+      },
+      onError: (e) => print("Could not block users: $e")
+    );
 
     return res;
   }
 
   @override
-  Future<bool> addFollowing(
-    List<IArtist> toFollow, {
-    required IArtist target,
-  }) async {
+  Future<bool> addFollowing(List<IArtist> toFollow, {required IArtist target}) async {
     if (!_secgate.checkAuth(target)) return false;
-
     bool res = false;
-    for (IArtist curArtist in toFollow) {
-      await _firebase
-          .collection(target.getArtistId)
-          .doc(FFDBIFields.followedUsers.toString())
-          .update({
-            "entries": FieldValue.arrayUnion([
-              {
-                "timestamp": FieldValue.serverTimestamp(),
-                "artistId": curArtist.getArtistId,
-              },
-            ]),
-          })
-          .then((value) {
-            res = true;
-          })
-          .catchError((e) {});
-    }
+
+    final DocumentReference doc = _firebase
+      .collection(FFDBICollections.artists.getPath)
+      .doc(target.getArtistId);
+
+    await _firebase.runTransaction(
+      (transaction) async {
+        for(IArtist cur in toFollow) {
+          transaction.set(
+            doc,
+            {
+              FFDBIFields.followedUsers.getPath:
+                FieldValue.arrayUnion(
+                  [cur.getArtistId]
+                )
+            },
+            SetOptions(merge: true)
+          );
+        }
+
+        return;
+      }
+    )
+    .then(
+      (val) {
+        res = true;
+        print("Successfully followed specified users");
+      },
+      onError: (e) => print("Could not block users: $e")
+    );
 
     return res;
   }
 
   @override
-  Future<Map<String, dynamic>?> getArtistAssocInfo({
-    required String artistId,
-  }) async {
+  Future<Map<String, dynamic>?> getArtistAssocInfo({required String artistId}) async {
     Map<String, dynamic>? res;
-    await _firebase
-        .collection(artistId)
-        .doc(/* TODO: Figure out how to iterate over all documents */)
-        .get()
-        .then((DocumentSnapshot doc) {
-          final data = doc.data() as Map<String, dynamic>;
-          res = <String, dynamic>{};
-          for (String key in data.keys) {
-            // TODO: Populate the results map
-          }
-        }, onError: (e) => print("error getting doc: $e"));
+    // await _firebase
+    //     .collection(FFDBICollections.artists.getPath)
+    //     .doc(artistId)
+    //     .get()
+    //     .then((DocumentSnapshot doc) {
+    //       final data = doc.data() as Map<String, dynamic>;
+    //       res = <String, dynamic>{};
+    //       for (String key in data.keys) {
+    //
+    //       }
+    //     }, onError: (e) => print("error getting doc: $e"));
+
+    // TODO: Implement this properly
 
     return res;
   }
@@ -133,17 +155,19 @@ class FlutterFireDBI implements DBI {
     if (!_secgate.checkAuth(target)) return null;
 
     List<IArtist>? res;
-    await _firebase
-        .collection(target.getArtistId)
-        .doc(FFDBIFields.blockedUsers.toString())
-        .get()
-        .then((DocumentSnapshot doc) {
-          final data = doc.data() as Map<String, dynamic>;
-          res = <IArtist>[];
-          for (String key in data.keys) {
-            // TODO: Use factory to populate artists
-          }
-        }, onError: (e) => print("error getting doc: $e"));
+    // await _firebase
+    //     .collection(FFDBICollections.artists.getPath)
+    //     .doc(target.getArtistId)
+    //     .get()
+    //     .then((DocumentSnapshot doc) {
+    //       final data = doc.data() as Map<String, dynamic>;
+    //       res = <IArtist>[];
+    //       for (String key in data.keys) {
+
+    //       }
+    //     }, onError: (e) => print("error getting doc: $e"));
+
+    // TODO: Implement this properly
 
     return res;
   }
@@ -153,17 +177,19 @@ class FlutterFireDBI implements DBI {
     if (!_secgate.checkAuth(target)) return null;
 
     List<IArtist>? res;
-    await _firebase
-        .collection(target.getArtistId)
-        .doc(FFDBIFields.followedUsers.toString())
-        .get()
-        .then((DocumentSnapshot doc) {
-          final data = doc.data() as Map<String, dynamic>;
-          res = <IArtist>[];
-          for (String key in data.keys) {
-            // TODO: Use factory to populate artists
-          }
-        }, onError: (e) => print("error getting doc: $e"));
+    // await _firebase
+    //     .collection(FFDBICollections.artists.getPath)
+    //     .doc(target.getArtistId)
+    //     .get()
+    //     .then((DocumentSnapshot doc) {
+    //       final data = doc.data() as Map<String, dynamic>;
+    //       res = <IArtist>[];
+    //       for (String key in data.keys) {
+    //
+    //       }
+    //     }, onError: (e) => print("error getting doc: $e"));
+
+    // TODO: Implement this properly
 
     return res;
   }
@@ -173,17 +199,19 @@ class FlutterFireDBI implements DBI {
     if (!_secgate.checkAuth(target)) return null;
 
     List<IImage>? res;
-    await _firebase
-        .collection(target.getArtistId)
-        .doc(FFDBIFields.images.toString())
-        .get()
-        .then((DocumentSnapshot doc) {
-          final data = doc.data() as Map<String, dynamic>;
-          res = <IImage>[];
-          for (String key in data.keys) {
-            // TODO: Use factory to populate images
-          }
-        }, onError: (e) => print("error getting doc: $e"));
+    // await _firebase
+    //     .collection(FFDBICollections.artists.getPath)
+    //     .doc(target.getArtistId)
+    //     .get()
+    //     .then((DocumentSnapshot doc) {
+    //       final data = doc.data() as Map<String, dynamic>;
+    //       res = <IImage>[];
+    //       for (String key in data.keys) {
+
+    //       }
+    //     }, onError: (e) => print("error getting doc: $e"));
+
+    // TODO: Implement this properly
 
     return res;
   }
@@ -195,17 +223,19 @@ class FlutterFireDBI implements DBI {
     if (!_secgate.checkAuth(target)) return null;
 
     List<IPost>? res;
-    await _firebase
-        .collection(target.getArtistId)
-        .doc(FFDBIFields.images.toString())
-        .get()
-        .then((DocumentSnapshot doc) {
-          final data = doc.data() as Map<String, dynamic>;
-          res = <IPost>[];
-          for (String key in data.keys) {
-            // TODO: Use factory to populate posts
-          }
-        }, onError: (e) => print("error getting doc: $e"));
+    // await _firebase
+    //     .collection(FFDBICollections.artists.getPath)
+    //     .doc(target.getArtistId)
+    //     .get()
+    //     .then((DocumentSnapshot doc) {
+    //       final data = doc.data() as Map<String, dynamic>;
+    //       res = <IPost>[];
+    //       for (String key in data.keys) {
+    //         // TODO: Use factory to populate posts
+    //       }
+    //     }, onError: (e) => print("error getting doc: $e"));
+
+    // TODO: Implement this properly
 
     return res;
   }
@@ -228,74 +258,142 @@ class FlutterFireDBI implements DBI {
   }
 
   @override
-  Future<bool> removeBlocked(
-    List<IArtist> toUnblock, {
-    required IArtist target,
-  }) async {
-    // TODO: implement removeBlocked
+  Future<bool> removeBlocked(List<IArtist> toUnblock, {required IArtist target}) async {
     if (!_secgate.checkAuth(target)) return false;
 
-    bool res = false;
-    for (IArtist curArtist in toUnblock) {
-      _firebase
-          .collection(target.getArtistId)
-          .doc(FFDBIFields.blockedUsers.toString())
-          .update({
-            "entries": FieldValue.arrayRemove([
-              {"artistId": curArtist.getArtistId},
-            ]),
-          })
-          .then((value) {
-            // Maybe do some other checks
-            res = true;
-            return;
-          })
-          .catchError((err) {
-            // TODO: For testing purposes. Find out if useful. If not, remove
-            print("Could not block user: $err");
-          });
-    }
+    // for (IArtist curArtist in toUnblock) {
+    //   _firebase
+    //       .collection(FFDBICollections.artists.getPath)
+    //       .doc(target.getArtistId)
+    //       .update({
+    //         FFDBIFields.blockedUsers.getPath: FieldValue.arrayRemove([
+    //           {"artistId": curArtist.getArtistId},
+    //         ]),
+    //       })
+    //       .then((value) {
+    //         // Maybe do some other checks
+    //         res = true;
+    //         return;
+    //       })
+    //       .catchError((err) {
+    //         print("Could not block user: $err");
+    //       });
+    // }
 
-    // TODO: Not sure if arrayRemove will actually remove the thing properly. If not, I can just remove the timestamp and make it a normal array of ids
+    bool res = false;
+    final DocumentReference doc = _firebase
+      .collection(FFDBICollections.artists.getPath)
+      .doc(target.getArtistId);
+
+    await _firebase.runTransaction(
+      (transaction) async {
+        for(IArtist cur in toUnblock) {
+          transaction.set(
+            doc,
+            {
+              FFDBIFields.blockedUsers.getPath:
+                FieldValue.arrayRemove(
+                  [cur.getArtistId]
+                )
+            },
+            SetOptions(merge: true)
+          );
+        }
+      }
+    )
+    .then(
+      (val) {
+        res = true;
+        print("Successufly removed specified users from blocklist");
+      },
+      onError: (e) => print("Could not remove users from blocklist: $e")
+    );
 
     return res;
   }
 
   @override
-  Future<bool> removeFollowing(
-    List<IArtist> toUnfollow, {
-    required IArtist target,
-  }) async {
-    // TODO: implement removeFollowing
+  Future<bool> removeFollowing(List<IArtist> toUnfollow, {required IArtist target}) async {
     if (!_secgate.checkAuth(target)) return false;
-    throw UnimplementedError();
+
+    bool res = false;
+    final DocumentReference doc = _firebase
+      .collection(FFDBICollections.artists.getPath)
+      .doc(target.getArtistId);
+
+    await _firebase.runTransaction(
+      (transaction) async {
+        for(IArtist cur in toUnfollow) {
+          transaction.set(
+            doc,
+            {
+              FFDBIFields.followedUsers.getPath:
+                FieldValue.arrayRemove(
+                  [cur.getArtistId]
+                )
+            },
+            SetOptions(merge: true)
+          );
+        }
+      }
+    )
+    .then(
+      (val) {
+        res = true;
+        print("Successufly removed specified users from followlist");
+      },
+      onError: (e) => print("Could not remove users from followlist: $e")
+    );
+
+    return res;
   }
 
   @override
-  Future<bool> removeImages(
-    List<IImage> toRemove, {
-    required IArtist target,
-  }) async {
-    // TODO: implement removeImages
-    if (!_secgate.checkAuth(target)) return false;
-    throw UnimplementedError();
+  Future<bool> removeImages(List<IImage> toRemove, {required IArtist target}) async {
+    bool res = false;
+    List<DocumentReference> docs = [];
+
+    for(IImage cur in toRemove) {
+      docs.add(
+        _firebase
+          .collection(FFDBICollections.images.getPath)
+          .doc(cur.getImageId)
+      );
+    }
+
+    await _firebase.runTransaction(
+      (transaction) async {
+        for(DocumentReference doc in docs) {
+          final snapshot = await transaction.get(doc);
+          final List<String> owners = snapshot.get("owners");
+          if(!owners.contains(target.getArtistId)) return; // Early return if the image isn't owned by the artist
+
+          transaction.set(doc, {}); // Clear the image data (Possibly redundant)
+          transaction.delete(doc);  // Delete the doc
+        }
+      })
+      .then(
+        (val) {
+          print("Successfully deleted specified images");
+          res = true;
+        },
+        onError: (e) => print("Could not run transaction: $e")
+      );
+
+    return res;
   }
 
   @override
-  Future<bool> removePosts(
-    List<IPost> toRemove, {
-    required IArtist target,
-  }) async {
+  Future<bool> removePosts(List<IPost> toRemove, {required IArtist target}) async {
     // TODO: implement removePosts
     if (!_secgate.checkAuth(target)) return false;
     throw UnimplementedError();
+
+    // Note: This implementation should be similar to remove images
   }
 
   @override
-  Future<bool> uploadImages(
-    List<IImage> toAdd, {
-    required IArtist target,
-  }) async {
+  Future<bool> uploadImages(List<IImage> toAdd, {required IArtist target}) async {
     // TODO: implement uploadImages
     if (!_secgate.checkAuth(target)) return false;
     throw UnimplementedError();
@@ -309,10 +407,7 @@ class FlutterFireDBI implements DBI {
   }
 
   @override
-  Future<List<Map<String, String>>?> getImageDataById(
-    List<String> imageIds, {
-    required IArtist target,
-  }) {
+  Future<List<Map<String, String>>?> getImageDataById(List<String> imageIds, {required IArtist target}) {
     // TODO: implement getImagesById
     // Have fun
     throw UnimplementedError();
