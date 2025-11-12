@@ -2,6 +2,7 @@ import 'package:art_connect/interfaces/artist_interface.dart';
 import 'package:art_connect/interfaces/database_interface.dart';
 import 'package:art_connect/interfaces/image_interface.dart';
 import 'package:art_connect/interfaces/post_interface.dart';
+import 'package:art_connect/models/artist.dart';
 import 'package:art_connect/models/security.dart';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -133,19 +134,17 @@ class FlutterFireDBI implements DBI {
   @override
   Future<Map<String, dynamic>?> getArtistAssocInfo({required String artistId}) async {
     Map<String, dynamic>? res;
-    // await _firebase
-    //     .collection(FFDBICollections.artists.getPath)
-    //     .doc(artistId)
-    //     .get()
-    //     .then((DocumentSnapshot doc) {
-    //       final data = doc.data() as Map<String, dynamic>;
-    //       res = <String, dynamic>{};
-    //       for (String key in data.keys) {
-    //
-    //       }
-    //     }, onError: (e) => print("error getting doc: $e"));
 
-    // TODO: Implement this properly
+    await _firebase
+      .collection(FFDBICollections.artists.getPath)
+      .doc(artistId)
+      .get()
+      .then(
+        (DocumentSnapshot doc) {
+          res = doc.data() as Map<String, dynamic>;
+        },
+        onError: (e) => "Could not get artist info: $e"
+      );
 
     return res;
   }
@@ -154,20 +153,24 @@ class FlutterFireDBI implements DBI {
   Future<List<IArtist>?> getBlocked({required IArtist target}) async {
     if (!_secgate.checkAuth(target)) return null;
 
-    List<IArtist>? res;
-    // await _firebase
-    //     .collection(FFDBICollections.artists.getPath)
-    //     .doc(target.getArtistId)
-    //     .get()
-    //     .then((DocumentSnapshot doc) {
-    //       final data = doc.data() as Map<String, dynamic>;
-    //       res = <IArtist>[];
-    //       for (String key in data.keys) {
+    List<IArtist>? res = [];
+    List<String> artistIds = [];
 
-    //       }
-    //     }, onError: (e) => print("error getting doc: $e"));
+    await _firebase
+      .collection(FFDBICollections.artists.getPath)
+      .doc(target.getArtistId)
+      .get()
+      .then(
+        (doc) {
+          final data = doc.data() as Map<String, dynamic>;
+          artistIds = data[FFDBIFields.blockedUsers.getPath];
+        },
+        onError: (e) => print("Could not get blocked users: $e")
+      );
 
-    // TODO: Implement this properly
+    for(String curId in artistIds) {
+      res.add(await Artist.artistFromDB(this, curId));
+    }
 
     return res;
   }
@@ -263,26 +266,6 @@ class FlutterFireDBI implements DBI {
   @override
   Future<bool> removeBlocked(List<IArtist> toUnblock, {required IArtist target}) async {
     if (!_secgate.checkAuth(target)) return false;
-
-    // for (IArtist curArtist in toUnblock) {
-    //   _firebase
-    //       .collection(FFDBICollections.artists.getPath)
-    //       .doc(target.getArtistId)
-    //       .update({
-    //         FFDBIFields.blockedUsers.getPath: FieldValue.arrayRemove([
-    //           {"artistId": curArtist.getArtistId},
-    //         ]),
-    //       })
-    //       .then((value) {
-    //         // Maybe do some other checks
-    //         res = true;
-    //         return;
-    //       })
-    //       .catchError((err) {
-    //         print("Could not block user: $err");
-    //       });
-    // }
-
     bool res = false;
     final DocumentReference doc = _firebase
       .collection(FFDBICollections.artists.getPath)
@@ -353,6 +336,8 @@ class FlutterFireDBI implements DBI {
 
   @override
   Future<bool> removeImages(List<IImage> toRemove, {required IArtist target}) async {
+    if(!_secgate.checkAuth(target)) return false;
+
     bool res = false;
     List<DocumentReference> docs = [];
 
@@ -397,9 +382,31 @@ class FlutterFireDBI implements DBI {
 
   @override
   Future<bool> uploadImages(List<IImage> toAdd, {required IArtist target}) async {
-    // TODO: implement uploadImages
     if (!_secgate.checkAuth(target)) return false;
-    throw UnimplementedError();
+
+    bool res = false;
+    _firebase.runTransaction(
+      (transaction) async {
+        for(IImage cur in toAdd) {
+          final DocumentReference doc = _firebase
+            .collection(FFDBICollections.images.getPath)
+            .doc(cur.getImageId);
+
+          transaction.set(doc, cur.formatForUpload(), SetOptions(merge: true));
+        }
+
+        return;
+      }
+    )
+    .then(
+      (val) {
+        res = true;
+        print("Successfully uploaded images");
+      },
+      onError: (e) => print("Could not upload images: $e")
+    );
+
+    return res;
   }
 
   @override

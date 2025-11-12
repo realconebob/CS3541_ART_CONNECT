@@ -28,20 +28,18 @@ class Artist implements IArtist {
   }
 
   static Future<Artist> artistFromDB(DBI database, String artistId) async {
+    // TODO: This is wrong, fix it
+
     Map<String, String> dbres = castOrExcept<Map<String, String>>(
       await database.getArtistAssocInfo(artistId: artistId),
     );
     return Artist.artistFactory(database, dbres);
   }
 
-  @override
-  String get getArtistId => _id;
-  @override
-  String get getUsername => _uname;
-  @override
-  String get getBiography => _bio;
-  @override
-  IImage get getProfilePicture => _pfp;
+  @override String get getArtistId => _id;
+  @override String get getUsername => _uname;
+  @override String get getBiography => _bio;
+  @override IImage get getProfilePicture => _pfp;
 
   @override
   set setUsername(String newUname) {
