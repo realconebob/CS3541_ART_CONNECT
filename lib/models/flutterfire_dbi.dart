@@ -133,19 +133,17 @@ class FlutterFireDBI implements DBI {
   @override
   Future<Map<String, dynamic>?> getArtistAssocInfo({required String artistId}) async {
     Map<String, dynamic>? res;
-    // await _firebase
-    //     .collection(FFDBICollections.artists.getPath)
-    //     .doc(artistId)
-    //     .get()
-    //     .then((DocumentSnapshot doc) {
-    //       final data = doc.data() as Map<String, dynamic>;
-    //       res = <String, dynamic>{};
-    //       for (String key in data.keys) {
-    //
-    //       }
-    //     }, onError: (e) => print("error getting doc: $e"));
 
-    // TODO: Implement this properly
+    await _firebase
+      .collection(FFDBICollections.artists.getPath)
+      .doc(artistId)
+      .get()
+      .then(
+        (DocumentSnapshot doc) {
+          res = doc.data() as Map<String, dynamic>;
+        },
+        onError: (e) => "Could not get artist info: $e"
+      );
 
     return res;
   }
@@ -260,26 +258,6 @@ class FlutterFireDBI implements DBI {
   @override
   Future<bool> removeBlocked(List<IArtist> toUnblock, {required IArtist target}) async {
     if (!_secgate.checkAuth(target)) return false;
-
-    // for (IArtist curArtist in toUnblock) {
-    //   _firebase
-    //       .collection(FFDBICollections.artists.getPath)
-    //       .doc(target.getArtistId)
-    //       .update({
-    //         FFDBIFields.blockedUsers.getPath: FieldValue.arrayRemove([
-    //           {"artistId": curArtist.getArtistId},
-    //         ]),
-    //       })
-    //       .then((value) {
-    //         // Maybe do some other checks
-    //         res = true;
-    //         return;
-    //       })
-    //       .catchError((err) {
-    //         print("Could not block user: $err");
-    //       });
-    // }
-
     bool res = false;
     final DocumentReference doc = _firebase
       .collection(FFDBICollections.artists.getPath)
@@ -350,6 +328,8 @@ class FlutterFireDBI implements DBI {
 
   @override
   Future<bool> removeImages(List<IImage> toRemove, {required IArtist target}) async {
+    if(!_secgate.checkAuth(target)) return false;
+
     bool res = false;
     List<DocumentReference> docs = [];
 
