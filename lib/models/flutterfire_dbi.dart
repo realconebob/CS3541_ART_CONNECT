@@ -394,9 +394,31 @@ class FlutterFireDBI implements DBI {
 
   @override
   Future<bool> uploadImages(List<IImage> toAdd, {required IArtist target}) async {
-    // TODO: implement uploadImages
     if (!_secgate.checkAuth(target)) return false;
-    throw UnimplementedError();
+
+    bool res = false;
+    _firebase.runTransaction(
+      (transaction) async {
+        for(IImage cur in toAdd) {
+          final DocumentReference doc = _firebase
+            .collection(FFDBICollections.images.getPath)
+            .doc(cur.getImageId);
+
+          transaction.set(doc, cur.formatForUpload(), SetOptions(merge: true));
+        }
+
+        return;
+      }
+    )
+    .then(
+      (val) {
+        res = true;
+        print("Successfully uploaded images");
+      },
+      onError: (e) => print("Could not upload images: $e")
+    );
+
+    return res;
   }
 
   @override
