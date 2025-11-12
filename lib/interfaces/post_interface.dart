@@ -1,6 +1,7 @@
+import "package:art_connect/interfaces/database_interface.dart";
 import "artist_interface.dart";
 
-abstract interface class IPost {
+abstract interface class IPost implements DBIUploadable {
   String get getPostId;
   Set<IArtist> get getArtists;
   List<IPost> get getComments;
