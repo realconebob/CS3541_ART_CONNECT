@@ -31,7 +31,7 @@ class _AddArtworkPageState extends State<AddArtworkPage> {
         actions: [
           // This button triggers the post
           TextButton(
-            //update this to callbacks instead of direct calls
+            
             onPressed: () {
               if (Security().getCurrentUser != null) {
                 _addArtPresenter.uploadPost(
@@ -83,7 +83,6 @@ class _AddArtworkPageState extends State<AddArtworkPage> {
                       });
                     }
                   },
-
                   child: Container(
                     height: 250,
                     decoration: BoxDecoration(

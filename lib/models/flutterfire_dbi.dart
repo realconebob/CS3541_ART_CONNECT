@@ -194,24 +194,27 @@ class FlutterFireDBI implements DBI {
     return res;
   }
 
+//implemented but not tested. No idea if this works.
   @override
   Future<List<IImage>?> getImages({required IArtist target}) async {
     if (!_secgate.checkAuth(target)) return null;
 
     List<IImage>? res;
-    // await _firebase
-    //     .collection(FFDBICollections.artists.getPath)
-    //     .doc(target.getArtistId)
-    //     .get()
-    //     .then((DocumentSnapshot doc) {
-    //       final data = doc.data() as Map<String, dynamic>;
-    //       res = <IImage>[];
-    //       for (String key in data.keys) {
+     await _firebase .collection(FFDBICollections.artists.getPath).doc(target.getArtistId)
+         .get()
+         .then((DocumentSnapshot doc) {
+           final data = doc.data() as Map<String, dynamic>;
+          res = <IImage>[];
+           for (String key in data.keys) {
 
-    //       }
-    //     }, onError: (e) => print("error getting doc: $e"));
+                res?.add(data[key]);
+           }
+           //debug print
+           print(res);
+           return res;
+         }, onError: (e) => print("error getting doc: $e"));
 
-    // TODO: Implement this properly
+      //TODO: test this properly
 
     return res;
   }
