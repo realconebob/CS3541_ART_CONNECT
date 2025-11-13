@@ -131,7 +131,7 @@ class FlutterFireDBI implements DBI {
     return res;
   }
 
-  @override
+@override
   Future<Map<String, dynamic>?> getArtistAssocInfo({required String artistId}) async {
     Map<String, dynamic>? res;
 
@@ -152,7 +152,6 @@ class FlutterFireDBI implements DBI {
   @override
   Future<List<IArtist>?> getBlocked({required IArtist target}) async {
     if (!_secgate.checkAuth(target)) return null;
-
     List<IArtist>? res = [];
     List<String> artistIds = [];
 
@@ -175,22 +174,24 @@ class FlutterFireDBI implements DBI {
     return res;
   }
 
+
+
   @override
   Future<List<IArtist>?> getFollowing({required IArtist target}) async {
     if (!_secgate.checkAuth(target)) return null;
 
-    List<IArtist>? res;
-    // await _firebase
-    //     .collection(FFDBICollections.artists.getPath)
-    //     .doc(target.getArtistId)
-    //     .get()
-    //     .then((DocumentSnapshot doc) {
-    //       final data = doc.data() as Map<String, dynamic>;
-    //       res = <IArtist>[];
-    //       for (String key in data.keys) {
-    //
-    //       }
-    //     }, onError: (e) => print("error getting doc: $e"));
+    List<IArtist> res = [];
+     await _firebase
+         .collection(FFDBICollections.artists.getPath)
+         .doc(target.getArtistId)
+         .get()
+         .then((DocumentSnapshot doc) {
+           final data = doc.data() as Map<String, dynamic>;
+           List<IArtist> followedUsers = data['followed_users']
+            .map((usermap) => Artist.artistFactory(this, usermap)).toList();
+           for (IArtist user in followedUsers) {res.add(user);}
+         
+         }, onError: (e) => print("error getting doc: $e"));
 
     // TODO: Implement this properly
 
@@ -266,6 +267,26 @@ class FlutterFireDBI implements DBI {
   @override
   Future<bool> removeBlocked(List<IArtist> toUnblock, {required IArtist target}) async {
     if (!_secgate.checkAuth(target)) return false;
+
+    // for (IArtist curArtist in toUnblock) {
+    //   _firebase
+    //       .collection(FFDBICollections.artists.getPath)
+    //       .doc(target.getArtistId)
+    //       .update({
+    //         FFDBIFields.blockedUsers.getPath: FieldValue.arrayRemove([
+    //           {"artistId": curArtist.getArtistId},
+    //         ]),
+    //       })
+    //       .then((value) {
+    //         // Maybe do some other checks
+    //         res = true;
+    //         return;
+    //       })
+    //       .catchError((err) {
+    //         print("Could not block user: $err");
+    //       });
+    // }
+
     bool res = false;
     final DocumentReference doc = _firebase
       .collection(FFDBICollections.artists.getPath)
@@ -336,8 +357,6 @@ class FlutterFireDBI implements DBI {
 
   @override
   Future<bool> removeImages(List<IImage> toRemove, {required IArtist target}) async {
-    if(!_secgate.checkAuth(target)) return false;
-
     bool res = false;
     List<DocumentReference> docs = [];
 
@@ -382,9 +401,10 @@ class FlutterFireDBI implements DBI {
 
   @override
   Future<bool> uploadImages(List<IImage> toAdd, {required IArtist target}) async {
+    // TODO: implement uploadImages
     if (!_secgate.checkAuth(target)) return false;
-
-    bool res = false;
+    
+ bool res = false;
     _firebase.runTransaction(
       (transaction) async {
         for(IImage cur in toAdd) {
@@ -423,9 +443,26 @@ class FlutterFireDBI implements DBI {
     throw UnimplementedError();
   }
 
+  //Implemented, but not tested. Duplicated a lot of code from getImages, so check code there if this fails
   @override
-  Future<IImage?> getArtistPFP({required String artistId}) {
-    // TODO: Implement
-    throw UnimplementedError();
+  Future<IImage?> getArtistPFP({required String artistId}) async {
+
+    IImage? res;
+     await _firebase .collection(FFDBICollections.artists.getPath).doc(artistId)
+         .get()
+         .then((DocumentSnapshot doc) {
+           final data = doc.data() as Map<String, dynamic>;
+          
+           res = data['pfp'];
+           //debug print
+           print(res);
+           return res;
+         }, onError: (e) => print("error getting pfp: $e"));
+
+      //TODO: test this properly
+
+    return res;
+    
+    
   }
 }
