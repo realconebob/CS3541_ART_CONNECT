@@ -3,6 +3,7 @@ import 'package:art_connect/interfaces/database_interface.dart';
 import 'package:art_connect/interfaces/image_interface.dart';
 import 'package:art_connect/interfaces/post_interface.dart';
 import 'package:art_connect/models/artist.dart';
+import 'package:art_connect/models/image_object.dart';
 import 'package:art_connect/models/security.dart';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -35,6 +36,7 @@ enum FFDBIFields {
   blockedUsers("blocked_users"),
   followedUsers("followed_users"),
   posts("posts"),
+  profilePicture("profile_picture"),
   images("images");
 
   final String _path;
@@ -174,8 +176,6 @@ class FlutterFireDBI implements DBI {
     return res;
   }
 
-
-
   @override
   Future<List<IArtist>?> getFollowing({required IArtist target}) async {
     if (!_secgate.checkAuth(target)) return null;
@@ -190,10 +190,10 @@ class FlutterFireDBI implements DBI {
            List<IArtist> followedUsers = data['followed_users']
             .map((usermap) => Artist.artistFactory(this, usermap)).toList();
            for (IArtist user in followedUsers) {res.add(user);}
-         
+
          }, onError: (e) => print("error getting doc: $e"));
 
-    // TODO: Implement this properly
+    // TODO: (Connor) check if this makes sense
 
     return res;
   }
@@ -269,25 +269,6 @@ class FlutterFireDBI implements DBI {
   @override
   Future<bool> removeBlocked(List<IArtist> toUnblock, {required IArtist target}) async {
     if (!_secgate.checkAuth(target)) return false;
-
-    // for (IArtist curArtist in toUnblock) {
-    //   _firebase
-    //       .collection(FFDBICollections.artists.getPath)
-    //       .doc(target.getArtistId)
-    //       .update({
-    //         FFDBIFields.blockedUsers.getPath: FieldValue.arrayRemove([
-    //           {"artistId": curArtist.getArtistId},
-    //         ]),
-    //       })
-    //       .then((value) {
-    //         // Maybe do some other checks
-    //         res = true;
-    //         return;
-    //       })
-    //       .catchError((err) {
-    //         print("Could not block user: $err");
-    //       });
-    // }
 
     bool res = false;
     final DocumentReference doc = _firebase
@@ -405,8 +386,8 @@ class FlutterFireDBI implements DBI {
   Future<bool> uploadImages(List<IImage> toAdd, {required IArtist target}) async {
     // TODO: implement uploadImages
     if (!_secgate.checkAuth(target)) return false;
-    
- bool res = false;
+
+    bool res = false;
     _firebase.runTransaction(
       (transaction) async {
         for(IImage cur in toAdd) {
@@ -484,23 +465,22 @@ class FlutterFireDBI implements DBI {
   //Implemented, but not tested. Duplicated a lot of code from getImages, so check code there if this fails
   @override
   Future<IImage?> getArtistPFP({required String artistId}) async {
-
     IImage? res;
-     await _firebase .collection(FFDBICollections.artists.getPath).doc(artistId)
-         .get()
-         .then((DocumentSnapshot doc) {
-           final data = doc.data() as Map<String, dynamic>;
-          
-           res = data['pfp'];
-           //debug print
-           print(res);
-           return res;
-         }, onError: (e) => print("error getting pfp: $e"));
+    String imageId = "";
 
-      //TODO: test this properly
+    await _firebase
+        .collection(FFDBICollections.artists.getPath)
+        .doc(artistId)
+        .get()
+        .then((DocumentSnapshot doc) {
+           final data = doc.data() as Map<String, dynamic>;
+
+           imageId = data[FFDBIFields.profilePicture.getPath] ?? "";
+        }, onError: (e) => print("error getting pfp: $e"));
+
+    if(imageId.isEmpty) return null;
+    res = (await ImageObject.imagesFromDB(this, [imageId], await Artist.artistFromDB(this, artistId)))[0];
 
     return res;
-    
-    
   }
 }
