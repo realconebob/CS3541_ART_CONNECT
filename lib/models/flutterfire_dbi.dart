@@ -5,6 +5,7 @@ import 'package:art_connect/interfaces/post_interface.dart';
 import 'package:art_connect/models/artist.dart';
 import 'package:art_connect/models/image_object.dart';
 import 'package:art_connect/models/security.dart';
+import 'package:art_connect/shared.dart';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 
@@ -208,13 +209,13 @@ class FlutterFireDBI implements DBI {
          .get()
          .then((DocumentSnapshot doc) {
            final data = doc.data() as Map<String, dynamic>;
-          
+
            for (String imageId in data['images']) {
                 res.add(imageId);
            }
            print(res);
            List<IImage> imagesToPass = [getImageDataById(res, target: target) as IImage];
-          
+
            //debug print
            print(imagesToPass);
            return imagesToPass;
