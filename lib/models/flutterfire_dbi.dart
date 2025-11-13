@@ -4,7 +4,6 @@ import 'package:art_connect/interfaces/image_interface.dart';
 import 'package:art_connect/interfaces/post_interface.dart';
 import 'package:art_connect/models/artist.dart';
 import 'package:art_connect/models/security.dart';
-import 'package:art_connect/shared.dart';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 
@@ -204,24 +203,26 @@ class FlutterFireDBI implements DBI {
   Future<List<IImage>?> getImages({required IArtist target}) async {
     if (!_secgate.checkAuth(target)) return null;
 
-    List<IImage>? res;
-     await _firebase .collection(FFDBICollections.artists.getPath).doc(target.getArtistId)
+    List<String>? res = [];
+     await _firebase.collection(FFDBICollections.artists.getPath).doc(target.getArtistId)
          .get()
          .then((DocumentSnapshot doc) {
            final data = doc.data() as Map<String, dynamic>;
-          res = <IImage>[];
-           for (String key in data.keys) {
-
-                res?.add(data[key]);
+          
+           for (String imageId in data['images']) {
+                res.add(imageId);
            }
-           //debug print
            print(res);
-           return res;
+           List<IImage> imagesToPass = [getImageDataById(res, target: target) as IImage];
+          
+           //debug print
+           print(imagesToPass);
+           return imagesToPass;
          }, onError: (e) => print("error getting doc: $e"));
 
       //TODO: test this properly
 
-    return res;
+    return [];
   }
 
   static DBI get getInstance => _instance;
