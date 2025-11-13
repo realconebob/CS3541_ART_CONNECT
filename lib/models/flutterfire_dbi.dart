@@ -4,6 +4,7 @@ import 'package:art_connect/interfaces/image_interface.dart';
 import 'package:art_connect/interfaces/post_interface.dart';
 import 'package:art_connect/models/artist.dart';
 import 'package:art_connect/models/security.dart';
+import 'package:art_connect/shared.dart';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 
@@ -437,10 +438,46 @@ class FlutterFireDBI implements DBI {
   }
 
   @override
-  Future<List<Map<String, String>>?> getImageDataById(List<String> imageIds, {required IArtist target}) {
-    // TODO: implement getImagesById
-    // Have fun
-    throw UnimplementedError();
+  Future<List<Map<String, String>>?> getImageDataById(List<String> imageIds, {required IArtist target}) async {
+    if(!_secgate.checkAuth(target)) return null;
+
+    List<Map<String, String>> res = [];
+
+    for(String curId in imageIds) {
+        await _firebase
+        .collection(FFDBICollections.images.getPath)
+        .doc(curId)
+        .get()
+        .then(
+            (doc) {
+                // Need to process the data into something the image factory can deal with, should be relatively easy
+                final data = doc.data() as Map<String, dynamic>;
+                Map<String, String?> toAdd = {};
+
+                String tagString = "";
+                List<String>? tags = data["tags"];
+                if(tags == null) {
+                    return;
+                }
+
+                for(String tag in tags) {
+                    tagString += tag;
+                }
+
+                toAdd["title"] = data["title"];
+                toAdd["description"] = data["description"];
+                toAdd["id"] = data["id"];
+                toAdd["data"] = data["data"];
+                toAdd["tags"] = tagString;
+
+                if(!checkNulls([toAdd, toAdd["title"], toAdd["description"], toAdd["id"], toAdd["data"], toAdd["tags"]])) return;
+                res.add(toAdd as Map<String, String>);
+            },
+            onError: (e) => print("Could not get image \"$curId\": $e")
+        );
+    }
+
+    return res;
   }
 
   //Implemented, but not tested. Duplicated a lot of code from getImages, so check code there if this fails
