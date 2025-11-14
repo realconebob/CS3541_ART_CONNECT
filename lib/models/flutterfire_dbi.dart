@@ -415,9 +415,30 @@ class FlutterFireDBI implements DBI {
 
   @override
   Future<bool> uploadPosts(List<IPost> toAdd, {required IArtist target}) async {
-    // TODO: implement uploadPosts
+    //mirrors uploadImages
     if (!_secgate.checkAuth(target)) return false;
-    throw UnimplementedError();
+
+    bool res = false;
+    await _firebase.runTransaction(
+      (transaction) async {
+        for(IPost cur in toAdd) {
+          final DocumentReference doc = _firebase
+            .collection(FFDBICollections.posts.getPath)
+            .doc(cur.getPostId);
+          transaction.set(doc, await (cur as DBIUploadable).formatForUpload(), SetOptions(merge: true));
+        }
+        return;
+      }
+    )
+    .then(
+      (val) {
+        res = true;
+        print("Successfully uploaded posts");
+      },
+      onError: (e) => print("Could not upload posts: $e")
+    );
+
+    return res;
   }
 
   @override
