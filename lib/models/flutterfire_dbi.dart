@@ -376,11 +376,41 @@ class FlutterFireDBI implements DBI {
 
   @override
   Future<bool> removePosts(List<IPost> toRemove, {required IArtist target}) async {
-    // TODO: implement removePosts
+    
     if (!_secgate.checkAuth(target)) return false;
-    throw UnimplementedError();
+    bool res = false;
+    List<DocumentReference> docs = [];
 
-    // Note: This implementation should be similar to remove images
+    for(IPost cur in toRemove) {
+      docs.add(
+        _firebase
+          .collection(FFDBICollections.posts.getPath)
+          .doc(cur.getPostId)
+      );
+    }
+
+    await _firebase.runTransaction(
+      (transaction) async {
+        for(DocumentReference doc in docs) {
+          final snapshot = await transaction.get(doc);
+          final List<String> owners = snapshot.get("owners");
+          if(!owners.contains(target.getArtistId)) return; // Early return if the image isn't owned by the artist
+
+          transaction.set(doc, {}); // Clear the image data (Possibly redundant)
+          transaction.delete(doc);  // Delete the doc
+        }
+      })
+      .then(
+        (val) {
+          print("Successfully deleted specified posts");
+          res = true;
+        },
+        onError: (e) => print("Could not run transaction: $e")
+      );
+
+    return res;
+
+    
   }
 
   @override
