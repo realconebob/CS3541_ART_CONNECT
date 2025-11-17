@@ -13,7 +13,10 @@ abstract interface class DBI {
   Future<List<IArtist>?> getFollowing({required IArtist target});
   Future<List<IArtist>?> getBlocked({required IArtist target});
   Future<Map<String, dynamic>?> getArtistAssocInfo({required String artistId});
-  Future<List<Map<String, String>>?> getImageDataById(List<String> imageIds, {required IArtist target,});
+  Future<List<Map<String, String>>?> getImageDataById(
+    List<String> imageIds, {
+    required IArtist target,
+  });
   Future<IImage?> getArtistPFP({required String artistId});
 
   Future<bool> uploadImages(List<IImage> toAdd, {required IArtist target});
@@ -23,12 +26,22 @@ abstract interface class DBI {
   Future<bool> removePosts(List<IPost> toRemove, {required IArtist target});
 
   Future<bool> addFollowing(List<IArtist> toFollow, {required IArtist target});
-  Future<bool> removeFollowing(List<IArtist> toUnfollow, {required IArtist target});
+  Future<bool> removeFollowing(
+    List<IArtist> toUnfollow, {
+    required IArtist target,
+  });
 
   Future<bool> addBlocked(List<IArtist> toBlock, {required IArtist target});
-  Future<bool> removeBlocked(List<IArtist> toUnblock, {required IArtist target});
+  Future<bool> removeBlocked(
+    List<IArtist> toUnblock, {
+    required IArtist target,
+  });
 
-  Future<bool> modifyAssocData(String key, dynamic data, {required IArtist target});
+  Future<bool> modifyAssocData(
+    String key,
+    dynamic data, {
+    required IArtist target,
+  });
 }
 
 abstract interface class DBIUploadable {
