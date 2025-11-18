@@ -42,7 +42,7 @@ class AddArtPresenter {
     try {
       dbi.uploadImages([
         imageToPass,
-      ], target: castOrExcept(Security().getCurrentUser));
+      ], target: castOrExcept<IArtist>(Security().getCurrentUser));
 
       print('Image successfully uploaded');
     } catch (e) {

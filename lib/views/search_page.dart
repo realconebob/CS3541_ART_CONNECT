@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:art_connect/views/navbar.dart';
 
 /// The dedicated screen for searching artists and art pieces.
 class SearchPage extends StatefulWidget {
@@ -60,38 +59,34 @@ class _SearchPageState extends State<SearchPage> {
             ),
           ),
 
-          Expanded(
-            child: _filteredResults.isEmpty && _searchController.text.isNotEmpty
-                ? const Center(child: Text('No results found for your query.'))
-                : ListView.builder(
-                    itemCount: _filteredResults.length,
-                    itemBuilder: (context, index) {
-                      final item = _filteredResults[index];
-                      return ListTile(
-                        leading: Icon(
-                          item['type'] == 'Artist'
-                              ? Icons.person_outline
-                              : Icons.palette_outlined,
-                          color: Theme.of(context).colorScheme.primary,
-                        ),
-                        title: Text(item['title']!),
-                        subtitle: Text(item['subtitle']!),
-                        trailing: const Icon(Icons.arrow_forward_ios, size: 16),
-                        onTap: () {
-                          // Action to navigate to the specific artist or art piece profile
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text('Tapped on: ${item['title']}'),
-                            ),
-                          );
-                        },
-                      );
-                    },
-                  ),
-          ),
-        ],
-      ),
-      bottomNavigationBar: const Navbar(activePage: NavPage.profile),
+        Expanded(
+          child: _filteredResults.isEmpty && _searchController.text.isNotEmpty
+              ? const Center(child: Text('No results found for your query.'))
+              : ListView.builder(
+                  itemCount: _filteredResults.length,
+                  itemBuilder: (context, index) {
+                    final item = _filteredResults[index];
+                    return ListTile(
+                      leading: Icon(
+                        item['type'] == 'Artist' ? Icons.person_outline : Icons.palette_outlined,
+                        color: Theme.of(context).colorScheme.primary,
+                      ),
+                      title: Text(item['title']!),
+                      subtitle: Text(item['subtitle']!),
+                      trailing: const Icon(Icons.arrow_forward_ios, size: 16),
+                      onTap: () {
+                        // Action to navigate to the specific artist or art piece profile
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(content: Text('Tapped on: ${item['title']}'))
+                        );
+                      },
+                    );
+                  },
+                ),
+        ),
+
+      ],
+    ),
     );
   }
 }
