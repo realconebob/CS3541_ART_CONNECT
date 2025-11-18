@@ -22,10 +22,7 @@ abstract interface class DBI {
   Future<bool> removePosts(List<IPost> toRemove, {required IArtist target});
 
   Future<bool> addFollowing(List<IArtist> toFollow, {required IArtist target});
-  Future<bool> removeFollowing(
-    List<IArtist> toUnfollow, {
-    required IArtist target,
-  });
+  Future<bool> removeFollowing(List<IArtist> toUnfollow, {required IArtist target});
 
   Future<bool> addBlocked(List<IArtist> toBlock, {required IArtist target});
   Future<bool> removeBlocked(List<IArtist> toUnblock, {required IArtist target});
