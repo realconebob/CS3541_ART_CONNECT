@@ -11,7 +11,7 @@ class AddEventPage extends StatefulWidget {
 
 class _AddEventPageState extends State<AddEventPage> {
   final _formKey = GlobalKey<FormState>();
-  String _eventType = 'Showcase'; // Default value
+  String _eventType = 'Showcase'; 
 
   // 1. Add Controllers
   final _titleController = TextEditingController();
@@ -49,7 +49,7 @@ class _AddEventPageState extends State<AddEventPage> {
       final String userId = user.uid;
 
       // 2. Create a new document in the 'posts' collection
-      final postRef = FirebaseFirestore.instance.collection('posts').doc();
+      final postRef = FirebaseFirestore.instance.collection('event').doc();
 
       // 3. Create the data map
       final Map<String, dynamic> eventData = {
@@ -61,7 +61,7 @@ class _AddEventPageState extends State<AddEventPage> {
         'location': _locationController.text,
         'description': _descriptionController.text,
         'createdAt': FieldValue.serverTimestamp(),
-        'rsvps': [], // Ready for your next user story!
+        'rsvps': [], 
         'likes': 0,
       };
 
