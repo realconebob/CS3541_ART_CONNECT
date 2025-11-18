@@ -21,7 +21,9 @@ Future<void> main() async {
 
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
-
+  final ThemeMode _themeMode = ThemeMode.system;
+  
+  
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
@@ -30,12 +32,17 @@ class MyApp extends StatelessWidget {
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
         useMaterial3: true,
       ),
+      darkTheme: ThemeData.dark(
+        useMaterial3: true,
+      ),
+
+      themeMode: ThemeMode.system,
       initialRoute: '/',
       routes: {
         '/': (context) => const AuthGate(
           clientId:
               '602449853599-n9amioseg9jchv40atd1acnt2il54pt7.apps.googleusercontent.com',
-        ), // Replace with your actual client ID
+        ),
       },
     );
   }
