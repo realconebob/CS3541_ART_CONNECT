@@ -61,7 +61,6 @@ class _AddEventPageState extends State<AddEventPage> {
         'location': _locationController.text,
         'description': _descriptionController.text,
         'createdAt': FieldValue.serverTimestamp(),
-        'rsvps': [], 
         'likes': 0,
       };
 
@@ -77,7 +76,7 @@ class _AddEventPageState extends State<AddEventPage> {
       }
 
     } catch (e) {
-      // 6. Handle errors
+      // ERROR
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('Failed to post event: $e')),
