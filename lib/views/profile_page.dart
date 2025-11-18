@@ -31,7 +31,7 @@ class _ProfilePageState extends State<ProfilePage> {
     }
 
     // Fetch the raw document data
-    // This is the most efficient way to get all fields at once
+    // This will now safely return null if the document doesn't exist
     return await dbi.getArtistAssocInfo(artistId: userId);
   }
 
@@ -49,29 +49,29 @@ class _ProfilePageState extends State<ProfilePage> {
           }
 
           // --- Handle Error State ---
-          if (snapshot.hasError || !snapshot.hasData || snapshot.data == null) {
+          if (snapshot.hasError) {
             return Center(
               child: Text("Error loading profile: ${snapshot.error}"),
             );
           }
 
-          // --- Handle Data State ---
-          final data = snapshot.data!;
+          // --- THIS IS THE NEW LOGIC ---
+          // Handle Data State (Existing User) OR Null State (New User)
           
-          // Get all the data from the snapshot
-          final String artistName = data['username'] ?? 'No Name';
-          final String bio = data['biography'] ?? 'No Bio';
+          final data = snapshot.data; // This can be null, that's okay!
           
-          // Get the lists for our stats
-          final List<dynamic> postsList = data['posts'] ?? [];
-          final List<dynamic> followersList = data['followers'] ?? []; // Assuming a 'followers' field
-          final List<dynamic> followingList = data['followed_users'] ?? [];
+          // Set default values for a new user (if data is null)
+          final String artistName = data?['username'] ?? 'New Artist';
+          final String bio = data?['biography'] ?? 'Please update your profile!';
           
-          // 4. THIS IS YOUR NEW FEATURE
-          // Get the art categories from the database
-          final List<dynamic> categories = data['art_categories'] ?? [];
+          final List<dynamic> postsList = data?['posts'] ?? [];
+          final List<dynamic> followersList = data?['followers'] ?? []; 
+          final List<dynamic> followingList = data?['followed_users'] ?? [];
+          
+          final List<dynamic> categories = data?['art_categories'] ?? [];
+          // --- END OF NEW LOGIC ---
 
-          // We now build the UI using real data
+          // We now build the UI using real or default data
           return SingleChildScrollView(
             padding: const EdgeInsets.all(20),
             child: Column(
@@ -85,16 +85,16 @@ class _ProfilePageState extends State<ProfilePage> {
                 ),
                 const SizedBox(height: 16),
 
-                // Name (from DB)
+                // Name (from DB or default)
                 Text(
                   artistName,
                   style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 8),
 
-                // Bio (from DB)
+                // Bio (from DB or default)
                 Text(
-                  bio.isEmpty ? "No bio set." : bio,
+                  bio,
                   textAlign: TextAlign.center,
                   style: const TextStyle(fontSize: 16, color: Colors.grey),
                 ),
@@ -111,10 +111,8 @@ class _ProfilePageState extends State<ProfilePage> {
                       context,
                       MaterialPageRoute(
                         builder: (context) => EditProfilePage(
-                          // --- THIS IS THE FIX ---
-                          // Pass the artistName you already fetched
+                          // Pass the current data (real or default) to the edit page
                           currentName: artistName, 
-                          // ----------------------
                           currentBio: bio,
                           currentCategories: categories.cast<String>(),
                         ),
@@ -131,7 +129,7 @@ class _ProfilePageState extends State<ProfilePage> {
                 ),
                 const SizedBox(height: 25),
 
-                // mock stats (now from DB)
+                // stats (from DB or default)
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                   children: [
