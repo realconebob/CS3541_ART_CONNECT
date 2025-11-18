@@ -31,7 +31,11 @@ class AddArtPresenter {
       return;
     }
     
+<<<<<<< HEAD
     ImageObject imageToPass = ImageObject(
+=======
+    var imageToPass = ImageObject(
+>>>>>>> datamodel
       title: title,
       desc: desc,
       id: id,
