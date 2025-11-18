@@ -7,7 +7,7 @@ import 'package:art_connect/models/flutter_filehandler.dart';
 import 'package:art_connect/shared.dart';
 import 'dart:io';
 
-class ImageObject implements IImage, DBIUploadable {
+class ImageObject implements IImage {
   static const titleMaxLen = 1 << 6;
   static const descMaxLen = 1 << 12;
 

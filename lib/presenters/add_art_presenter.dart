@@ -31,7 +31,7 @@ class AddArtPresenter {
       return;
     }
     
-    ImageObject imageToPass = ImageObject(
+    var imageToPass = ImageObject(
       title: title,
       desc: desc,
       id: id,
