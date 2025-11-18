@@ -1,7 +1,20 @@
 import 'package:flutter/material.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
+// 1. UPDATED CONSTRUCTOR
+// We now accept the current data from the profile page.
 class EditProfilePage extends StatefulWidget {
-  const EditProfilePage({super.key});
+  final String currentName;
+  final String currentBio;
+  final List<String> currentCategories;
+
+  const EditProfilePage({
+    super.key,
+    required this.currentName,
+    required this.currentBio,
+    required this.currentCategories,
+  });
 
   @override
   State<EditProfilePage> createState() => _EditProfilePageState();
@@ -10,12 +23,99 @@ class EditProfilePage extends StatefulWidget {
 class _EditProfilePageState extends State<EditProfilePage> {
   final TextEditingController nameController = TextEditingController();
   final TextEditingController bioController = TextEditingController();
+  bool _isLoading = false;
+
+  // A full list of categories your app supports.
+  final List<String> _allCategories = [
+    'Painting', 'Sculpture', 'Digital Art', 'Photography',
+    'Illustration', 'Street Art', 'Ceramics', 'Textile Art'
+  ];
+  
+  // A Set to hold the user's selected categories efficiently.
+  Set<String> _selectedCategories = {};
+
+  @override
+  void initState() {
+    super.initState();
+    // 2. INITIALIZE STATE
+    // Pre-fill the text fields and selected chips with the user's current data.
+    nameController.text = widget.currentName;
+    bioController.text = widget.currentBio;
+    _selectedCategories = Set<String>.from(widget.currentCategories);
+  }
 
   @override
   void dispose() {
     nameController.dispose();
     bioController.dispose();
     super.dispose();
+  }
+
+  // 3. SAVE CHANGES FUNCTION
+  // This connects to Firebase and saves the new data.
+  Future<void> _saveChanges() async {
+    setState(() => _isLoading = true);
+
+    try {
+      final userId = FirebaseAuth.instance.currentUser?.uid;
+      if (userId == null) {
+        throw Exception("No user logged in");
+      }
+
+      // Get the document reference for the current user
+      final docRef = FirebaseFirestore.instance.collection('artists').doc(userId);
+
+      // Update the document in Firestore
+      await docRef.update({
+        'username': nameController.text,
+        'biography': bioController.text,
+        'art_categories': _selectedCategories.toList(), // Convert Set back to List
+      });
+
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Profile updated successfully!')),
+        );
+        Navigator.pop(context); // Go back to the profile page
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Failed to update profile: $e')),
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _isLoading = false);
+      }
+    }
+  }
+
+  // 4. CHIP SELECTION WIDGET
+  // This widget builds the selectable chips.
+  Widget _buildCategoryChips() {
+    return Wrap(
+      spacing: 8.0,
+      runSpacing: 4.0,
+      children: _allCategories.map((category) {
+        final bool isSelected = _selectedCategories.contains(category);
+        return FilterChip(
+          label: Text(category),
+          selected: isSelected,
+          selectedColor: Colors.deepPurple[100],
+          checkmarkColor: Colors.deepPurple,
+          onSelected: (bool selected) {
+            setState(() {
+              if (selected) {
+                _selectedCategories.add(category);
+              } else {
+                _selectedCategories.remove(category);
+              }
+            });
+          },
+        );
+      }).toList(),
+    );
   }
 
   @override
@@ -57,6 +157,9 @@ class _EditProfilePageState extends State<EditProfilePage> {
                           ),
                           onPressed: () {
                             // TODO: Add image picker later
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(content: Text('Image picker not implemented yet.')),
+                            );
                           },
                         ),
                       ),
@@ -97,13 +200,30 @@ class _EditProfilePageState extends State<EditProfilePage> {
                   ),
                 ),
               ),
+              const SizedBox(height: 20),
+              
+              // 5. ADD THE NEW SECTION TO THE UI
+              const Text(
+                'Your Art Interests',
+                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+              ),
+              const SizedBox(height: 6),
+              Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  border: Border.all(color: Colors.grey),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: _buildCategoryChips(),
+              ),
+              
               const SizedBox(height: 30),
 
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   OutlinedButton(
-                    onPressed: () {
+                    onPressed: _isLoading ? null : () { // Disable if loading
                       Navigator.pop(context);
                     },
                     style: OutlinedButton.styleFrom(
@@ -116,15 +236,21 @@ class _EditProfilePageState extends State<EditProfilePage> {
                     ),
                     child: const Text('Cancel'),
                   ),
+                  
+                  // 6. UPDATE THE SAVE BUTTON
                   ElevatedButton.icon(
-                    onPressed: () {
-                      // TODO: Save logic will go here later (Firestore update)
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('Changes saved!')),
-                      );
-                      Navigator.pop(context);
-                    },
-                    icon: const Icon(Icons.save),
+                    onPressed: _isLoading ? null : _saveChanges, // Disable if loading
+                    icon: _isLoading 
+                        ? Container( // Show loading spinner
+                            width: 24,
+                            height: 24,
+                            padding: const EdgeInsets.all(2.0),
+                            child: const CircularProgressIndicator(
+                              color: Colors.white,
+                              strokeWidth: 3,
+                            ),
+                          )
+                        : const Icon(Icons.save),
                     label: const Text('Save Changes'),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: Colors.deepPurple,
