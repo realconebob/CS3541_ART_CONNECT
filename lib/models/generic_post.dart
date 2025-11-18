@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:art_connect/interfaces/artist_interface.dart';
+import 'package:art_connect/interfaces/database_interface.dart';
 import 'package:art_connect/interfaces/post_interface.dart';
 import 'package:art_connect/shared.dart';
 
@@ -23,6 +24,11 @@ class GenericPost implements IPost {
     setComments = comments;
     setLikes = likes;
     setDislikes = dislikes;
+  }
+
+  static Future<List<IPost>> fromDB(DBI db, List<String> postIds) async {
+    // TODO: Implement this
+    throw UnimplementedError();
   }
 
   @override
@@ -110,5 +116,11 @@ class GenericPost implements IPost {
   set delDislikes(int dislikes) {
     if (dislikes < 0) throw InvalidArgumentException();
     _dislikes = max(0, _dislikes - dislikes);
+  }
+
+  @override
+  Future<Map<String, String>> formatForUpload() {
+    // TODO: implement formatForUpload
+    throw UnimplementedError();
   }
 }

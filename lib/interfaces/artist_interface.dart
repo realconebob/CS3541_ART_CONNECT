@@ -1,6 +1,7 @@
+import "package:art_connect/interfaces/database_interface.dart";
 import "image_interface.dart";
 
-abstract interface class IArtist {
+abstract interface class IArtist implements DBIUploadable {
   String get getArtistId;
   String get getUsername;
   String get getBiography;
