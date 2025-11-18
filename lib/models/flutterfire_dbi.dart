@@ -225,17 +225,17 @@ class FlutterFireDBI implements DBI {
   @override
   Future<List<IPost>?> getPosts({required IArtist target}) async {
     if (!_secgate.checkAuth(target)) return null;
-    List<IPost>? res;
+    List<IPost>? res = [];
 
     await _firebase
         .collection(FFDBICollections.artists.getPath)
         .doc(target.getArtistId)
         .get()
         .then(
-            (doc) {
+            (doc) async {
                 final data = doc.data() as Map<String, dynamic>;
                 List<String> postIds = data[FFDBIFields.posts.getPath];
-                res.addAll(GenericPost.fromDB(this, postIds));
+                res.addAll(await GenericPost.fromDB(this, postIds));
             },
             onError: (e) => print("Could not get posts from \"${target.getArtistId}\": $e")
         );

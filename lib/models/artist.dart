@@ -55,4 +55,10 @@ class Artist implements IArtist {
   set setProfilePicture(IImage newImage) {
     _pfp = newImage;
   } // TODO: Consider constraints
+
+  @override
+  Future<Map<String, String>> formatForUpload() {
+    // TODO: implement formatForUpload
+    throw UnimplementedError();
+  }
 }
