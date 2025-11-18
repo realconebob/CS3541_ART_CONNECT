@@ -119,8 +119,25 @@ class GenericPost implements IPost {
   }
 
   @override
-  Future<Map<String, String>> formatForUpload() {
-    // TODO: implement formatForUpload
-    throw UnimplementedError();
+  Future<Map<String, String>> formatForUpload() async {
+    String owners = "";
+    for(IArtist cur in getArtists) {
+        owners += "${cur.getArtistId} ";
+    }
+    owners.trim();
+
+    String comments = "";
+    for(IPost cur in getComments) {
+        comments += "${cur.getPostId} ";
+    }
+    comments.trim();
+
+    return <String, String>{
+        "owners": owners,
+        "likes": "$getLikes",
+        "dislikes": "$getDislikes",
+        "comments": comments,
+        "data": "TODO: FILL THIS IN" // TODO: this
+    };
   }
 }
