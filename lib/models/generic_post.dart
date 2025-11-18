@@ -28,6 +28,7 @@ class GenericPost implements IPost {
 
   static Future<List<IPost>> fromDB(DBI db, List<String> postIds) async {
     // TODO: Implement this
+    throw UnimplementedError();
   }
 
   @override

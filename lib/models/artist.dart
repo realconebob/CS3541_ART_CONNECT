@@ -57,8 +57,9 @@ class Artist implements IArtist {
   } // TODO: Consider constraints
 
   @override
-  Future<Map<String, String>> formatForUpload() {
-    // TODO: implement formatForUpload
+  Future<Map<String, String>> formatForUpload() async {
     throw UnimplementedError();
+    Map<String, String> res = {};
+    return res;
   }
 }
