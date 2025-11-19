@@ -235,7 +235,7 @@ class FlutterFireDBI implements DBI {
             (doc) async {
                 final data = doc.data() as Map<String, dynamic>;
                 List<String> postIds = data[FFDBIFields.posts.getPath];
-                res.addAll(await GenericPost.fromDB(this, postIds));
+                res.addAll(await GenericPost.fromDB(this, postIds, target: target));
             },
             onError: (e) => print("Could not get posts from \"${target.getArtistId}\": $e")
         );
@@ -542,5 +542,11 @@ class FlutterFireDBI implements DBI {
     res = (await ImageObject.imagesFromDB(this, [imageId], await Artist.artistFromDB(this, artistId)))[0];
 
     return res;
+  }
+
+  @override
+  Future<List<Map<String, String>>?> getPostIdByData(List<String> postIds, {required IArtist target}) {
+    // TODO: implement getPostIdByData
+    throw UnimplementedError();
   }
 }

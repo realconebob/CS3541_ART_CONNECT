@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:art_connect/interfaces/artist_interface.dart';
 import 'package:art_connect/interfaces/database_interface.dart';
 import 'package:art_connect/interfaces/post_interface.dart';
+import 'package:art_connect/models/artist.dart';
 import 'package:art_connect/shared.dart';
 
 class GenericPost implements IPost {
@@ -26,21 +27,56 @@ class GenericPost implements IPost {
     setDislikes = dislikes;
   }
 
-  static Future<List<IPost>> fromDB(DBI db, List<String> postIds) async {
-    // TODO: Implement this
-    throw UnimplementedError();
+  static Future<IPost> genericPostFactory(DBI db, Map<String, String> data, {required IArtist target}) async {
+    String? postId;
+    Set<IArtist>? artists;
+    List<IPost>? comments;
+    int? likes;
+    int? dislikes;
+
+    List<String> ids = data["owners"]?.split(" ") ?? [];
+    if(ids.isEmpty) throw IllegalStateException();
+
+    artists = {};
+    for(String cur in ids) {
+        artists.add(await Artist.artistFromDB(db, cur));
+    }
+
+    postId = data["postId"];
+    likes = int.parse(data["likes"] ?? "-1"); if (likes < 0) throw IllegalStateException();
+    dislikes = int.parse(data["dislikes"] ?? "-1"); if (dislikes < 0) throw IllegalStateException();
+
+    // Oh dear lord
+    comments = [];
+    List<String>? postIds = data["comments"]?.split(" ");
+    if(postIds == null) throw IllegalStateException();
+    for(String cur in postIds) {
+        comments.addAll(await GenericPost.fromDB(db, [cur], target: target));
+    }
+
+    if(!checkNulls([postId, artists, comments, likes, dislikes])) throw IllegalStateException();
+    return GenericPost(postId as String, artists, comments, likes, dislikes);
   }
 
-  @override
-  String get getPostId => _postId;
-  @override
-  Set<IArtist> get getArtists => _artists;
-  @override
-  List<IPost> get getComments => _comments;
-  @override
-  int get getLikes => _likes;
-  @override
-  int get getDislikes => _dislikes;
+  static Future<List<IPost>> fromDB(DBI db, List<String> postIds, {required IArtist target}) async {
+    // For each post id, fetch the post data & make the post object
+    List<IPost> res = [];
+
+    List<Map<String, String>>? data = await db.getPostIdByData(postIds, target: target);
+    if(data == null || data.length != postIds.length) return [];
+
+    for(int i = 0; i < data.length; i++) {
+        data[i]["postId"] = postIds[i];
+    }
+
+    return res;
+  }
+
+  @override String          get getPostId   => _postId;
+  @override Set<IArtist>    get getArtists  => _artists;
+  @override List<IPost>     get getComments => _comments;
+  @override int             get getLikes    => _likes;
+  @override int             get getDislikes => _dislikes;
 
   @override
   set setArtists(Set<IArtist> artists) {
@@ -137,7 +173,7 @@ class GenericPost implements IPost {
         "likes": "$getLikes",
         "dislikes": "$getDislikes",
         "comments": comments,
-        "data": "TODO: FILL THIS IN" // TODO: this
+        "data": "TODO: FILL THIS IN" // TODO: Implement this
     };
   }
 }
