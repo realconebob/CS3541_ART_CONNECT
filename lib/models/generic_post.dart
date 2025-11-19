@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:art_connect/interfaces/artist_interface.dart';
+import 'package:art_connect/interfaces/database_interface.dart';
 import 'package:art_connect/interfaces/post_interface.dart';
 import 'package:art_connect/shared.dart';
 
@@ -14,11 +15,10 @@ class GenericPost implements IPost {
     String postId,
     Set<IArtist> artists,
     List<IPost> comments,
-    int likes, int dislikes)
-
-    : _artists = <IArtist>{}, _comments = <IPost>[]
-
-    {
+    int likes,
+    int dislikes,
+  ) : _artists = <IArtist>{},
+      _comments = <IPost>[] {
     _postId = postId;
     setArtists = artists;
     setComments = comments;
@@ -26,73 +26,101 @@ class GenericPost implements IPost {
     setDislikes = dislikes;
   }
 
-  @override String get getPostId => _postId;
-  @override Set<IArtist> get getArtists => _artists;
-  @override List<IPost> get getComments => _comments;
-  @override int get getLikes => _likes;
-  @override int get getDislikes => _dislikes;
+  static Future<List<IPost>> fromDB(DBI db, List<String> postIds) async {
+    // TODO: Implement this
+    throw UnimplementedError();
+  }
 
-  @override set setArtists(Set<IArtist> artists) {
-    if(artists.isEmpty) throw InvalidArgumentException();
+  @override
+  String get getPostId => _postId;
+  @override
+  Set<IArtist> get getArtists => _artists;
+  @override
+  List<IPost> get getComments => _comments;
+  @override
+  int get getLikes => _likes;
+  @override
+  int get getDislikes => _dislikes;
+
+  @override
+  set setArtists(Set<IArtist> artists) {
+    if (artists.isEmpty) throw InvalidArgumentException();
     _artists.clear();
     _artists.addAll(artists);
   }
 
-  @override set setComments(List<IPost> comments) {
-    if(comments.isEmpty) throw InvalidArgumentException();
+  @override
+  set setComments(List<IPost> comments) {
+    if (comments.isEmpty) throw InvalidArgumentException();
     _comments.clear();
     _comments.addAll(comments);
   }
 
-  @override set setLikes(int likes) {
-    if(likes < 0) throw InvalidArgumentException();
+  @override
+  set setLikes(int likes) {
+    if (likes < 0) throw InvalidArgumentException();
     _likes = likes;
   }
 
-  @override set setDislikes(int dislikes) {
-    if(dislikes < 0) throw InvalidArgumentException();
+  @override
+  set setDislikes(int dislikes) {
+    if (dislikes < 0) throw InvalidArgumentException();
     _dislikes = dislikes;
   }
 
-  @override set addArtists(Set<IArtist> artists) {
-    if(artists.isEmpty) throw InvalidArgumentException();
+  @override
+  set addArtists(Set<IArtist> artists) {
+    if (artists.isEmpty) throw InvalidArgumentException();
     _artists.addAll(artists);
   }
 
-  @override set addComments(List<IPost> comments) {
-    if(comments.isEmpty) throw InvalidArgumentException();
+  @override
+  set addComments(List<IPost> comments) {
+    if (comments.isEmpty) throw InvalidArgumentException();
     _comments.addAll(comments);
   }
 
-  @override set addLikes(int likes) {
-    if(likes < 0) throw InvalidArgumentException();
+  @override
+  set addLikes(int likes) {
+    if (likes < 0) throw InvalidArgumentException();
     _likes += likes;
   }
 
-  @override set addDislikes(int dislikes) {
-    if(dislikes < 0) throw InvalidArgumentException();
+  @override
+  set addDislikes(int dislikes) {
+    if (dislikes < 0) throw InvalidArgumentException();
     _dislikes += dislikes;
   }
 
-  @override set delArtists(Set<IArtist> artists) {
-    if(artists.isEmpty) throw InvalidArgumentException();
+  @override
+  set delArtists(Set<IArtist> artists) {
+    if (artists.isEmpty) throw InvalidArgumentException();
     _artists.removeAll(artists);
   }
 
-  @override set delComments(List<IPost> comments) {
-    if(comments.isEmpty) throw InvalidArgumentException();
-    for(IPost comment in comments) {
+  @override
+  set delComments(List<IPost> comments) {
+    if (comments.isEmpty) throw InvalidArgumentException();
+    for (IPost comment in comments) {
       _comments.remove(comment);
     }
   }
 
-  @override set delLikes(int likes) {
-    if(likes < 0) throw InvalidArgumentException();
+  @override
+  set delLikes(int likes) {
+    if (likes < 0) throw InvalidArgumentException();
     _likes = max(0, _likes - likes);
   }
 
-  @override set delDislikes(int dislikes) {
-    if(dislikes < 0) throw InvalidArgumentException();
+  @override
+  set delDislikes(int dislikes) {
+    if (dislikes < 0) throw InvalidArgumentException();
     _dislikes = max(0, _dislikes - dislikes);
+  }
+
+  @override
+  Future<Map<String, String>> formatForUpload() {
+    // TODO: implement formatForUpload
+    throw UnimplementedError();
   }
 }

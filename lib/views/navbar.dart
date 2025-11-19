@@ -1,17 +1,16 @@
 import 'package:art_connect/views/home_page.dart';
 import 'package:art_connect/views/profile_page.dart';
 import 'package:flutter/material.dart';
+import 'package:art_connect/views/add_artwork_page.dart';
+import 'package:art_connect/views/event_page.dart';
 
-enum NavPage { home, search, add, messages, profile }
 
+enum NavPage { home, add, messages, profile }
 
 class Navbar extends StatelessWidget {
   final NavPage activePage;
 
-  const Navbar({
-    super.key,
-    required this.activePage,
-  });
+  const Navbar({super.key, required this.activePage});
 
   @override
   Widget build(BuildContext context) {
@@ -28,7 +27,10 @@ class Navbar extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
         children: [
           IconButton(
-            icon: Icon(Icons.home, color: activePage == NavPage.home ? Colors.white : Colors.white70),
+            icon: Icon(
+              Icons.home,
+              color: activePage == NavPage.home ? Colors.white : Colors.white70,
+            ),
             onPressed: () {
               if (activePage != NavPage.home) {
                 Navigator.pushReplacement(
@@ -41,16 +43,58 @@ class Navbar extends StatelessWidget {
           IconButton(
             icon: const Icon(Icons.search, color: Colors.white),
             onPressed: () {
-                showSearch(
-                context: context,
-                delegate: CustomSearchDelegate(),
-              );
+              showSearch(context: context, delegate: CustomSearchDelegate());
             },
           ),
           IconButton(
-            icon: const Icon(Icons.add_circle, color: Colors.white),
+            icon: Icon(Icons.add_circle, color: activePage == NavPage.add ? Colors.white : Colors.white70),
             onPressed: () {
-             Navigator.pushNamed(context, '/add');
+              // popup modal-
+              showModalBottomSheet(
+                context: context,
+                builder: (BuildContext context) {
+                  return Container(
+                    padding: const EdgeInsets.all(16.0),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: <Widget>[
+                        const Text(
+                          'Create New Post',
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 18,
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                        ListTile( //accept crit1 : post new art
+                          leading: const Icon(Icons.palette),
+                          title: const Text('Post New Artwork'),
+                          onTap: () {
+                            Navigator.pop(context); //close modal
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(builder: (context) => const AddArtworkPage()),
+                            );
+                          },
+                        ),
+                        // acceptance crit2: select 'event'
+                        ListTile(
+                          leading: const Icon(Icons.event),
+                          title: const Text('Create New Event'),
+                          onTap: () {
+                            Navigator.pop(context); // close modal
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(builder: (context) => const AddEventPage()),
+                            );
+                          },
+                        ),
+                      ],
+                    ),
+                  );
+                },
+              );
+
             },
           ),
           IconButton(
@@ -58,7 +102,12 @@ class Navbar extends StatelessWidget {
             onPressed: () {},
           ),
           IconButton(
-            icon: Icon(Icons.account_circle, color: activePage == NavPage.profile ? Colors.white : Colors.white70),
+            icon: Icon(
+              Icons.account_circle,
+              color: activePage == NavPage.profile
+                  ? Colors.white
+                  : Colors.white70,
+            ),
             onPressed: () {
               if (activePage != NavPage.profile) {
                 Navigator.pushReplacement(
@@ -74,14 +123,14 @@ class Navbar extends StatelessWidget {
   }
 }
 
-class CustomSearchDelegate extends SearchDelegate{
+class CustomSearchDelegate extends SearchDelegate {
   List<String> searchHistory = [];
 
   @override
   List<Widget>? buildActions(BuildContext context) {
-    return[
+    return [
       IconButton(
-        onPressed: (){
+        onPressed: () {
           query = '';
         },
         icon: Icon(Icons.clear),
@@ -102,8 +151,8 @@ class CustomSearchDelegate extends SearchDelegate{
   @override
   Widget buildResults(BuildContext context) {
     List<String> matchQuery = [];
-    for(var history in searchHistory){
-      if (history.toLowerCase().contains(query.toLowerCase())){
+    for (var history in searchHistory) {
+      if (history.toLowerCase().contains(query.toLowerCase())) {
         matchQuery.add(history);
       }
     }
@@ -120,8 +169,8 @@ class CustomSearchDelegate extends SearchDelegate{
   Widget buildSuggestions(BuildContext context) {
     List<String> matchQuery = [];
 
-    for(var history in searchHistory) {
-      if(history.toLowerCase().contains(query.toLowerCase())){
+    for (var history in searchHistory) {
+      if (history.toLowerCase().contains(query.toLowerCase())) {
         matchQuery.add(history);
       }
     }
@@ -134,5 +183,3 @@ class CustomSearchDelegate extends SearchDelegate{
     );
   }
 }
-
-

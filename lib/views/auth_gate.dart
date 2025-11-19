@@ -2,7 +2,7 @@ import 'package:firebase_auth/firebase_auth.dart' hide EmailAuthProvider;
 import 'package:firebase_ui_auth/firebase_ui_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_ui_oauth_google/firebase_ui_oauth_google.dart';
-
+import 'package:art_connect/presenters/auth_gate_logic.dart';
 import 'package:art_connect/views/home_page.dart';
 
 class AuthGate extends StatelessWidget {
@@ -10,6 +10,7 @@ class AuthGate extends StatelessWidget {
 
   final Homepage _homePage = const Homepage();
   final String clientId;
+  
 
   @override
   Widget build(BuildContext context) {
@@ -21,14 +22,11 @@ class AuthGate extends StatelessWidget {
             providers: [
               EmailAuthProvider(),
               GoogleProvider(clientId: clientId),
-              ],
+            ],
             headerBuilder: (context, constraints, shrinkOffset) {
               return Padding(
                 padding: const EdgeInsets.all(20),
-                child: AspectRatio(
-                  aspectRatio: 1,
-                  child: Image.asset(''),
-                ),
+                child: AspectRatio(aspectRatio: 1, child: Image.asset('')),
               );
             },
             subtitleBuilder: (context, action) {
@@ -60,11 +58,17 @@ class AuthGate extends StatelessWidget {
                         } on FirebaseAuthException catch (e) {
                           // Show a simple snackbar on error
                           ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(content: Text('Guest sign-in failed: ${e.message}')),
+                            SnackBar(
+                              content: Text(
+                                'Guest sign-in failed: ${e.message}',
+                              ),
+                            ),
                           );
                         } catch (e) {
                           ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(content: Text('Guest sign-in failed')),
+                            const SnackBar(
+                              content: Text('Guest sign-in failed'),
+                            ),
                           );
                         }
                       },
@@ -76,6 +80,8 @@ class AuthGate extends StatelessWidget {
             },
           );
         }
+        //convert to callback
+        //AuthGateLogic().getUserFromLogin(snapshot);
         return _homePage;
       },
     );

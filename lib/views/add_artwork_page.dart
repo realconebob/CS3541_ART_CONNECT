@@ -1,4 +1,8 @@
 import 'dart:io';
+import 'package:art_connect/models/security.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:art_connect/models/image_object.dart';
+import 'package:art_connect/presenters/add_art_presenter.dart';
 import 'package:flutter/material.dart';
 import 'package:art_connect/views/navbar.dart';
 
@@ -11,6 +15,7 @@ class AddArtworkPage extends StatefulWidget {
 }
 
 class _AddArtworkPageState extends State<AddArtworkPage> {
+  final AddArtPresenter _addArtPresenter = AddArtPresenter();
   //these will be used later when we have to store the image data
   String imageId = '';
   File? _imageFile;
@@ -26,8 +31,28 @@ class _AddArtworkPageState extends State<AddArtworkPage> {
         actions: [
           // This button triggers the post
           TextButton(
-            // TODO: update this to send the data to presenter when presenter is made
-            onPressed: null,
+            
+            onPressed: () {
+              if (Security().getCurrentUser != null) {
+                _addArtPresenter.uploadPost(
+                  imageTitle,
+                  imageDescription,
+                  imageId,
+                  imageTags,
+                  _imageFile,
+                );
+              } else {
+                print(Security().getCurrentUser);
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text('You must be signed in to post.'),
+                    duration: Duration(seconds: 1),
+                  ),
+                );
+                null;
+              }
+            },
+
             child: const Text(
               'POST',
               style: TextStyle(
@@ -48,7 +73,16 @@ class _AddArtworkPageState extends State<AddArtworkPage> {
               children: [
                 GestureDetector(
                   //this triggers the image selection
-                  onTap: null, //update this as well
+                  //update this to callbacks instead of direct function call
+                  onTap: () async {
+                    final File? pickedImage = await _addArtPresenter
+                        .pickImageFromGallery();
+                    if (pickedImage != null) {
+                      setState(() {
+                        _imageFile = pickedImage;
+                      });
+                    }
+                  },
                   child: Container(
                     height: 250,
                     decoration: BoxDecoration(
@@ -59,17 +93,18 @@ class _AddArtworkPageState extends State<AddArtworkPage> {
                     child: _imageFile != null
                         ? ClipRRect(
                             borderRadius: BorderRadius.circular(8.0),
-                            child: Image.file(
-                              _imageFile!,
-                              fit: BoxFit.cover,
-                            ),
+                            child: Image.file(_imageFile!, fit: BoxFit.cover),
                           )
                         //we show this filler if _imageFile is null
                         : const Center(
                             child: Column(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
-                                Icon(Icons.add_a_photo, size: 50, color: Colors.grey),
+                                Icon(
+                                  Icons.add_a_photo,
+                                  size: 50,
+                                  color: Colors.grey,
+                                ),
                                 SizedBox(height: 8),
                                 Text('Tap to select an image'),
                               ],
@@ -85,11 +120,21 @@ class _AddArtworkPageState extends State<AddArtworkPage> {
                     labelText: 'Title',
                     border: OutlineInputBorder(),
                   ),
+                  onChanged: (value) {
+                    setState(() {
+                      imageTitle = value;
+                    });
+                  },
                 ),
                 const SizedBox(height: 16),
 
                 // --- Description Field ---
                 TextFormField(
+                  onChanged: (value) {
+                    setState(() {
+                      imageDescription = value;
+                    });
+                  },
                   decoration: const InputDecoration(
                     labelText: 'Description (Optional)',
                     border: OutlineInputBorder(),
@@ -97,10 +142,20 @@ class _AddArtworkPageState extends State<AddArtworkPage> {
                   ),
                   maxLines: 5,
                 ),
+
                 const SizedBox(height: 16),
 
                 // --- Tags Field ---
                 TextFormField(
+                  onChanged: (value) {
+                    setState(() {
+                      imageTags = value
+                          .split(',')
+                          .map((tag) => tag.trim())
+                          .where((tag) => tag.isNotEmpty)
+                          .toList();
+                    });
+                  },
                   decoration: const InputDecoration(
                     labelText: 'Tags (comma separated)',
                     hintText: 'e.g., painting, digital, watercolor',
@@ -113,6 +168,6 @@ class _AddArtworkPageState extends State<AddArtworkPage> {
         ),
       ),
       bottomNavigationBar: const Navbar(activePage: NavPage.add),
-    ); 
+    );
   }
 }

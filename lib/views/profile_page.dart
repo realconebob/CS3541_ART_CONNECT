@@ -1,3 +1,6 @@
+import 'package:art_connect/views/auth_gate.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:art_connect/views/settings_page.dart';
 import 'package:flutter/material.dart';
 import 'edit_profile_page.dart';
 import 'package:art_connect/views/navbar.dart';
@@ -9,10 +12,7 @@ class ProfilePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('My Account'),
-        centerTitle: true,
-      ),
+      appBar: AppBar(title: const Text('My Account'), centerTitle: true),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(20),
         child: Column(
@@ -42,12 +42,11 @@ class ProfilePage extends StatelessWidget {
             const SizedBox(height: 20),
 
             // Edit Profile button
-            ElevatedButton.icon(
+           ElevatedButton.icon(
               onPressed: () {
-                // TODO: navigate to EditProfilePage
-
+                // --- USE PUSH ---
                 Navigator.push(
-                 context,
+                  context,
                   MaterialPageRoute(builder: (context) => const EditProfilePage()),
                 );
               },
@@ -57,27 +56,11 @@ class ProfilePage extends StatelessWidget {
                 backgroundColor: Colors.deepPurple,
                 foregroundColor: Colors.white,
                 padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8),
-                ),
               ),
             ),
             const SizedBox(height: 25),
 
-            // Settings section
-            Card(
-              elevation: 3,
-              child: ListTile(
-                leading: const Icon(Icons.settings, color: Colors.deepPurple),
-                title: const Text('Account Settings'),
-                subtitle: const Text('Manage preferences and privacy'),
-                onTap: () {
-                  // TODO: navigate to SettingsPage
-                },
-              ),
-            ),
-
-            const SizedBox(height: 25),
+          
 
             // mock stats
             Row(
@@ -88,13 +71,29 @@ class ProfilePage extends StatelessWidget {
                 _ProfileStat(label: "Following", value: "85"),
               ],
             ),
+
+              // Settings section
+            Card(
+              elevation: 3,
+              child: ListTile(
+                leading: const Icon(Icons.settings, color: Colors.deepPurple),
+                title: const Text('Account Settings'),
+                subtitle: const Text('Manage preferences and privacy'),
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (context) => const SettingsPage()),
+                  );
+                },
+              ),
+            ),
+
+            const SizedBox(height: 25),
           ],
         ),
-
       ),
       bottomNavigationBar: const Navbar(activePage: NavPage.profile),
     );
-
   }
 }
 
@@ -107,7 +106,10 @@ class _ProfileStat extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        Text(value, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
+        Text(
+          value,
+          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
+        ),
         const SizedBox(height: 4),
         Text(label, style: const TextStyle(color: Colors.grey)),
       ],
