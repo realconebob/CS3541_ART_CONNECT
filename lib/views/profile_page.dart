@@ -8,9 +8,9 @@ import 'package:art_connect/views/navbar.dart';
 // --- Import your Database and Artist files ---
 import 'package:art_connect/models/flutterfire_dbi.dart';
 import 'package:art_connect/interfaces/database_interface.dart';
-import 'package:art_connect/models/artist.dart'; // We'll need this, or just the DBI
+import 'package:art_connect/models/artist.dart'; 
+import 'package:art_connect/interfaces/image_interface.dart'; // Import IImage for PFP
 
-// 1. Converted to a StatefulWidget to load data
 class ProfilePage extends StatefulWidget {
   const ProfilePage({super.key});
 
@@ -19,27 +19,37 @@ class ProfilePage extends StatefulWidget {
 }
 
 class _ProfilePageState extends State<ProfilePage> {
-  // 2. This function will be called by our FutureBuilder
+  // Fetch profile data AND PFP
   Future<Map<String, dynamic>?> _loadProfileData() async {
-    // Get the database instance
     final DBI dbi = FlutterFireDBI.getInstance;
-
-    // Get the current user's ID
     final String? userId = FirebaseAuth.instance.currentUser?.uid;
     if (userId == null) {
       throw Exception("User is not logged in.");
     }
 
-    // Fetch the raw document data
-    // This will now safely return null if the document doesn't exist
-    return await dbi.getArtistAssocInfo(artistId: userId);
+    // 1. Get Basic Info
+    final info = await dbi.getArtistAssocInfo(artistId: userId);
+    
+    // 2. Get Profile Picture (if it exists)
+    IImage? pfp;
+    try {
+       pfp = await dbi.getArtistPFP(artistId: userId);
+    } catch (e) {
+       print("Error fetching PFP: $e");
+    }
+    
+    if (info != null) {
+       // Store the PFP object in the map to pass it to the builder
+       info['pfp_object'] = pfp;
+    }
+
+    return info;
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('My Account'), centerTitle: true),
-      // 3. Use a FutureBuilder to handle loading/error/data states
       body: FutureBuilder<Map<String, dynamic>?>(
         future: _loadProfileData(),
         builder: (context, snapshot) {
@@ -55,12 +65,9 @@ class _ProfilePageState extends State<ProfilePage> {
             );
           }
 
-          // --- THIS IS THE NEW LOGIC ---
-          // Handle Data State (Existing User) OR Null State (New User)
+          // Handle Data State
+          final data = snapshot.data;
           
-          final data = snapshot.data; // This can be null, that's okay!
-          
-          // Set default values for a new user (if data is null)
           final String artistName = data?['username'] ?? 'New Artist';
           final String bio = data?['biography'] ?? 'Please update your profile!';
           
@@ -69,39 +76,46 @@ class _ProfilePageState extends State<ProfilePage> {
           final List<dynamic> followingList = data?['followed_users'] ?? [];
           
           final List<dynamic> categories = data?['art_categories'] ?? [];
-          // --- END OF NEW LOGIC ---
+          
+          // Extract PFP object
+          final IImage? pfp = data?['pfp_object'] as IImage?;
 
-          // We now build the UI using real or default data
           return SingleChildScrollView(
             padding: const EdgeInsets.all(20),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 // Profile avatar
-                const CircleAvatar(
+                CircleAvatar(
                   radius: 60,
                   backgroundColor: Colors.grey,
-                  child: Icon(Icons.person, size: 60, color: Colors.white),
+                  // Use FileImage if pfp exists and has a file, otherwise use placeholder
+                  backgroundImage: (pfp != null && pfp.getImageFile != null)
+                      ? FileImage(pfp.getImageFile!)
+                      : null,
+                  child: (pfp == null || pfp.getImageFile == null)
+                      ? const Icon(Icons.person, size: 60, color: Colors.white)
+                      : null,
                 ),
                 const SizedBox(height: 16),
 
-                // Name (from DB or default)
+                // Name
                 Text(
                   artistName,
                   style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 8),
 
-                // Bio (from DB or default)
+                // Bio
                 Text(
                   bio,
                   textAlign: TextAlign.center,
                   style: const TextStyle(fontSize: 16, color: Colors.grey),
                 ),
                 
-                // 5. NEW UI SECTION FOR ART CATEGORIES
+                // Art Categories
                 const SizedBox(height: 20),
-                _buildCategoryChips(categories), // Call our new widget
+                _buildCategoryChips(categories),
                 const SizedBox(height: 20),
 
                 // Edit Profile button
@@ -111,13 +125,16 @@ class _ProfilePageState extends State<ProfilePage> {
                       context,
                       MaterialPageRoute(
                         builder: (context) => EditProfilePage(
-                          // Pass the current data (real or default) to the edit page
                           currentName: artistName, 
                           currentBio: bio,
                           currentCategories: categories.cast<String>(),
                         ),
                       ),
-                    );
+                    ).then((_) {
+                        // This is crucial! It refreshes the profile page when you come back
+                        // from editing, so your new photo shows up immediately.
+                        setState(() {}); 
+                    }); 
                   },
                   icon: const Icon(Icons.edit),
                   label: const Text('Edit Profile'),
@@ -129,7 +146,7 @@ class _ProfilePageState extends State<ProfilePage> {
                 ),
                 const SizedBox(height: 25),
 
-                // stats (from DB or default)
+                // Stats
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                   children: [
@@ -164,7 +181,6 @@ class _ProfilePageState extends State<ProfilePage> {
     );
   }
 
-  // 6. NEW WIDGET to build the category chips
   Widget _buildCategoryChips(List<dynamic> categories) {
     if (categories.isEmpty) {
       return const Text(
@@ -174,8 +190,8 @@ class _ProfilePageState extends State<ProfilePage> {
     }
     
     return Wrap(
-      spacing: 8.0, // Gap between chips
-      runSpacing: 4.0, // Gap between lines
+      spacing: 8.0,
+      runSpacing: 4.0,
       alignment: WrapAlignment.center,
       children: categories.map((category) {
         return Chip(

@@ -30,7 +30,7 @@ class AddArtPresenter {
     if (img == null) {
       return;
     }
-    
+    List<ImageObject> imagesToPass = [];
     var imageToPass = ImageObject(
       title: title,
       desc: desc,
