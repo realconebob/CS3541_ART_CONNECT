@@ -3,22 +3,22 @@ import 'package:art_connect/models/post_repository.dart';
 import 'package:flutter/foundation.dart';
 
 class PostcardPresenter extends ChangeNotifier {
+
+  PostcardPresenter(this._repository);
    final PostRepository _repository;
    final int _postsToLoad = 5;
-
-   List<Map<String, dynamic>> _posts = [];
    bool _isLoadingMore = false;
-
-   List<Map<String, dynamic>> get posts => _posts;
    bool get isLoadingMore => _isLoadingMore;
 
-   PostcardPresenter(this._repository);
-
+   List<Map<String, dynamic>> _posts = [];
+   List<Map<String, dynamic>> get posts => _posts;
+   
    Future<void> loadMorePosts() async{
     if (_isLoadingMore) return;
-
    _isLoadingMore = true;
     notifyListeners();
+
+    
 
     final nextPosts = await _repository.fetchPosts(_posts.length, _postsToLoad);
     _posts.addAll(nextPosts);

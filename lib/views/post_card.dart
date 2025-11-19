@@ -4,17 +4,15 @@ class PostCard extends StatelessWidget {
   final String profileImage;
   final String username;
   final String postImage;
-  final String caption;
   final int dislikes;
   final int likes;
-  final int comments;
+  final List<String> comments;
 
   const PostCard({
     super.key,
     required this.profileImage,
     required this.username,
     required this.postImage,
-    required this.caption,
     required this.likes,
     required this.comments,
     required this.dislikes,
@@ -78,9 +76,10 @@ class PostCard extends StatelessWidget {
 
                 IconButton(
                   icon: const Icon(Icons.comment_outlined),
-                  onPressed: () {},
+                  onPressed: () {
+                    
+                  },
                 ),
-                Text('$comments'),
                 const Spacer(),
                 IconButton(
                   icon: const Icon(Icons.share_outlined),
@@ -103,7 +102,6 @@ class PostCard extends StatelessWidget {
                     text: '$username ',
                     style: const TextStyle(fontWeight: FontWeight.bold),
                   ),
-                  TextSpan(text: caption),
                 ],
               ),
             ),

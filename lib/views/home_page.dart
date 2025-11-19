@@ -4,6 +4,7 @@ import 'package:art_connect/presenters/postcard_presenter.dart';
 import 'post_card.dart';
 import 'package:art_connect/views/navbar.dart';
 
+
 class Homepage extends StatefulWidget {
   const Homepage({super.key});
 
@@ -59,12 +60,12 @@ class _HomepageState extends State<Homepage> {
 
           final post = _presenter.posts[index];
           return PostCard(
-            profileImage: post['profileImage'],
             username: post['username'],
+            profileImage: post['profileImage'],
             postImage: post['postImage'],
-            caption: post['caption'],
+            comments: List<String>.generate(
+                post['comments'], (i) => 'Comment ${i + 1}'),
             likes: post['likes'],
-            comments: post['comments'],
             dislikes: post['dislikes'],
           );
         },
