@@ -8,6 +8,8 @@ class EditProfilePage extends StatefulWidget {
 }
 
 class _EditProfilePageState extends State<EditProfilePage> {
+  
+  
   final TextEditingController nameController = TextEditingController();
   final TextEditingController bioController = TextEditingController();
 
@@ -24,8 +26,8 @@ class _EditProfilePageState extends State<EditProfilePage> {
       appBar: AppBar(
         title: const Text('Edit Profile'),
         centerTitle: true,
-        backgroundColor: Colors.deepPurple,
-        foregroundColor: Colors.white,
+        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
+        foregroundColor: Colors.black,
       ),
       body: Padding(
         padding: const EdgeInsets.all(20),
@@ -39,15 +41,15 @@ class _EditProfilePageState extends State<EditProfilePage> {
                   children: [
                     const CircleAvatar(
                       radius: 60,
-                      backgroundColor: Colors.grey,
-                      child: Icon(Icons.person, size: 60, color: Colors.white),
+                      backgroundColor: Color.fromARGB(187, 158, 230, 158),
+                      child: Icon(Icons.person, size: 60, color: Color.fromARGB(255, 16, 16, 16)),
                     ),
                     Positioned(
                       bottom: 0,
                       right: 0,
                       child: Container(
                         decoration: const BoxDecoration(
-                          color: Colors.deepPurple,
+                          color: Color.fromARGB(255, 30, 91, 30), 
                           shape: BoxShape.circle,
                         ),
                         child: IconButton(
@@ -107,8 +109,8 @@ class _EditProfilePageState extends State<EditProfilePage> {
                       Navigator.pop(context);
                     },
                     style: OutlinedButton.styleFrom(
-                      foregroundColor: Colors.deepPurple,
-                      side: const BorderSide(color: Colors.deepPurple),
+                      foregroundColor: Theme.of(context).colorScheme.primary,
+                      side: const BorderSide(color: Color.fromARGB(255, 30, 91, 30) ),
                       padding: const EdgeInsets.symmetric(
                         horizontal: 24,
                         vertical: 12,
@@ -127,7 +129,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
                     icon: const Icon(Icons.save),
                     label: const Text('Save Changes'),
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.deepPurple,
+                      backgroundColor: Theme.of(context).colorScheme.primary,
                       foregroundColor: Colors.white,
                       padding: const EdgeInsets.symmetric(
                         horizontal: 24,

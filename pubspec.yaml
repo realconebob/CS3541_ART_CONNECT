@@ -42,6 +42,7 @@ dependencies:
   uuid: ^4.5.1
   firebase_core_platform_interface: ^6.0.2
   path_provider: ^2.1.5
+  json_theme: ^9.0.3
 
 dev_dependencies:
   flutter_test:
@@ -73,6 +74,7 @@ flutter:
   #   - images/a_dot_ham.jpeg
   assets:
     - assets/images/
+    - assets/appainter_theme.json
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images
 

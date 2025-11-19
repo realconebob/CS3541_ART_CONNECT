@@ -1,6 +1,8 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
-
+import 'package:json_theme/json_theme.dart';
+import 'package:flutter/services.dart'; // For rootBundle
+import 'dart:convert'; // For jsonDecode
 import 'package:art_connect/views/edit_profile_page.dart';
 import 'package:art_connect/views/add_artwork_page.dart';
 import 'package:art_connect/views/profile_page.dart';
@@ -15,23 +17,26 @@ import 'package:art_connect/views/home_page.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  final themeStr = await rootBundle.loadString('assets/appainter_theme.json');
+  final themeJson = jsonDecode(themeStr);
 
-  runApp(const MyApp());
+  final theme = ThemeDecoder.decodeThemeData(themeJson)!;  
+  
+
+  runApp(MyApp(theme: theme));
 }
 
 class MyApp extends StatelessWidget {
-  const MyApp({super.key});
-  final ThemeMode _themeMode = ThemeMode.system;
+  final ThemeData theme;
+  const MyApp({super.key, required this.theme});
+  
   
   
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'Art Connect',
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
-        useMaterial3: true,
-      ),
+      theme: theme,
       darkTheme: ThemeData.dark(
         useMaterial3: true,
       ),

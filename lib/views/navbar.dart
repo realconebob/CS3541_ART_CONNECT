@@ -17,7 +17,7 @@ class Navbar extends StatelessWidget {
     return Container(
       height: 60,
       decoration: BoxDecoration(
-        color: Colors.deepPurple,
+        color: const Color.fromARGB(255, 11, 70, 16),
         borderRadius: const BorderRadius.only(
           topLeft: Radius.circular(20),
           topRight: Radius.circular(20),

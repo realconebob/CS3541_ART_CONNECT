@@ -21,8 +21,8 @@ class ProfilePage extends StatelessWidget {
             // Profile avatar
             const CircleAvatar(
               radius: 60,
-              backgroundColor: Colors.grey,
-              child: Icon(Icons.person, size: 60, color: Colors.white),
+              backgroundColor: Color.fromARGB(187, 158, 230, 158),
+              child: Icon(Icons.person, size: 60, color: Color.fromARGB(255, 0, 0, 0)),
             ),
             const SizedBox(height: 16),
 
@@ -53,7 +53,7 @@ class ProfilePage extends StatelessWidget {
               icon: const Icon(Icons.edit),
               label: const Text('Edit Profile'),
               style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.deepPurple,
+                backgroundColor: const Color.fromARGB(255, 40, 123, 40),
                 foregroundColor: Colors.white,
                 padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
               ),
@@ -76,7 +76,7 @@ class ProfilePage extends StatelessWidget {
             Card(
               elevation: 3,
               child: ListTile(
-                leading: const Icon(Icons.settings, color: Colors.deepPurple),
+                leading: const Icon(Icons.settings, color: Color.fromARGB(255, 19, 112, 41)),
                 title: const Text('Account Settings'),
                 subtitle: const Text('Manage preferences and privacy'),
                 onTap: () {

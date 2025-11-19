@@ -65,12 +65,14 @@ class _SettingsPageState extends State<SettingsPage> {
     return Scaffold(
       backgroundColor: Colors.white,
       
+      
       appBar: AppBar(
         leading: BackButton(),
         title: const Text("Settings"),
-        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
+        backgroundColor: Theme.of(context).colorScheme.inversePrimary
       ),
       body: ListView(
+        
         children: [
           
           SwitchListTile(
@@ -109,7 +111,7 @@ class _SettingsPageState extends State<SettingsPage> {
               style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.bold,
-                color: Colors.deepPurple,
+                color: Color.fromARGB(255, 30, 91, 30),
               ),
             ),
           ),
