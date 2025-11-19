@@ -545,8 +545,12 @@ class FlutterFireDBI implements DBI {
   }
 
   @override
-  Future<List<Map<String, String>>?> getPostIdByData(List<String> postIds, {required IArtist target}) {
-    // TODO: implement getPostIdByData
-    throw UnimplementedError();
+  Future<List<String>?> getPostIdsByArtist(List<String> postIds, {required IArtist target}) async {
+    List<String> res;
+
+
+
+    return null;
+    // TODO: Implement
   }
 }

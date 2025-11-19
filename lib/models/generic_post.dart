@@ -62,11 +62,11 @@ class GenericPost implements IPost {
     // For each post id, fetch the post data & make the post object
     List<IPost> res = [];
 
-    List<Map<String, String>>? data = await db.getPostIdByData(postIds, target: target);
+    List<String>? data = await db.getPostIdsByArtist(postIds, target: target);
     if(data == null || data.length != postIds.length) return [];
 
     for(int i = 0; i < data.length; i++) {
-        data[i]["postId"] = postIds[i];
+        data[i] = postIds[i];
     }
 
     return res;
@@ -173,7 +173,6 @@ class GenericPost implements IPost {
         "likes": "$getLikes",
         "dislikes": "$getDislikes",
         "comments": comments,
-        "data": "TODO: FILL THIS IN" // TODO: Implement this
     };
   }
 }
