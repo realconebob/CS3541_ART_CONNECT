@@ -8,12 +8,13 @@ class PostRepository {
   final DBI _dbi = FlutterFireDBI();
 
   Future<List<Map<String, dynamic>>> get allPosts async {
-    List<String>? randomArtistIds = await _dbi.getRandomArtistIds(max: 10);
+    List<String>? randomArtistIds = await _dbi.getRandomArtistIds(max: 2);
     Iterator<String> artistIdIterator = randomArtistIds!.iterator;
     List<IPost>? posts = await _dbi.getPosts(target: artistIdIterator.current as IArtist);
     Iterator<IPost> postIterator = posts!.iterator;
     List<IImage>? postImage = await _dbi.getImages(target: artistIdIterator.current as IArtist); // TODO: Replace someArtist with actual artist object
-    print(posts);
+  
+   
 
     //things needed yet for posts: profileImage, username, postImage, caption.
     return posts.map((post) => { 
