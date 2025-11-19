@@ -218,18 +218,22 @@ class FlutterFireDBI implements DBI {
 
   @override
   Future<List<String>?> getRandomArtistIds({required int max}) async {
-   await _firebase
-      .collection("artists")
-      .get()
-      .then(
-        (QuerySnapshot querySnapshot) {
-          List<String> allIds = querySnapshot.docs.map((doc) => doc.id).toList();
+    try {
+      final querySnapshot = await _firebase.collection("artists").get();
+
+      List<String> allIds = querySnapshot.docs.map((doc) => doc.id).toList();
           allIds.shuffle();
+          print(querySnapshot.docs.length);
+          print(allIds);
+          print(allIds.take(max));
+          print(allIds.take(max).toList());
           return allIds.take(max).toList();
-        },
-        onError: (e) => print("error getting docs: $e")
-      );
-    throw UnimplementedError();
+
+    } catch (e) {
+      print("Error fetching artist IDs: $e");
+      return [];
+    }
+
   }
 
   @override
