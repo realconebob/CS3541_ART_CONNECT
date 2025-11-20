@@ -37,8 +37,12 @@ class MyApp extends StatelessWidget {
     return MaterialApp(
       title: 'Art Connect',
       theme: theme,
-      darkTheme: ThemeData.dark(
-        useMaterial3: true,
+      darkTheme: theme.copyWith(brightness: Brightness.dark, 
+      scaffoldBackgroundColor: const Color.fromARGB(70, 106, 106, 106),
+      textTheme: Typography.whiteCupertino,
+      
+      appBarTheme: theme.appBarTheme.backgroundColor,
+      
       ),
 
       themeMode: ThemeMode.system,

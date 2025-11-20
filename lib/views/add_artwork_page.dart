@@ -27,6 +27,7 @@ class _AddArtworkPageState extends State<AddArtworkPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
+        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
         title: const Text('Add New Artwork'),
         actions: [
           // This button triggers the post
@@ -59,6 +60,7 @@ class _AddArtworkPageState extends State<AddArtworkPage> {
                 
                 fontWeight: FontWeight.bold,
                 fontSize: 16,
+                
               ),
             ),
           ),

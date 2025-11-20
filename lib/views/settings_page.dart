@@ -63,7 +63,7 @@ class _SettingsPageState extends State<SettingsPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      
       
       
       appBar: AppBar(
@@ -72,7 +72,7 @@ class _SettingsPageState extends State<SettingsPage> {
         backgroundColor: Theme.of(context).colorScheme.inversePrimary
       ),
       body: ListView(
-        
+      
         children: [
           
           SwitchListTile(
@@ -94,6 +94,7 @@ class _SettingsPageState extends State<SettingsPage> {
             leading: const Icon(Icons.notifications_outlined),
             title: const Text('Manage Notifications'),
             trailing: const Icon(Icons.arrow_forward_ios, size: 16),
+            
             onTap: () {
               // TODO: Navigate to a new notification settings page
               ScaffoldMessenger.of(context).showSnackBar(

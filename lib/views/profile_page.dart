@@ -12,7 +12,7 @@ class ProfilePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('My Account'), centerTitle: true),
+      appBar: AppBar(title: const Text('My Account'), centerTitle: true, backgroundColor: Theme.of(context).colorScheme.inversePrimary,),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(20),
         child: Column(
@@ -30,6 +30,7 @@ class ProfilePage extends StatelessWidget {
             const Text(
               'Artist Name Placeholder',
               style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+              
             ),
             const SizedBox(height: 8),
 
@@ -79,6 +80,7 @@ class ProfilePage extends StatelessWidget {
                 leading: const Icon(Icons.settings, color: Color.fromARGB(255, 19, 112, 41)),
                 title: const Text('Account Settings'),
                 subtitle: const Text('Manage preferences and privacy'),
+                
                 onTap: () {
                   Navigator.push(
                     context,

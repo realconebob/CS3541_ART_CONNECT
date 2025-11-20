@@ -70,7 +70,9 @@ class _EditProfilePageState extends State<EditProfilePage> {
 
               const Text(
                 'Name',
-                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16,
+                
+                ),
               ),
               const SizedBox(height: 6),
               TextFormField(
