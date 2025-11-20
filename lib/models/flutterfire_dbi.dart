@@ -526,17 +526,17 @@ class FlutterFireDBI implements DBI {
   @override
   Future<IImage?> getArtistPFP({required String artistId}) async {
     IImage? res;
-    String imageId = "";
-
-    await _firebase
+    String imageId = await _firebase
         .collection(FFDBICollections.artists.getPath)
         .doc(artistId)
         .get()
-        .then((DocumentSnapshot doc) {
-           final data = doc.data() as Map<String, dynamic>;
-
-           imageId = data[FFDBIFields.profilePicture.getPath] ?? "";
-        }, onError: (e) => print("error getting pfp: $e"));
+        .then(
+            (DocumentSnapshot doc) {
+            final data = doc.data() as Map<String, dynamic>;
+            return data[FFDBIFields.profilePicture.getPath] ?? "";
+            },
+            onError: (e) => print("error getting pfp: $e")
+        );
 
     if(imageId.isEmpty) return null;
     res = (await ImageObject.imagesFromDB(this, [imageId], await Artist.artistFromDB(this, artistId)))[0];
@@ -546,11 +546,20 @@ class FlutterFireDBI implements DBI {
 
   @override
   Future<List<String>?> getPostIdsByArtist(List<String> postIds, {required IArtist target}) async {
-    List<String> res;
+    if(!_secgate.checkAuth(target)) return null;
+    return await _firebase
+        .collection(FFDBICollections.artists.getPath)
+        .doc(target.getArtistId)
+        .get()
+        .then(
+            (doc) {
+                final data = doc.data();
+                if(data == null) return null;
 
-
-
-    return null;
-    // TODO: Implement
+                String posts = data["posts"];
+                return posts.trim().split(" ");
+            },
+            onError: (e) => print("Could not fetch postIds from artist \"${target.getArtistId}\"")
+        );
   }
 }
