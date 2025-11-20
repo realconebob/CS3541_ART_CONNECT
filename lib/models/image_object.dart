@@ -174,21 +174,19 @@ class ImageObject implements IImage {
 
   @override
   Future<Map<String, String>> formatForUpload() async {
-    Map<String, String> res = <String, String>{};
-    res["title"] = getImageTitle;
-    res["description"] = getImageDesc;
-    res["id"] = getImageId;
-
     String tags = "";
     for (String tag in getImageTags) {
       tags += "$tag ";
     }
     tags.trim();
-    res["tags"] = tags;
 
     String fileContents = await castOrExcept<File>(getImageFile).readAsString();
-    res["data"] = base64.encode(utf8.encode(fileContents));
 
-    return res;
+    return <String, String>{
+      "data": base64.encode(utf8.encode(fileContents)),
+      "title": getImageTitle,
+      "description": getImageDesc,
+      "tags": tags
+    };
   }
 }

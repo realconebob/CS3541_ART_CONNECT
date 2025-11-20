@@ -13,11 +13,11 @@ class Security {
   bool checkAuth(IArtist target) {
     // TODO: Implement this
     return true;
-    
+
   }
 
   set setCurrentUser(IArtist user) {
-  
+
     _currentUser = user;
   }
 
