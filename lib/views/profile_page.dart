@@ -20,6 +20,7 @@ class ProfilePage extends StatefulWidget {
 }
 
 class _ProfilePageState extends State<ProfilePage> {
+  // Fetch profile data AND PFP
   Future<Map<String, dynamic>?> _loadProfileData() async {
     final DBI dbi = FlutterFireDBI.getInstance;
     final String? userId = FirebaseAuth.instance.currentUser?.uid;
@@ -27,8 +28,10 @@ class _ProfilePageState extends State<ProfilePage> {
       throw Exception("User is not logged in.");
     }
 
+    // 1. Get Basic Info
     final info = await dbi.getArtistAssocInfo(artistId: userId);
     
+    // 2. Get Profile Picture (if it exists)
     IImage? pfp;
     try {
        pfp = await dbi.getArtistPFP(artistId: userId);
@@ -45,23 +48,35 @@ class _ProfilePageState extends State<ProfilePage> {
 
   // Helper to build a grid of posts/events
   Widget _buildPostsList(String userId, String type) {
+    
+    // --- FIX: Determine the correct collection and query based on type ---
+    Query query;
+    if (type == 'Event') {
+      // Events are in 'event' collection and use 'ownerId'
+      query = FirebaseFirestore.instance
+          .collection('event')
+          .where('ownerId', isEqualTo: userId);
+    } else {
+      // Artwork is in 'images' collection and usually uses 'owners' array or 'ownerId'
+      // We'll try 'owners' array first as that matches your DBI logic
+      query = FirebaseFirestore.instance
+          .collection('images')
+          .where('owners', arrayContains: userId);
+    }
+    // ---------------------------------------------------------------------
+
     return StreamBuilder<QuerySnapshot>(
-      // Query 'posts' collection where 'ownerId' is the user AND 'postType' matches
-      stream: FirebaseFirestore.instance
-          .collection('posts')
-          .where('ownerId', isEqualTo: userId)
-          .where('postType', isEqualTo: type) // 'Artwork' or 'Event'
-          .snapshots(),
+      stream: query.snapshots(),
       builder: (context, snapshot) {
         if (snapshot.hasError) {
-          return const Center(child: Text('Something went wrong'));
+          return Center(child: Text('Error: ${snapshot.error}'));
         }
 
         if (snapshot.connectionState == ConnectionState.waiting) {
           return const Center(child: CircularProgressIndicator());
         }
 
-        if (snapshot.data!.docs.isEmpty) {
+        if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
           return Center(
             child: Padding(
               padding: const EdgeInsets.all(20.0),
@@ -86,13 +101,18 @@ class _ProfilePageState extends State<ProfilePage> {
             final doc = snapshot.data!.docs[index];
             final data = doc.data() as Map<String, dynamic>;
             
-            // TODO: If you have image URLs in your posts, display them here.
-            // For now, we'll show a placeholder color/icon.
+            // Try to find a title, or fall back to 'Post'
+            String displayTitle = data['title'] ?? 'Post';
+            
+            // Try to find an image (for artwork)
+            // Note: 'data' field in images collection is base64, rendering that is heavy.
+            // Ideally we'd use a thumbnail URL. For now, we show a placeholder color.
+            
             return Container(
               color: Colors.grey[300],
               child: Center(
                 child: Text(
-                    data['title'] ?? 'Post', 
+                    displayTitle, 
                     textAlign: TextAlign.center,
                     style: const TextStyle(fontSize: 10),
                 ),
@@ -129,21 +149,29 @@ class _ProfilePageState extends State<ProfilePage> {
         body: FutureBuilder<Map<String, dynamic>?>(
           future: _loadProfileData(),
           builder: (context, snapshot) {
+            // --- Handle Loading State ---
             if (snapshot.connectionState == ConnectionState.waiting) {
               return const Center(child: CircularProgressIndicator());
             }
 
+            // --- Handle Error State ---
             if (snapshot.hasError) {
               return Center(child: Text("Error loading profile: ${snapshot.error}"));
             }
 
+            // Handle Data State
             final data = snapshot.data;
+            
             final String artistName = data?['username'] ?? 'New Artist';
             final String bio = data?['biography'] ?? 'Please update your profile!';
+            
             final List<dynamic> postsList = data?['posts'] ?? [];
             final List<dynamic> followersList = data?['followers'] ?? []; 
             final List<dynamic> followingList = data?['followed_users'] ?? [];
+            
             final List<dynamic> categories = data?['art_categories'] ?? [];
+            
+            // Extract PFP object
             final IImage? pfp = data?['pfp_object'] as IImage?;
 
             return NestedScrollView( // Use NestedScrollView for scrolling with tabs
@@ -155,9 +183,11 @@ class _ProfilePageState extends State<ProfilePage> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
+                          // Profile avatar
                           CircleAvatar(
                             radius: 60,
                             backgroundColor: Colors.grey,
+                            // Use FileImage if pfp exists and has a file, otherwise use placeholder
                             backgroundImage: (pfp != null && pfp.getImageFile != null)
                                 ? FileImage(pfp.getImageFile!)
                                 : null,
@@ -166,12 +196,27 @@ class _ProfilePageState extends State<ProfilePage> {
                                 : null,
                           ),
                           const SizedBox(height: 16),
-                          Text(artistName, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
+
+                          // Name
+                          Text(
+                            artistName,
+                            style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+                          ),
                           const SizedBox(height: 8),
-                          Text(bio, textAlign: TextAlign.center, style: const TextStyle(fontSize: 16, color: Colors.grey)),
+
+                          // Bio
+                          Text(
+                            bio,
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(fontSize: 16, color: Colors.grey),
+                          ),
+                          
+                          // Art Categories
                           const SizedBox(height: 20),
                           _buildCategoryChips(categories),
                           const SizedBox(height: 20),
+
+                          // Edit Profile button
                           ElevatedButton.icon(
                             onPressed: () {
                               Navigator.push(
@@ -183,7 +228,11 @@ class _ProfilePageState extends State<ProfilePage> {
                                     currentCategories: categories.cast<String>(),
                                   ),
                                 ),
-                              ).then((_) { setState(() {}); }); 
+                              ).then((_) {
+                                  // This is crucial! It refreshes the profile page when you come back
+                                  // from editing, so your new photo shows up immediately.
+                                  setState(() {}); 
+                              }); 
                             },
                             icon: const Icon(Icons.edit),
                             label: const Text('Edit Profile'),
@@ -194,6 +243,8 @@ class _ProfilePageState extends State<ProfilePage> {
                             ),
                           ),
                           const SizedBox(height: 25),
+
+                          // Stats
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                             children: [
@@ -245,6 +296,7 @@ class _ProfilePageState extends State<ProfilePage> {
         style: TextStyle(color: Colors.grey, fontStyle: FontStyle.italic),
       );
     }
+    
     return Wrap(
       spacing: 8.0,
       runSpacing: 4.0,
@@ -268,7 +320,10 @@ class _ProfileStat extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        Text(value, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
+        Text(
+          value,
+          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
+        ),
         const SizedBox(height: 4),
         Text(label, style: const TextStyle(color: Colors.grey)),
       ],
