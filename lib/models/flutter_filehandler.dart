@@ -13,6 +13,7 @@ enum _Method {
 }
 
 class FlutterFilehandler implements IFileHandler {
+  // Original helper for Strings
   Future<File> _writeHelper(_Method method, String data, String ext, [String? filename]) async {
     filename ??= IFileHandler.getRandFileName(ext);
 
@@ -28,7 +29,7 @@ class FlutterFilehandler implements IFileHandler {
     return await toWrite.writeAsString(data);
   }
 
-  // helper for bytes 
+  // --- NEW HELPER FOR BYTES ---
   Future<File> _writeBytesHelper(_Method method, Uint8List data, String ext, [String? filename]) async {
     filename ??= IFileHandler.getRandFileName(ext);
 
@@ -42,7 +43,7 @@ class FlutterFilehandler implements IFileHandler {
     File toWrite = File(path).absolute;
     if(!toWrite.parent.samePath(localDir)) throw InvalidArgumentException("caught a path traversal attack. Attempted path: \"${toWrite.path}\"");
     
-    // use writeAsBytes for images! -SAHTO
+    // Use writeAsBytes for images!
     return await toWrite.writeAsBytes(data);
   }
 
@@ -56,7 +57,7 @@ class FlutterFilehandler implements IFileHandler {
     return _writeHelper(_Method.docs, data, ext, filename);
   }
 
-  // --- new implementation for edit profile - SAHTO
+  // new implementation for uploading profile photo
   @override
   Future<File> writeBytesToTemp(Uint8List data, String ext, [String? filename]) {
     return _writeBytesHelper(_Method.tmp, data, ext, filename);
