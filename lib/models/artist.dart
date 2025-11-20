@@ -9,10 +9,7 @@ class Artist implements IArtist {
   IImage _pfp;
 
   Artist(this._id, this._uname, this._bio, this._pfp);
-  static Future<Artist> artistFactory(
-    DBI database,
-    Map<String, String> data,
-  ) async {
+  static Future<Artist> artistFactory(DBI database, Map<String, String> data) async {
     String? id, uname, bio;
     IImage? pfp;
 
@@ -28,12 +25,14 @@ class Artist implements IArtist {
   }
 
   static Future<Artist> artistFromDB(DBI database, String artistId) async {
-    // TODO: This is wrong, fix it
-
     Map<String, String> dbres = castOrExcept<Map<String, String>>(
       await database.getArtistAssocInfo(artistId: artistId),
     );
-    return Artist.artistFactory(database, dbres);
+    return Artist.artistFactory(database, <String, String>{
+      "artistId": castOrExcept<String>(dbres["artistId"]),
+      "username": castOrExcept<String>(dbres["username"]),
+      "biography": castOrExcept<String>(dbres["biography"])
+    });
   }
 
   @override String get getArtistId => _id;
@@ -58,8 +57,10 @@ class Artist implements IArtist {
 
   @override
   Future<Map<String, String>> formatForUpload() async {
-    throw UnimplementedError();
-    Map<String, String> res = {};
-    return res;
+    return <String, String>{
+      "username": getUsername,
+      "biography": getBiography,
+      "profile_picture": getProfilePicture.getImageId
+    };
   }
 }

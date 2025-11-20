@@ -12,6 +12,8 @@ abstract interface class DBI {
   Future<List<IArtist>?> getBlocked({required IArtist target});
   Future<Map<String, dynamic>?> getArtistAssocInfo({required String artistId});
 
+  Future<List<String>?> getPostIdsByArtist(List<String> postIds, {required IArtist target});
+
   Future<List<Map<String, String>>?> getImageDataById(List<String> imageIds, {required IArtist target});
   Future<IImage?> getArtistPFP({required String artistId});
 
