@@ -1,9 +1,29 @@
 import 'package:flutter/material.dart';
 import 'chat_screen.dart';
 import 'navbar.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:art_connect/models/flutterfire_dbi.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 
-class MessagesPage extends StatelessWidget {
+class MessagesPage extends StatefulWidget {
   const MessagesPage({super.key});
+
+  @override
+  State<MessagesPage> createState() => _MessagesPageState();
+}
+
+class _MessagesPageState extends State<MessagesPage> {
+
+  final FirebaseAuth _auth = FirebaseAuth.instance;
+  final FlutterFireDBI _db = FlutterFireDBI.getInstance;
+
+  late String currentUserId;
+
+  @override
+  void initState() {
+    super.initState();
+    currentUserId = _auth.currentUser?.uid ?? "unknown_user";
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -23,7 +43,7 @@ class MessagesPage extends StatelessWidget {
       backgroundColor: Colors.white,
       body: Column(
         children: [
-          // maybe placeholder for future search bar?
+          // Search bar placeholder
           Padding(
             padding: const EdgeInsets.all(8.0),
             child: TextField(
@@ -39,43 +59,70 @@ class MessagesPage extends StatelessWidget {
               ),
             ),
           ),
-          // Temporary list of mock conversations
+
+          // Stream of the user's chats
           Expanded(
-            child: ListView.builder(
-              itemCount: 5,
-              itemBuilder: (context, index) {
-                return ListTile(
-                  leading: CircleAvatar(
-                    backgroundColor: Colors.deepPurple,
+            child: StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
+              stream: _db.getUserChatsStream(currentUserId),
+              builder: (context, snapshot) {
+                if (!snapshot.hasData) {
+                  return const Center(child: CircularProgressIndicator());
+                }
+
+                final chats = snapshot.data!.docs;
+
+                if (chats.isEmpty) {
+                  return const Center(
                     child: Text(
-                      'U${index + 1}',
-                      style: const TextStyle(color: Colors.white),
+                      "No messages yet :(",
+                      style: TextStyle(color: Colors.grey, fontSize: 16),
                     ),
-                  ),
-                  title: Text(
-                    'User ${index + 1}',
-                    style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w500,
-                      color: Colors.black,
-                    ),
-                  ),
-                  subtitle: Text(
-                    'Last message preview...',
-                    style: TextStyle(
-                      fontSize: 14,
-                      color: Colors.grey[600],
-                    ),
-                  ),
-                  onTap: () {
-                    
-                    Navigator.push(
-                      context,
-                     MaterialPageRoute(
-                      builder: (context) => ChatScreen(
-                       userName: 'User ${index + 1}',
-                       ),
-                     ),
+                  );
+                }
+
+                return ListView.builder(
+                  itemCount: chats.length,
+                  itemBuilder: (context, index) {
+                    final chat = chats[index].data();
+                    final chatId = chats[index].id;
+
+                    // Determine who the OTHER user is
+                    List users = chat['users'];
+                    String otherUserId = users.firstWhere((u) => u != currentUserId);
+
+                    return ListTile(
+                      leading: CircleAvatar(
+                        backgroundColor: Colors.deepPurple,
+                        child: Text(
+                          otherUserId[0].toUpperCase(),
+                          style: const TextStyle(color: Colors.white),
+                        ),
+                      ),
+                      title: Text(
+                        otherUserId,
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w500,
+                          color: Colors.black,
+                        ),
+                      ),
+                      subtitle: Text(
+                        chat['lastMessage'] ?? '',
+                        style: TextStyle(
+                          fontSize: 14,
+                          color: Colors.grey[600],
+                        ),
+                      ),
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => ChatScreen(
+                              userName: otherUserId,   // placeholder name
+                            ),
+                          ),
+                        );
+                      },
                     );
                   },
                 );
@@ -84,7 +131,7 @@ class MessagesPage extends StatelessWidget {
           ),
         ],
       ),
-        bottomNavigationBar: const Navbar(activePage: NavPage.messages),
+      bottomNavigationBar: const Navbar(activePage: NavPage.messages),
     );
   }
 }
