@@ -3,6 +3,8 @@ import 'package:art_connect/views/profile_page.dart';
 import 'package:flutter/material.dart';
 import 'package:art_connect/views/add_artwork_page.dart';
 import 'package:art_connect/views/event_page.dart';
+import 'package:art_connect/views/messages_page.dart';
+
 
 
 enum NavPage { home, add, messages, profile }
@@ -99,7 +101,14 @@ class Navbar extends StatelessWidget {
           ),
           IconButton(
             icon: const Icon(Icons.message_rounded, color: Colors.white),
-            onPressed: () {},
+              onPressed: () {
+              if (activePage != NavPage.messages) {
+               Navigator.pushReplacement(
+             context,
+             MaterialPageRoute(builder: (context) => const MessagesPage()),
+           );
+          }
+          },
           ),
           IconButton(
             icon: Icon(
