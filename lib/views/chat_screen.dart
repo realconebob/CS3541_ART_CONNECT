@@ -1,7 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+
+import 'package:art_connect/models/flutterfire_dbi.dart';
+import 'package:art_connect/interfaces/database_interface.dart';
 
 class ChatScreen extends StatefulWidget {
-  final String userName;
+  final String userName; // TEMP: using name until real userId is passed
 
   const ChatScreen({super.key, required this.userName});
 
@@ -12,81 +17,58 @@ class ChatScreen extends StatefulWidget {
 class _ChatScreenState extends State<ChatScreen> {
   final TextEditingController _controller = TextEditingController();
 
-// Temporary mock message data for demo purposes.
-// Later, messages will be fetched dynamically from the database.
+  
+  final FlutterFireDBI _db = FlutterFireDBI.getInstance;
 
+  late String currentUserId;
+  late Future<String?> chatIdFuture;
 
-  final List<Map<String, dynamic>> messages = [
-    {'text': 'message 1', 'isMe': false},
-    {'text': 'message 2', 'isMe': true},
-    {'text': 'message 3', 'isMe': false},
-  ];
+  @override
+  void initState() {
+    super.initState();
+    _loadCurrentUser();
+    _setupChat();
+  }
 
+  void _loadCurrentUser() {
+    final user = FirebaseAuth.instance.currentUser;
+    currentUserId = user?.uid ?? "unknown_user";
+  }
 
-    // TODO: Replace this local message logic with Firebase integration once the backend is ready.
-// The final version will send the message to Firestore like this:
-/*
-FirebaseFirestore.instance.collection('messages').add({
-  'senderId': currentUserId,
-  'receiverId': widget.userId,
-  'text': _controller.text,
-  'timestamp': FieldValue.serverTimestamp(),
-}); 
-*/
-//vvvvvvv 
+  void _setupChat() {
+    chatIdFuture = _db.findOrCreateChat(
+      userAId: currentUserId,
+      userBId: widget.userName, // placeholder until real userId is passed
+    );
+  }
+
   void sendMessage() {
-    if (_controller.text.trim().isEmpty) return;
-    setState(() {
-      messages.add({'text': _controller.text, 'isMe': true});
-    });
+    final text = _controller.text.trim();
+    if (text.isEmpty) return;
+
     _controller.clear();
+    // Firestore messaging logic comes later
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-
-        
-
         backgroundColor: Colors.deepPurple,
         title: Text(widget.userName),
-
         leading: IconButton(
-        icon: const Icon(Icons.arrow_back, color: Colors.white),
-        onPressed: () {
-          Navigator.pop(context); // Go back to the MessagesPage
-        },
-       ),
+          icon: const Icon(Icons.arrow_back, color: Colors.white),
+          onPressed: () => Navigator.pop(context),
+        ),
       ),
-      
       body: Column(
         children: [
           Expanded(
-
-            // TODO: Replace the static `messages` list with a Firestore stream once backend is connected.
-            // This ListView will later use a StreamBuilder to listen for live message updates from Firebase.
-            child: ListView.builder(
-              padding: const EdgeInsets.all(12),
-              itemCount: messages.length,
-              itemBuilder: (context, index) {
-                final msg = messages[index];
-                return Align(
-                  alignment:
-                      msg['isMe'] ? Alignment.centerRight : Alignment.centerLeft,
-                  child: Container(
-                    margin: const EdgeInsets.symmetric(vertical: 5),
-                    padding: const EdgeInsets.all(10),
-                    decoration: BoxDecoration(
-                      color: msg['isMe']
-                          ? Colors.deepPurple.shade100
-                          : Colors.grey.shade200,
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: Text(msg['text']),
-                  ),
-                );
-              },
+            child: Center(
+              child: Text(
+                "Messages will appear here",
+                style: TextStyle(color: Colors.grey[600]),
+              ),
             ),
           ),
           Container(
