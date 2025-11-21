@@ -2,11 +2,10 @@ import 'package:art_connect/views/auth_gate.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:art_connect/views/settings_page.dart';
 import 'package:flutter/material.dart';
-import 'package:cloud_firestore/cloud_firestore.dart'; // Import Firestore
+import 'package:cloud_firestore/cloud_firestore.dart'; 
 import 'edit_profile_page.dart';
 import 'package:art_connect/views/navbar.dart';
 
-// --- Import your Database and Artist files ---
 import 'package:art_connect/models/flutterfire_dbi.dart';
 import 'package:art_connect/interfaces/database_interface.dart';
 import 'package:art_connect/models/artist.dart'; 
@@ -20,7 +19,6 @@ class ProfilePage extends StatefulWidget {
 }
 
 class _ProfilePageState extends State<ProfilePage> {
-  // Fetch profile data AND PFP
   Future<Map<String, dynamic>?> _loadProfileData() async {
     final DBI dbi = FlutterFireDBI.getInstance;
     final String? userId = FirebaseAuth.instance.currentUser?.uid;
@@ -28,10 +26,8 @@ class _ProfilePageState extends State<ProfilePage> {
       throw Exception("User is not logged in.");
     }
 
-    // 1. Get Basic Info
     final info = await dbi.getArtistAssocInfo(artistId: userId);
     
-    // 2. Get Profile Picture (if it exists)
     IImage? pfp;
     try {
        pfp = await dbi.getArtistPFP(artistId: userId);
@@ -46,24 +42,23 @@ class _ProfilePageState extends State<ProfilePage> {
     return info;
   }
 
-  // Helper to build a grid of posts/events
   Widget _buildPostsList(String userId, String type) {
-    
-    // --- FIX: Determine the correct collection and query based on type ---
     Query query;
+    
+    // --- FIX: Split logic based on Type ---
     if (type == 'Event') {
-      // Events are in 'event' collection and use 'ownerId'
+      // Events are in the 'event' collection
       query = FirebaseFirestore.instance
-          .collection('event')
+          .collection('event') 
           .where('ownerId', isEqualTo: userId);
     } else {
-      // Artwork is in 'images' collection and usually uses 'owners' array or 'ownerId'
-      // We'll try 'owners' array first as that matches your DBI logic
+      // Posts/Artwork are in the 'posts' collection (Keep this as is!)
       query = FirebaseFirestore.instance
-          .collection('images')
-          .where('owners', arrayContains: userId);
+          .collection('posts')
+          .where('ownerId', isEqualTo: userId)
+          .where('postType', isEqualTo: 'Artwork');
     }
-    // ---------------------------------------------------------------------
+    // --------------------------------------
 
     return StreamBuilder<QuerySnapshot>(
       stream: query.snapshots(),
@@ -89,10 +84,10 @@ class _ProfilePageState extends State<ProfilePage> {
         }
 
         return GridView.builder(
-          physics: const NeverScrollableScrollPhysics(), // Disable grid scrolling, let parent scroll
-          shrinkWrap: true, // Take up only needed space
+          physics: const NeverScrollableScrollPhysics(),
+          shrinkWrap: true,
           gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: 3, // 3 items per row
+            crossAxisCount: 3,
             crossAxisSpacing: 2,
             mainAxisSpacing: 2,
           ),
@@ -101,20 +96,20 @@ class _ProfilePageState extends State<ProfilePage> {
             final doc = snapshot.data!.docs[index];
             final data = doc.data() as Map<String, dynamic>;
             
-            // Try to find a title, or fall back to 'Post'
             String displayTitle = data['title'] ?? 'Post';
-            
-            // Try to find an image (for artwork)
-            // Note: 'data' field in images collection is base64, rendering that is heavy.
-            // Ideally we'd use a thumbnail URL. For now, we show a placeholder color.
             
             return Container(
               color: Colors.grey[300],
               child: Center(
-                child: Text(
-                    displayTitle, 
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(fontSize: 10),
+                child: Padding(
+                  padding: const EdgeInsets.all(4.0),
+                  child: Text(
+                      displayTitle, 
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(fontSize: 10),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                  ),
                 ),
               ),
             );
@@ -128,8 +123,8 @@ class _ProfilePageState extends State<ProfilePage> {
   Widget build(BuildContext context) {
     final String? userId = FirebaseAuth.instance.currentUser?.uid;
 
-    return DefaultTabController( // 1. Add TabController
-      length: 2, // Posts and Events
+    return DefaultTabController(
+      length: 2, 
       child: Scaffold(
         appBar: AppBar(
           title: const Text('My Account'), 
@@ -149,17 +144,14 @@ class _ProfilePageState extends State<ProfilePage> {
         body: FutureBuilder<Map<String, dynamic>?>(
           future: _loadProfileData(),
           builder: (context, snapshot) {
-            // --- Handle Loading State ---
             if (snapshot.connectionState == ConnectionState.waiting) {
               return const Center(child: CircularProgressIndicator());
             }
 
-            // --- Handle Error State ---
             if (snapshot.hasError) {
               return Center(child: Text("Error loading profile: ${snapshot.error}"));
             }
 
-            // Handle Data State
             final data = snapshot.data;
             
             final String artistName = data?['username'] ?? 'New Artist';
@@ -171,10 +163,9 @@ class _ProfilePageState extends State<ProfilePage> {
             
             final List<dynamic> categories = data?['art_categories'] ?? [];
             
-            // Extract PFP object
             final IImage? pfp = data?['pfp_object'] as IImage?;
 
-            return NestedScrollView( // Use NestedScrollView for scrolling with tabs
+            return NestedScrollView(
               headerSliverBuilder: (context, innerBoxIsScrolled) {
                 return [
                   SliverToBoxAdapter(
@@ -183,11 +174,9 @@ class _ProfilePageState extends State<ProfilePage> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
-                          // Profile avatar
                           CircleAvatar(
                             radius: 60,
                             backgroundColor: Colors.grey,
-                            // Use FileImage if pfp exists and has a file, otherwise use placeholder
                             backgroundImage: (pfp != null && pfp.getImageFile != null)
                                 ? FileImage(pfp.getImageFile!)
                                 : null,
@@ -196,27 +185,12 @@ class _ProfilePageState extends State<ProfilePage> {
                                 : null,
                           ),
                           const SizedBox(height: 16),
-
-                          // Name
-                          Text(
-                            artistName,
-                            style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
-                          ),
+                          Text(artistName, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
                           const SizedBox(height: 8),
-
-                          // Bio
-                          Text(
-                            bio,
-                            textAlign: TextAlign.center,
-                            style: const TextStyle(fontSize: 16, color: Colors.grey),
-                          ),
-                          
-                          // Art Categories
+                          Text(bio, textAlign: TextAlign.center, style: const TextStyle(fontSize: 16, color: Colors.grey)),
                           const SizedBox(height: 20),
                           _buildCategoryChips(categories),
                           const SizedBox(height: 20),
-
-                          // Edit Profile button
                           ElevatedButton.icon(
                             onPressed: () {
                               Navigator.push(
@@ -229,8 +203,6 @@ class _ProfilePageState extends State<ProfilePage> {
                                   ),
                                 ),
                               ).then((_) {
-                                  // This is crucial! It refreshes the profile page when you come back
-                                  // from editing, so your new photo shows up immediately.
                                   setState(() {}); 
                               }); 
                             },
@@ -243,8 +215,6 @@ class _ProfilePageState extends State<ProfilePage> {
                             ),
                           ),
                           const SizedBox(height: 25),
-
-                          // Stats
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                             children: [
@@ -257,7 +227,6 @@ class _ProfilePageState extends State<ProfilePage> {
                       ),
                     ),
                   ),
-                  // 2. Add the TabBar here
                   SliverPersistentHeader(
                     delegate: _SliverAppBarDelegate(
                       const TabBar(
@@ -265,7 +234,7 @@ class _ProfilePageState extends State<ProfilePage> {
                         unselectedLabelColor: Colors.grey,
                         indicatorColor: Colors.deepPurple,
                         tabs: [
-                          Tab(icon: Icon(Icons.grid_on), text: "Posts"),
+                          Tab(icon: Icon(Icons.grid_on), text: "Artwork"),
                           Tab(icon: Icon(Icons.event), text: "Events"),
                         ],
                       ),
@@ -274,10 +243,11 @@ class _ProfilePageState extends State<ProfilePage> {
                   ),
                 ];
               },
-              // 3. The TabBarView is the body of the NestedScrollView
               body: TabBarView(
                 children: [
+                  // Tab 1: Posts (Artwork) -> Queries 'posts'
                   userId != null ? _buildPostsList(userId, 'Artwork') : const Center(child: Text("Log in to see posts")),
+                  // Tab 2: Events -> Queries 'event'
                   userId != null ? _buildPostsList(userId, 'Event') : const Center(child: Text("Log in to see events")),
                 ],
               ),
@@ -296,7 +266,6 @@ class _ProfilePageState extends State<ProfilePage> {
         style: TextStyle(color: Colors.grey, fontStyle: FontStyle.italic),
       );
     }
-    
     return Wrap(
       spacing: 8.0,
       runSpacing: 4.0,
@@ -331,7 +300,6 @@ class _ProfileStat extends StatelessWidget {
   }
 }
 
-// Helper class for the sticky TabBar
 class _SliverAppBarDelegate extends SliverPersistentHeaderDelegate {
   final TabBar _tabBar;
   _SliverAppBarDelegate(this._tabBar);
@@ -344,7 +312,7 @@ class _SliverAppBarDelegate extends SliverPersistentHeaderDelegate {
   @override
   Widget build(BuildContext context, double shrinkOffset, bool overlapsContent) {
     return Container(
-      color: Colors.white, // Background color for the sticky tab bar
+      color: Colors.white,
       child: _tabBar,
     );
   }
