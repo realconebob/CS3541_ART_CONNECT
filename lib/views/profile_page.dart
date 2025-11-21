@@ -10,6 +10,8 @@ import 'package:art_connect/models/flutterfire_dbi.dart';
 import 'package:art_connect/interfaces/database_interface.dart';
 import 'package:art_connect/models/artist.dart'; 
 import 'package:art_connect/interfaces/image_interface.dart'; 
+import 'dart:convert'; 
+import 'dart:typed_data'; 
 
 class ProfilePage extends StatefulWidget {
   const ProfilePage({super.key});
@@ -45,20 +47,18 @@ class _ProfilePageState extends State<ProfilePage> {
   Widget _buildPostsList(String userId, String type) {
     Query query;
     
-    // --- FIX: Split logic based on Type ---
+    // --- FIX: LOOK IN 'event' COLLECTION ---
     if (type == 'Event') {
-      // Events are in the 'event' collection
+      // Query the 'event' collection for events owned by this user
       query = FirebaseFirestore.instance
           .collection('event') 
           .where('ownerId', isEqualTo: userId);
     } else {
-      // Posts/Artwork are in the 'posts' collection (Keep this as is!)
+      // Artwork is in 'images' collection
       query = FirebaseFirestore.instance
-          .collection('posts')
-          .where('ownerId', isEqualTo: userId)
-          .where('postType', isEqualTo: 'Artwork');
+          .collection('images') 
+          .where('owners', arrayContains: userId);
     }
-    // --------------------------------------
 
     return StreamBuilder<QuerySnapshot>(
       stream: query.snapshots(),
@@ -83,38 +83,100 @@ class _ProfilePageState extends State<ProfilePage> {
           );
         }
 
-        return GridView.builder(
-          physics: const NeverScrollableScrollPhysics(),
-          shrinkWrap: true,
-          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: 3,
-            crossAxisSpacing: 2,
-            mainAxisSpacing: 2,
-          ),
-          itemCount: snapshot.data!.docs.length,
-          itemBuilder: (context, index) {
-            final doc = snapshot.data!.docs[index];
-            final data = doc.data() as Map<String, dynamic>;
-            
-            String displayTitle = data['title'] ?? 'Post';
-            
-            return Container(
-              color: Colors.grey[300],
-              child: Center(
-                child: Padding(
-                  padding: const EdgeInsets.all(4.0),
-                  child: Text(
-                      displayTitle, 
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(fontSize: 10),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
+        // EVENTS LIST
+        if (type == 'Event') {
+          return ListView.builder(
+            physics: const NeverScrollableScrollPhysics(),
+            shrinkWrap: true,
+            padding: const EdgeInsets.all(8.0),
+            itemCount: snapshot.data!.docs.length,
+            itemBuilder: (context, index) {
+              final doc = snapshot.data!.docs[index];
+              final data = doc.data() as Map<String, dynamic>;
+              
+              return Card(
+                margin: const EdgeInsets.symmetric(vertical: 6.0, horizontal: 4.0),
+                elevation: 2,
+                child: ListTile(
+                  contentPadding: const EdgeInsets.all(12.0),
+                  leading: const Icon(Icons.event, color: Colors.deepPurple, size: 32),
+                  title: Text(
+                    data['title'] ?? 'Event', 
+                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
                   ),
+                  subtitle: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const SizedBox(height: 4),
+                      Row(
+                        children: [
+                          const Icon(Icons.location_on, size: 14, color: Colors.grey),
+                          const SizedBox(width: 4),
+                          Text(data['location'] ?? 'No location'),
+                        ],
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        data['eventType'] ?? 'Type not specified',
+                        style: TextStyle(fontSize: 12, color: Colors.grey[600]),
+                      ),
+                    ],
+                  ),
+                  trailing: const Icon(Icons.arrow_forward_ios, size: 16),
                 ),
-              ),
-            );
-          },
-        );
+              );
+            },
+          );
+        } 
+        // ARTWORK GRID
+        else {
+          return GridView.builder(
+            physics: const NeverScrollableScrollPhysics(),
+            shrinkWrap: true,
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 3, 
+              crossAxisSpacing: 2,
+              mainAxisSpacing: 2,
+              childAspectRatio: 1.0,
+            ),
+            itemCount: snapshot.data!.docs.length,
+            itemBuilder: (context, index) {
+              final doc = snapshot.data!.docs[index];
+              final data = doc.data() as Map<String, dynamic>;
+              
+              Widget imageWidget;
+              if (data['data'] != null && (data['data'] as String).isNotEmpty) {
+                try {
+                  Uint8List bytes = base64Decode(data['data']);
+                  imageWidget = Image.memory(
+                    bytes,
+                    fit: BoxFit.cover,
+                    errorBuilder: (context, error, stackTrace) => 
+                        const Center(child: Icon(Icons.broken_image, color: Colors.grey)),
+                  );
+                } catch (e) {
+                  imageWidget = const Center(child: Icon(Icons.error, color: Colors.red));
+                }
+              } else {
+                imageWidget = Container(
+                  color: Colors.grey[300],
+                  child: Center(
+                    child: Text(
+                        data['title'] ?? 'No Img', 
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(fontSize: 10),
+                    ),
+                  ),
+                );
+              }
+
+              return GestureDetector(
+                onTap: () {},
+                child: imageWidget,
+              );
+            },
+          );
+        }
       },
     );
   }
@@ -153,16 +215,12 @@ class _ProfilePageState extends State<ProfilePage> {
             }
 
             final data = snapshot.data;
-            
             final String artistName = data?['username'] ?? 'New Artist';
             final String bio = data?['biography'] ?? 'Please update your profile!';
-            
             final List<dynamic> postsList = data?['posts'] ?? [];
             final List<dynamic> followersList = data?['followers'] ?? []; 
             final List<dynamic> followingList = data?['followed_users'] ?? [];
-            
             final List<dynamic> categories = data?['art_categories'] ?? [];
-            
             final IImage? pfp = data?['pfp_object'] as IImage?;
 
             return NestedScrollView(
@@ -234,8 +292,8 @@ class _ProfilePageState extends State<ProfilePage> {
                         unselectedLabelColor: Colors.grey,
                         indicatorColor: Colors.deepPurple,
                         tabs: [
-                          Tab(icon: Icon(Icons.grid_on), text: "Artwork"),
-                          Tab(icon: Icon(Icons.event), text: "Events"),
+                          Tab(icon: Icon(Icons.grid_on), text: "Posts"), 
+                          Tab(icon: Icon(Icons.event), text: "Events"), 
                         ],
                       ),
                     ),
@@ -245,9 +303,7 @@ class _ProfilePageState extends State<ProfilePage> {
               },
               body: TabBarView(
                 children: [
-                  // Tab 1: Posts (Artwork) -> Queries 'posts'
                   userId != null ? _buildPostsList(userId, 'Artwork') : const Center(child: Text("Log in to see posts")),
-                  // Tab 2: Events -> Queries 'event'
                   userId != null ? _buildPostsList(userId, 'Event') : const Center(child: Text("Log in to see events")),
                 ],
               ),
