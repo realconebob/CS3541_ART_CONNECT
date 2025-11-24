@@ -1,6 +1,5 @@
 import 'dart:convert';
 import 'dart:typed_data'; // Needed for Uint8List
-
 import 'package:art_connect/interfaces/artist_interface.dart';
 import 'package:art_connect/interfaces/database_interface.dart';
 import 'package:art_connect/interfaces/image_interface.dart';
@@ -115,11 +114,6 @@ class ImageObject implements IImage, DBIUploadable {
 
   @override
   Future<Map<String, String>> formatForUpload() async {
-    Map<String, String> res = <String, String>{};
-    res["title"] = getImageTitle;
-    res["description"] = getImageDesc;
-    res["id"] = getImageId;
-
     String tags = "";
     for(String tag in getImageTags) {
         tags += "$tag ";

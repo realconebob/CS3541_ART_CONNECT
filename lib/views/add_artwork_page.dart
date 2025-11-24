@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:image_picker/image_picker.dart';
@@ -8,7 +9,7 @@ class AddArtworkPage extends StatefulWidget {
   const AddArtworkPage({super.key});
 
   @override
-  State<AddArtworkPage> createState() => _AddArtworkPageState();
+  State<AddArtworkPage> createState() => _AddEventPageState();
 }
 
 class _AddArtworkPageState extends State<AddArtworkPage> {
@@ -20,7 +21,7 @@ class _AddArtworkPageState extends State<AddArtworkPage> {
   List<String> imageTags = [];
   bool _isLoading = false; 
 
-  @override
+    @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(

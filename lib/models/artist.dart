@@ -10,10 +10,7 @@ class Artist implements IArtist, DBIUploadable {
   IImage _pfp;
 
   Artist(this._id, this._uname, this._bio, this._pfp);
-  static Future<Artist> artistFactory(
-    DBI database,
-    Map<String, String> data,
-  ) async {
+  static Future<Artist> artistFactory(DBI database, Map<String, String> data) async {
     String? id, uname, bio;
     IImage? pfp;
 
