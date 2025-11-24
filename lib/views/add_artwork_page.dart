@@ -123,6 +123,8 @@ final ImagePicker _picker = ImagePicker();
       appBar: AppBar(
         backgroundColor: Theme.of(context).colorScheme.inversePrimary,
         title: const Text('Add New Artwork'),
+        titleTextStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface),
+        iconTheme: IconThemeData(color: Theme.of(context).colorScheme.onSurface),
         actions: [
           // This button triggers the post
           TextButton(
@@ -164,8 +166,8 @@ final ImagePicker _picker = ImagePicker();
                   child: Container(
                     height: 250,
                     decoration: BoxDecoration(
-                      color: Colors.grey[200],
-                      border: Border.all(color: Colors.grey[400]!),
+                      color: Theme.of(context).colorScheme.surfaceContainerHighest,
+                      border: Border.all(color: Theme.of(context).colorScheme.outline),
                       borderRadius: BorderRadius.circular(8.0),
                     ),
                     child: _imageFile != null
@@ -185,6 +187,7 @@ final ImagePicker _picker = ImagePicker();
                                 ),
                                 SizedBox(height: 8),
                                 Text('Tap to select an image'),
+                                
                               ],
                             ),
                           ),
@@ -195,6 +198,7 @@ final ImagePicker _picker = ImagePicker();
                 // --- Title Field ---
                 TextFormField(
                   controller: _titleController, // Used controller
+                  style: TextStyle(color: Theme.of(context).colorScheme.onInverseSurface),
                   validator: (value) {
                     if (value == null || value.isEmpty) {
                       return 'Please enter a title';
@@ -203,6 +207,7 @@ final ImagePicker _picker = ImagePicker();
                   },
                   decoration: const InputDecoration(
                     labelText: 'Title',
+                    labelStyle: TextStyle(inherit: true),
                     border: OutlineInputBorder(),
                   ),
                 ),
@@ -211,8 +216,11 @@ final ImagePicker _picker = ImagePicker();
                 // --- Description Field ---
                 TextFormField(
                   controller: _descriptionController,
+                  style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
                   decoration: const InputDecoration(
                     labelText: 'Description',
+                    labelStyle: TextStyle(inherit: true),
+                    
                     border: OutlineInputBorder(),
                     alignLabelWithHint: true,
                   ),
@@ -223,9 +231,12 @@ final ImagePicker _picker = ImagePicker();
                 // --- Tags Field ---
                 TextFormField(
                   controller: _tagsController,
+                  style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
                   decoration: const InputDecoration(
                     labelText: 'Tags (comma separated)',
+                    labelStyle: TextStyle(inherit: true),
                     hintText: 'e.g., painting, digital, watercolor',
+                    hintStyle: TextStyle(inherit: true),
                     border: OutlineInputBorder(),
                   ),
                 ),

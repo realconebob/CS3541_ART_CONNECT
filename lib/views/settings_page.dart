@@ -93,6 +93,7 @@ class _SettingsPageState extends State<SettingsPage> {
           ListTile(
             leading: const Icon(Icons.notifications_outlined),
             title: const Text('Manage Notifications'),
+            titleTextStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface),
             trailing: const Icon(Icons.arrow_forward_ios, size: 16),
             
             onTap: () {
@@ -112,7 +113,7 @@ class _SettingsPageState extends State<SettingsPage> {
               style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.bold,
-                color: Color.fromARGB(255, 30, 91, 30),
+                //color: Color.fromARGB(255, 30, 91, 30),
               ),
             ),
           ),

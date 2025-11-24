@@ -70,8 +70,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
 
               const Text(
                 'Name',
-                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16,
-                
+                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16, 
                 ),
               ),
               const SizedBox(height: 6),
@@ -111,8 +110,8 @@ class _EditProfilePageState extends State<EditProfilePage> {
                       Navigator.pop(context);
                     },
                     style: OutlinedButton.styleFrom(
-                      foregroundColor: Theme.of(context).colorScheme.primary,
-                      side: const BorderSide(color: Color.fromARGB(255, 30, 91, 30) ),
+                      //foregroundColor: Theme.of(context).colorScheme.primary,
+                      //side: const BorderSide(color: Color.fromARGB(255, 30, 91, 30) ),
                       padding: const EdgeInsets.symmetric(
                         horizontal: 24,
                         vertical: 12,
@@ -128,6 +127,8 @@ class _EditProfilePageState extends State<EditProfilePage> {
                       );
                       Navigator.pop(context);
                     },
+
+
                     icon: const Icon(Icons.save),
                     label: const Text('Save Changes'),
                     style: ElevatedButton.styleFrom(
