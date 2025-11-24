@@ -58,6 +58,102 @@ class FlutterFireDBI implements DBI {
   factory FlutterFireDBI() {
     return _instance;
   }
+  String _buildChatId(String userAId, String userBId){
+     final users=[userAId, userBId]..sort();
+     return '${users[0]}_${users[1]}';
+ }
+
+   //messaging, findOrCreateChat
+Future<String?> findOrCreateChat({
+ required String userAId,
+ required String userBId, })
+async{
+ try{
+     final chatId = _buildChatId(userAId, userBId);
+     final chatRef = _firebase.collection('chats').doc(chatId);
+     final chatSnap = await chatRef.get();
+
+
+     //creating chat if not found
+
+
+     if (!chatSnap.exists){
+       await chatRef.set({
+           'users': [userAId,userBId],
+           'lastMessage':'',
+           'lastTimeStamp': FieldValue.serverTimestamp(),
+        });
+     }
+   return chatId;
+ }
+ catch (e){
+   print('error in findOrCreateChat');
+   return null;
+ }
+}
+// sending message
+Future<bool> sendMessage({
+ required String chatId,
+ required String senderId,
+ required String text,
+})
+async{
+ try{
+
+
+   final trimmed=text.trim();
+   if (trimmed.isEmpty)
+   return false;
+   final chatRef= _firebase.collection('chats').doc(chatId);
+   final messagesRef=chatRef.collection('messages');
+
+
+   await messagesRef.add({
+     'senderId':senderId,
+     'text':trimmed,
+     'timestamp': FieldValue.serverTimestamp(),
+
+
+   });
+
+
+   await chatRef.update({
+     'lastMessage': trimmed,
+     'updatedAt': FieldValue.serverTimestamp(),
+   });
+   return true;
+ }
+ catch (e){
+   print('error sending message');
+   return false;
+  
+ }
+}
+//getMessagesStream
+
+
+Stream<QuerySnapshot<Map<String, dynamic>>> getMessagesStream(
+ String chatId,
+){
+ return _firebase
+ .collection('chats')
+ .doc(chatId)
+ .collection('messages')
+ .orderBy('timestamp')
+ .snapshots();
+
+
+}
+//get user chat stream
+Stream<QuerySnapshot<Map<String, dynamic>>> getUserChatsStream(
+ String userId,
+){
+ return _firebase
+ .collection('chats')
+ .where('members',arrayContains: userId)
+ .orderBy('updatedAt', descending: true)
+ .snapshots();
+}
 
   @override
   Future<bool> addBlocked(List<IArtist> toBlock, {required IArtist target}) async {
@@ -213,7 +309,7 @@ class FlutterFireDBI implements DBI {
     return await ImageObject.imagesFromDB(this, data[FFDBIFields.images.getPath], target);
   }
 
-  static DBI get getInstance => _instance;
+  static FlutterFireDBI get getInstance => _instance;
 
   @override
   Future<List<IPost>?> getPosts({required IArtist target}) async {

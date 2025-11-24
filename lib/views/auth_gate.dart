@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:firebase_ui_oauth_google/firebase_ui_oauth_google.dart';
 import 'package:art_connect/presenters/auth_gate_logic.dart';
 import 'package:art_connect/views/home_page.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+
 
 class AuthGate extends StatelessWidget {
   const AuthGate({super.key, required this.clientId});
@@ -82,6 +84,23 @@ class AuthGate extends StatelessWidget {
         }
         //convert to callback
         //AuthGateLogic().getUserFromLogin(snapshot);
+
+        // Create artist document if missing
+        final user = snapshot.data!;
+        final artistsRef = FirebaseFirestore.instance.collection('artists').doc(user.uid);
+
+        artistsRef.get().then((doc) {
+            if (!doc.exists) {
+              artistsRef.set({
+              'artistId': user.uid,
+              'username': user.email != null
+              ? user.email!.split('@')[0] 
+              : 'Unknown User',
+             'biography': '',
+             });
+              }
+            });
+
         return _homePage;
       },
     );
