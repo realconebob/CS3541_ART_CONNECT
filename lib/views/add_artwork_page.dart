@@ -1,5 +1,3 @@
-
-
 import 'dart:convert';
 import 'dart:io';
 
@@ -71,7 +69,7 @@ final ImagePicker _picker = ImagePicker();
       
       // 3. Create the data map
       final Map<String, dynamic> imageData = {
-        'id': Uuid().v4(),
+        'id': postRef.id,
         'owners': [userId],
         'data': base64Image,
         'title': _titleController.text,
@@ -82,7 +80,7 @@ final ImagePicker _picker = ImagePicker();
       };
 
       // 4. Set the data in Firestore
-      await postRef.set(imageData);
+      await postRef.set(imageData, SetOptions(merge: true));
 
       // 5. Show success and pop page
       if (mounted) {
