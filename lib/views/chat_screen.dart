@@ -4,9 +4,9 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:art_connect/models/flutterfire_dbi.dart';
 
 class ChatScreen extends StatefulWidget {
-  final String chatId;        // The ID of the chat document
-  final String otherUserId;   // The user you're chatting with
-  final String username;      // Display name in the AppBar
+  final String chatId;        
+  final String otherUserId;   
+  final String username;      
 
   const ChatScreen({
     super.key,
@@ -91,12 +91,14 @@ class _ChatScreenState extends State<ChatScreen> {
                         padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
                           color:
-                              isMe ? Colors.green.shade300 : Colors.grey.shade300,
+                              isMe ? Colors.green.shade300 : Colors.grey.shade800,
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: Text(
                           msg['text'] ?? "",
-                          style: const TextStyle(fontSize: 16),
+                          style:  TextStyle(fontSize: 16,
+                          color: isMe ? Colors.black : Colors.white,),
+
                         ),
                       ),
                     );
@@ -106,7 +108,7 @@ class _ChatScreenState extends State<ChatScreen> {
             ),
           ),
 
-          // message input
+          
           Container(
             padding: const EdgeInsets.all(8),
             child: Row(

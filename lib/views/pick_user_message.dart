@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-
 import 'chat_screen.dart';
 import 'package:art_connect/models/flutterfire_dbi.dart';
 
@@ -10,7 +9,8 @@ class PickUserMessagePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final currentUserId = FirebaseAuth.instance.currentUser!.uid;
+    final currentUser = FirebaseAuth.instance.currentUser;
+    final currentUserId = currentUser!.uid;
 
     return Scaffold(
       appBar: AppBar(
@@ -25,7 +25,21 @@ class PickUserMessagePage extends StatelessWidget {
             return const Center(child: CircularProgressIndicator());
           }
 
-          // filter out yourself
+          final authUser = FirebaseAuth.instance;
+          final allUsers = authUser.currentUser == null
+              ? []
+              : snapshot.data!.docs;
+
+          if (snapshot.data!.docs.isEmpty) {
+            return const Center(
+              child: Text(
+                "No profile data available.\nUsing email list instead.",
+                textAlign: TextAlign.center,
+              ),
+            );
+          }
+
+          
           final users = snapshot.data!.docs.where(
             (doc) => doc.id != currentUserId,
           );
@@ -37,18 +51,24 @@ class PickUserMessagePage extends StatelessWidget {
           return ListView(
             children: users.map((user) {
               final data = user.data() as Map<String, dynamic>;
-              final username = data["username"] ?? "Unknown";
+
+              
+              final username = data["username"] ?? data["email"] ?? "User";
+             
 
               return ListTile(
                 leading: const CircleAvatar(
                   backgroundColor: Colors.green,
                   child: Icon(Icons.person, color: Colors.white),
                 ),
+
                 title: Text(username),
+            
+
                 onTap: () async {
                   final db = FlutterFireDBI.getInstance;
 
-                  // create or return the existing chat
+                
                   final chatId = await db.findOrCreateChat(
                     userAId: currentUserId,
                     userBId: user.id,
@@ -67,7 +87,7 @@ class PickUserMessagePage extends StatelessWidget {
                       builder: (_) => ChatScreen(
                         chatId: chatId,
                         otherUserId: user.id,
-                        username: username,
+                        username: username, 
                       ),
                     ),
                   );

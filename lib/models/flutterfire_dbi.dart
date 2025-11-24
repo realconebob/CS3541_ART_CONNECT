@@ -79,9 +79,9 @@ async{
 
      if (!chatSnap.exists){
        await chatRef.set({
-           'members': [userAId,userBId],
+           'users': [userAId,userBId],
            'lastMessage':'',
-           'updatedAt': FieldValue.serverTimestamp(),
+           'lastTimeStamp': FieldValue.serverTimestamp(),
         });
      }
    return chatId;

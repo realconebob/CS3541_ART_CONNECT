@@ -18,6 +18,16 @@ class _MessagesPageState extends State<MessagesPage> {
   final FirebaseAuth _auth = FirebaseAuth.instance;
   final FlutterFireDBI _db = FlutterFireDBI.getInstance;
 
+  Future<String> _getUsername(String uid) async {
+    final snap = await FirebaseFirestore.instance
+        .collection('artists')
+        .doc(uid)
+        .get();
+
+    if (!snap.exists) return "Unknown";
+    return snap.data()?['username'] ?? "Unknown";
+  }
+
   @override
   Widget build(BuildContext context) {
     final currentUserId = _auth.currentUser!.uid;
@@ -47,30 +57,30 @@ class _MessagesPageState extends State<MessagesPage> {
         ],
       ),
 
-      backgroundColor: Colors.white,
-
       floatingActionButton: FloatingActionButton(
-  backgroundColor: Colors.green,
-  child: const Icon(Icons.add, color: Colors.white),
-  onPressed: () {
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (_) => const PickUserMessagePage(),
+        backgroundColor: Colors.green,
+        child: const Icon(Icons.add, color: Colors.white),
+        onPressed: () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (_) => const PickUserMessagePage(),
+            ),
+          );
+        },
       ),
-    );
-  },
-),
-
 
       body: StreamBuilder<QuerySnapshot>(
-        stream: _db.getUserChatsStream(currentUserId),
+        stream: FirebaseFirestore.instance
+            .collection('chats')
+            .where('users', arrayContains: currentUserId)
+            .snapshots(),
         builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting) {
+          if (!snapshot.hasData) {
             return const Center(child: CircularProgressIndicator());
           }
 
-          if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
+          if (snapshot.data!.docs.isEmpty) {
             return const Center(
               child: Text(
                 "No messages yet",
@@ -85,49 +95,51 @@ class _MessagesPageState extends State<MessagesPage> {
             itemCount: chats.length,
             itemBuilder: (context, index) {
               final chatDoc = chats[index];
-
               final data = chatDoc.data() as Map<String, dynamic>;
 
-              final members = List<String>.from(data['members']);
-
+              final users = List<String>.from(data['users']);
               final otherUserId =
-                  members.firstWhere((id) => id != currentUserId);
+                  users.firstWhere((id) => id != currentUserId);
 
-              final lastMessage = data['lastMessage'] ?? '';
+              final lastMessage = data['lastMessage'] ?? "No messages yet";
 
-              // TEMP name
-              final otherUsername = "User";
+              return FutureBuilder<String>(
+                future: _getUsername(otherUserId),
+                builder: (context, usernameSnap) {
+                  final username = usernameSnap.data ?? "Loading…";
 
-              return ListTile(
-                leading: const CircleAvatar(
-                  backgroundColor: Colors.green,
-                  child: Icon(Icons.person, color: Colors.white),
-                ),
+                  return ListTile(
+                    leading: const CircleAvatar(
+                      backgroundColor: Colors.green,
+                      child: Icon(Icons.person, color: Colors.white),
+                    ),
 
-                title: Text(
-                  otherUsername,
-                  style: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-
-                subtitle: Text(
-                  lastMessage.isEmpty ? "No messages yet" : lastMessage,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(color: Colors.grey[600]),
-                ),
-
-                onTap: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => ChatScreen(
-                        chatId: chatDoc.id,
-                        otherUserId: otherUserId,
-                        username: otherUsername,  // 👈 REQUIRED
+                    title: Text(
+                      username,
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w500,
                       ),
                     ),
+
+                    subtitle: Text(
+                      lastMessage,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(color: Colors.grey[600]),
+                    ),
+
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => ChatScreen(
+                            chatId: chatDoc.id,
+                            otherUserId: otherUserId,
+                            username: username,
+                          ),
+                        ),
+                      );
+                    },
                   );
                 },
               );
