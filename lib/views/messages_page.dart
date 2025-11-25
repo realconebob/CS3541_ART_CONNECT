@@ -130,8 +130,23 @@ class _MessagesPageState extends State<MessagesPage> {
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(color: Colors.grey[600]),
                     ),
+                     
+                      trailing: PopupMenuButton<String>(
+                        onSelected: (value) async {
+                          if (value == 'delete') {
+                            await _db.deleteChat(chatDoc.id);
+                          }
+                        },
+                        itemBuilder: (context) => [
+                          const PopupMenuItem(
+                            value: 'delete',
+                            child: Text('Delete Chat'),
+                          ),
+                        ],
+                      ),
+                          
 
-                    onTap: () {
+                     onTap: () {
                       Navigator.push(
                         context,
                         MaterialPageRoute(
