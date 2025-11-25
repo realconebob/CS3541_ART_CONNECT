@@ -286,8 +286,8 @@ class _ProfilePageState extends State<ProfilePage> {
                             icon: const Icon(Icons.edit),
                             label: const Text('Edit Profile'),
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: const Color.fromARGB(255, 0, 255, 89),
-                              foregroundColor: Colors.white,
+                              backgroundColor: Theme.of(context).colorScheme.inversePrimary,//const Color.fromARGB(255, 0, 255, 89),
+                              //foregroundColor: Colors.white,
                               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
                             ),
                           ),
@@ -321,6 +321,7 @@ class _ProfilePageState extends State<ProfilePage> {
                 ];
               },
               body: TabBarView(
+                
                 children: [
                   userId != null ? _buildPostsList(userId, 'Artwork') : const Center(child: Text("Log in to see posts")),
                   userId != null ? _buildPostsList(userId, 'Event') : const Center(child: Text("Log in to see events")),

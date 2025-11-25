@@ -33,20 +33,20 @@ class MyApp extends StatelessWidget {
         // light theme
         final lightTheme = ThemeData(
           brightness: Brightness.light,
-          colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
+          colorScheme: ColorScheme.fromSeed(seedColor: Colors.blue),
           useMaterial3: true,
           scaffoldBackgroundColor: Colors.white,
           
           // AppBar 
           appBarTheme: const AppBarTheme(
-            backgroundColor: Colors.deepPurple,
+            backgroundColor: Colors.blue,
             foregroundColor: Colors.white, // Text/Icon color
           ),
           
           // Bottom Nav Bar
           bottomNavigationBarTheme: const BottomNavigationBarThemeData(
             backgroundColor: Colors.white,
-            selectedItemColor: Colors.deepPurple,
+            selectedItemColor: Colors.blue,
             unselectedItemColor: Colors.grey,
           ),
         );
@@ -55,7 +55,7 @@ class MyApp extends StatelessWidget {
         final darkTheme = ThemeData(
           brightness: Brightness.dark,
           colorScheme: ColorScheme.fromSeed(
-            seedColor: Colors.deepPurple,
+            seedColor: Colors.blue,
             brightness: Brightness.dark,
           ),
           useMaterial3: true,
