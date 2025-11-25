@@ -41,10 +41,10 @@ class ImageObject implements IImage, DBIUploadable {
     }
     if(!checkNulls([title, desc, id, tags, encoded])) throw InvalidArgumentError("Necessary field left blank in string map");
 
-    // --- FIX: Decode base64 string to bytes and save using writeBytesToTemp ---
+    // Decode base64 string to bytes and save using writeBytesToTemp 
     try {
       Uint8List decodedBytes = base64.decode(encoded as String);
-      // You must have updated FlutterFilehandler with writeBytesToTemp for this to work
+      // updated flutter filehandler for this to work 
       file = await FlutterFilehandler().writeBytesToTemp(decodedBytes, ".png");
     } catch (e) {
       print("Error decoding image: $e");
@@ -128,9 +128,7 @@ class ImageObject implements IImage, DBIUploadable {
     tags.trim();
     res["tags"] = tags;
 
-    // --- CRITICAL FIX FOR UPLOAD ---
-    // Read the file as BYTES (binary), not as a string (UTF-8)
-    // This fixes the "Failed to decode data using encoding 'utf-8'" error
+    // CRITICAL fix for upload it will break if removed
     List<int> fileBytes = await castOrExcept<File>(getImageFile).readAsBytes();
     res["data"] = base64.encode(fileBytes);
     // -------------------------------
