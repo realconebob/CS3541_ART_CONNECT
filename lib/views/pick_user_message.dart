@@ -15,7 +15,7 @@ class PickUserMessagePage extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: const Text("Start New Chat"),
-        backgroundColor: Colors.green,
+        
       ),
 
       body: StreamBuilder<QuerySnapshot>(
@@ -58,7 +58,7 @@ class PickUserMessagePage extends StatelessWidget {
 
               return ListTile(
                 leading: const CircleAvatar(
-                  backgroundColor: Colors.green,
+                  //backgroundColor: Colors.green,
                   child: Icon(Icons.person, color: Colors.white),
                 ),
 

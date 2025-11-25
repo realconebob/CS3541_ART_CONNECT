@@ -118,7 +118,9 @@ class _ProfilePageState extends State<ProfilePage> {
                 elevation: 2,
                 child: ListTile(
                   contentPadding: const EdgeInsets.all(12.0),
-                  leading: const Icon(Icons.event, color: Colors.deepPurple, size: 32),
+                  leading: const Icon(Icons.event, 
+                  //color: Colors.deepPurple, 
+                  size: 32),
                   title: Text(
                     data['title'] ?? 'Event', 
                     style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
@@ -253,12 +255,12 @@ class _ProfilePageState extends State<ProfilePage> {
                         children: [
                           CircleAvatar(
                             radius: 60,
-                            backgroundColor: Colors.grey,
+                            backgroundColor: Theme.of(context).colorScheme.inversePrimary,
                             backgroundImage: (pfp != null && pfp.getImageFile != null)
                                 ? FileImage(pfp.getImageFile!)
                                 : null,
                             child: (pfp == null || pfp.getImageFile == null)
-                                ? const Icon(Icons.person, size: 60, color: Colors.white)
+                                ? const Icon(Icons.person, size: 60, )//color: Colors.white)
                                 : null,
                           ),
                           const SizedBox(height: 16),
@@ -286,8 +288,8 @@ class _ProfilePageState extends State<ProfilePage> {
                             icon: const Icon(Icons.edit),
                             label: const Text('Edit Profile'),
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: const Color.fromARGB(255, 0, 255, 89),
-                              foregroundColor: Colors.white,
+                              backgroundColor: Theme.of(context).colorScheme.inversePrimary,//const Color.fromARGB(255, 0, 255, 89),
+                              //foregroundColor: Colors.white,
                               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
                             ),
                           ),
@@ -307,9 +309,10 @@ class _ProfilePageState extends State<ProfilePage> {
                   SliverPersistentHeader(
                     delegate: _SliverAppBarDelegate(
                       const TabBar(
-                        labelColor: Color.fromARGB(255, 19, 149, 91),
-                        unselectedLabelColor: Colors.grey,
-                        indicatorColor: Color.fromARGB(255, 208, 255, 0),
+                        
+                        //labelColor: Color.fromARGB(255, 19, 149, 91),
+                        //unselectedLabelColor: Colors.grey,
+                        //indicatorColor: Color.fromARGB(255, 208, 255, 0),
                         tabs: [
                           Tab(icon: Icon(Icons.grid_on), text: "Posts"), 
                           Tab(icon: Icon(Icons.event), text: "Events"), 
@@ -321,6 +324,7 @@ class _ProfilePageState extends State<ProfilePage> {
                 ];
               },
               body: TabBarView(
+                
                 children: [
                   userId != null ? _buildPostsList(userId, 'Artwork') : const Center(child: Text("Log in to see posts")),
                   userId != null ? _buildPostsList(userId, 'Event') : const Center(child: Text("Log in to see events")),

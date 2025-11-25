@@ -23,7 +23,10 @@ class _AddArtworkPageState extends State<AddArtworkPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      
       appBar: AppBar(
+        
+        
         title: const Text('Add New Artwork'),
         actions: [
           if (_isLoading)
@@ -91,7 +94,7 @@ class _AddArtworkPageState extends State<AddArtworkPage> {
               child: const Text(
                 'POST',
                 style: TextStyle(
-                  color: Colors.blue,
+                  
                   fontWeight: FontWeight.bold,
                   fontSize: 16,
                 ),

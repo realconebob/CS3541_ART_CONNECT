@@ -48,12 +48,13 @@ class _ChatScreenState extends State<ChatScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
+        backgroundColor: Theme.of(context).colorScheme.primary,
         title: Text(widget.username),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
           onPressed: () => Navigator.pop(context),
         ),
-        backgroundColor: Colors.green,
+        //backgroundColor: Colors.green,
       ),
       body: Column(
         children: [
@@ -91,13 +92,13 @@ class _ChatScreenState extends State<ChatScreen> {
                         padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
                           color:
-                              isMe ? Colors.green.shade300 : Colors.grey.shade800,
+                              isMe ? Theme.of(context).colorScheme.primary : Theme.of(context).colorScheme.inversePrimary,
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: Text(
                           msg['text'] ?? "",
                           style:  TextStyle(fontSize: 16,
-                          color: isMe ? Colors.black : Colors.white,),
+                          color: isMe ? Theme.of(context).colorScheme.onPrimary: Theme.of(context).colorScheme.onInverseSurface),
 
                         ),
                       ),

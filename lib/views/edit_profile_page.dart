@@ -168,8 +168,8 @@ class _EditProfilePageState extends State<EditProfilePage> {
         return FilterChip(
           label: Text(category),
           selected: isSelected,
-          selectedColor: const Color.fromARGB(255, 89, 0, 254),
-          checkmarkColor: const Color.fromARGB(255, 234, 8, 8),
+          //selectedColor: const Color.fromARGB(255, 89, 0, 254),
+          //checkmarkColor: const Color.fromARGB(255, 234, 8, 8),
           onSelected: (bool selected) {
             setState(() {
               if (selected) {
@@ -190,8 +190,8 @@ class _EditProfilePageState extends State<EditProfilePage> {
       appBar: AppBar(
         title: const Text('Edit Profile'),
         centerTitle: true,
-        backgroundColor: Colors.deepPurple,
-        foregroundColor: Colors.white,
+        backgroundColor: Theme.of(context).colorScheme.inversePrimary,//Colors.deepPurple,
+        //foregroundColor: Colors.white,
       ),
       body: Padding(
         padding: const EdgeInsets.all(20),
@@ -205,12 +205,12 @@ class _EditProfilePageState extends State<EditProfilePage> {
                   children: [
                     CircleAvatar(
                       radius: 60,
-                      backgroundColor: Colors.grey,
+                      //backgroundColor: Colors.grey,
                       backgroundImage: _imageFile != null
                           ? FileImage(_imageFile!)
                           : null, // Display picked image
                       child: _imageFile == null
-                          ? const Icon(Icons.person, size: 60, color: Colors.white)
+                          ? const Icon(Icons.person, size: 60, )//color: Colors.white)
                           : null,
                     ),
                     Positioned(
@@ -218,7 +218,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
                       right: 0,
                       child: Container(
                         decoration: const BoxDecoration(
-                          color: Color.fromARGB(255, 0, 255, 8),
+                          color: Colors.blueAccent,//Color.fromARGB(255, 0, 255, 8),
                           shape: BoxShape.circle,
                         ),
                         child: IconButton(
@@ -293,8 +293,8 @@ class _EditProfilePageState extends State<EditProfilePage> {
                       Navigator.pop(context);
                     },
                     style: OutlinedButton.styleFrom(
-                      foregroundColor: const Color.fromARGB(255, 93, 0, 255),
-                      side: const BorderSide(color: Color.fromARGB(255, 255, 0, 174)),
+                      //foregroundColor: const Color.fromARGB(255, 93, 0, 255),
+                      //side: const BorderSide(color: Color.fromARGB(255, 255, 0, 174)),
                       padding: const EdgeInsets.symmetric(
                         horizontal: 24,
                         vertical: 12,
@@ -319,8 +319,8 @@ class _EditProfilePageState extends State<EditProfilePage> {
                         : const Icon(Icons.save),
                     label: const Text('Save Changes'),
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.deepPurple,
-                      foregroundColor: Colors.white,
+                      //backgroundColor: Colors.blue,
+                      //foregroundColor: Colors.white,
                       padding: const EdgeInsets.symmetric(
                         horizontal: 24,
                         vertical: 12,
