@@ -34,6 +34,7 @@ class _MessagesPageState extends State<MessagesPage> {
 
     return Scaffold(
       appBar: AppBar(
+        
         title: const Text(
           'Messages',
           style: TextStyle(
@@ -42,7 +43,7 @@ class _MessagesPageState extends State<MessagesPage> {
             color: Colors.white,
           ),
         ),
-        backgroundColor: Colors.green,
+        //backgroundColor: Colors.green,
         centerTitle: true,
         actions: [
           IconButton(
@@ -58,7 +59,7 @@ class _MessagesPageState extends State<MessagesPage> {
       ),
 
       floatingActionButton: FloatingActionButton(
-        backgroundColor: Colors.green,
+        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
         child: const Icon(Icons.add, color: Colors.white),
         onPressed: () {
           Navigator.push(
@@ -109,8 +110,10 @@ class _MessagesPageState extends State<MessagesPage> {
                   final username = usernameSnap.data ?? "Loading…";
 
                   return ListTile(
+                    iconColor: Theme.of(context).colorScheme.inversePrimary,
+                    
                     leading: const CircleAvatar(
-                      backgroundColor: Colors.green,
+                      
                       child: Icon(Icons.person, color: Colors.white),
                     ),
 
