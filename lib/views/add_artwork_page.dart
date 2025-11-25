@@ -1,144 +1,102 @@
-import 'dart:convert';
 import 'dart:io';
-
-import 'package:art_connect/views/navbar.dart';
-import 'package:flutter/material.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:uuid/uuid.dart';
+import 'package:art_connect/presenters/add_art_presenter.dart';
+import 'package:flutter/material.dart';
 
 class AddArtworkPage extends StatefulWidget {
   const AddArtworkPage({super.key});
 
   @override
-  State<AddArtworkPage> createState() => _AddEventPageState();
+  State<AddArtworkPage> createState() => _AddArtworkPageState();
 }
 
-class _AddEventPageState extends State<AddArtworkPage> {
- 
-  //String _eventType = 'Showcase';  Default value
-final ImagePicker _picker = ImagePicker();
-  // 1. Add Controllers
-  final _titleController = TextEditingController();
-   
-  final _descriptionController = TextEditingController();
-  final _tagsController = TextEditingController();
-  
-  // 2. Add loading state
+class _AddArtworkPageState extends State<AddArtworkPage> {
+  final AddArtPresenter _addArtPresenter = AddArtPresenter();
+  String imageId = '';
   File? _imageFile;
-  bool _isLoading = false;
+  String imageTitle = '';
+  String imageDescription = '';
+  List<String> imageTags = [];
+  bool _isLoading = false; 
 
-  // 3. Clean up controllers
   @override
-  void dispose() {
-    _titleController.dispose();
-    _descriptionController.dispose();
-    _tagsController.dispose();
-    super.dispose();
-  }
-
-  // 4. Implement the Post function
-  Future<void> _postArtwork() async {
-   
-
-    setState(() {
-      _isLoading = true;
-    });
-
-    try {
-      // 1. Get the current user ID
-      final user = FirebaseAuth.instance.currentUser;
-      print(user);
-      if (user == null) {
-        throw Exception("No user logged in");
-      }
-      final String userId = user.uid;
-      print(userId);
-      final bytes = await _imageFile!.readAsBytes();
-      print(bytes);
-      final String base64Image = base64Encode(bytes);
-      print(base64Image);
-      if (base64Image.length > 1000000) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Image is too large for database storage')),
-        );
-      }
-      // 2. Create a new document in the 'posts' collection
-      final postRef = FirebaseFirestore.instance.collection('images').doc();
-      
-      // 3. Create the data map
-      final Map<String, dynamic> imageData = {
-        'id': postRef.id,
-        'owners': [userId],
-        'data': base64Image,
-        'title': _titleController.text,
-        'tags': _tagsController.text.split(',').map((e) => e.trim()).where((e) => e.isNotEmpty)
-          .toList(),
-        'description': _descriptionController.text,
-        
-      };
-
-      // 4. Set the data in Firestore
-      await postRef.set(imageData, SetOptions(merge: true));
-
-      // 5. Show success and pop page
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('image posted successfully!')),
-        );
-        Navigator.pop(context);
-      }
-
-    } catch (e) {
-      // 6. Handle errors
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Failed to post image: $e')),
-        );
-      }
-    } finally {
-      if (mounted) {
-        setState(() {
-          _isLoading = false;
-        });
-      }
-    }
-  }
-   Future<File?> pickImageFromGallery() async {
-    final XFile? image = await _picker.pickImage(source: ImageSource.gallery, imageQuality: 25);
-
-    if (image != null) {
-      final fileToReturn = File(image.path);
-      return fileToReturn;
-    } else {
-      return null;
-    }
-  }
-
-
-    @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Add New Artwork'),
         actions: [
-          // This button triggers the post
-          TextButton(
-            
-            onPressed: () {
-              _postArtwork();
-            },
+          if (_isLoading)
+            const Padding(
+              padding: EdgeInsets.all(16.0),
+              child: CircularProgressIndicator(color: Colors.blue),
+            )
+          else
+            TextButton(
+              onPressed: () async {
+                final user = FirebaseAuth.instance.currentUser;
+                
+                if (user != null) {
+                  if (_imageFile == null) {
+                     ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text('Please select an image first.')),
+                    );
+                    return;
+                  }
 
-            child: const Text(
-              'POST',
-              style: TextStyle(
-                color: Colors.blue,
-                fontWeight: FontWeight.bold,
-                fontSize: 16,
+                  setState(() => _isLoading = true); 
+
+                  try {
+                
+                    await _addArtPresenter.uploadPost(
+                      imageTitle,
+                      imageDescription,
+                      imageId,
+                      imageTags,
+                      _imageFile,
+                      user.uid, 
+                    );
+
+                    if (mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(content: Text('Artwork uploaded successfully!')),
+                      );
+                      Navigator.pop(context);
+                    }
+                  } catch (e) {
+                    if (mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text('Upload Failed: $e'),
+                          duration: const Duration(seconds: 5),
+                          backgroundColor: Colors.red,
+                        ),
+                      );
+                    }
+                  } finally {
+                    if (mounted) {
+                      setState(() => _isLoading = false);
+                    }
+                  }
+
+                } else {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text('You must be signed in to post.'),
+                      duration: Duration(seconds: 1),
+                    ),
+                  );
+                }
+              },
+              child: const Text(
+                'POST',
+                style: TextStyle(
+                  color: Colors.blue,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 16,
+                ),
               ),
             ),
-          ),
         ],
       ),
       body: SingleChildScrollView(
@@ -149,10 +107,8 @@ final ImagePicker _picker = ImagePicker();
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 GestureDetector(
-                  //this triggers the image selection
-                  //update this to callbacks instead of direct function call
                   onTap: () async {
-                    final File? pickedImage = await pickImageFromGallery();
+                    final File? pickedImage = await _addArtPresenter.pickImageFromGallery();
                     if (pickedImage != null) {
                       setState(() {
                         _imageFile = pickedImage;
@@ -171,16 +127,11 @@ final ImagePicker _picker = ImagePicker();
                             borderRadius: BorderRadius.circular(8.0),
                             child: Image.file(_imageFile!, fit: BoxFit.cover),
                           )
-                        //we show this filler if _imageFile is null
                         : const Center(
                             child: Column(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
-                                Icon(
-                                  Icons.add_a_photo,
-                                  size: 50,
-                                  color: Colors.grey,
-                                ),
+                                Icon(Icons.add_a_photo, size: 50, color: Colors.grey),
                                 SizedBox(height: 8),
                                 Text('Tap to select an image'),
                               ],
@@ -189,50 +140,30 @@ final ImagePicker _picker = ImagePicker();
                   ),
                 ),
                 const SizedBox(height: 24),
-
-                // --- Title Field ---
                 TextFormField(
-                  controller: _titleController, // Used controller
-                  validator: (value) {
-                    if (value == null || value.isEmpty) {
-                      return 'Please enter a title';
-                    }
-                    return null;
-                  },
-                  decoration: const InputDecoration(
-                    labelText: 'Title',
-                    border: OutlineInputBorder(),
-                  ),
+                  decoration: const InputDecoration(labelText: 'Title', border: OutlineInputBorder()),
+                  onChanged: (value) => setState(() => imageTitle = value),
                 ),
                 const SizedBox(height: 16),
-
-                // --- Description Field ---
                 TextFormField(
-                  controller: _descriptionController,
-                  decoration: const InputDecoration(
-                    labelText: 'Description',
-                    border: OutlineInputBorder(),
-                    alignLabelWithHint: true,
-                  ),
+                  onChanged: (value) => setState(() => imageDescription = value),
+                  decoration: const InputDecoration(labelText: 'Description (Optional)', border: OutlineInputBorder()),
                   maxLines: 5,
                 ),
                 const SizedBox(height: 16),
-
-                // --- Tags Field ---
                 TextFormField(
-                  controller: _tagsController,
-                  decoration: const InputDecoration(
-                    labelText: 'Tags (comma separated)',
-                    hintText: 'e.g., painting, digital, watercolor',
-                    border: OutlineInputBorder(),
-                  ),
+                  onChanged: (value) {
+                    setState(() {
+                      imageTags = value.split(',').map((tag) => tag.trim()).where((tag) => tag.isNotEmpty).toList();
+                    });
+                  },
+                  decoration: const InputDecoration(labelText: 'Tags (comma separated)', border: OutlineInputBorder()),
                 ),
               ],
             ),
           ),
         ),
       ),
-      bottomNavigationBar: const Navbar(activePage: NavPage.add),
     );
   }
 }

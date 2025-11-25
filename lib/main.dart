@@ -1,6 +1,7 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
-
+import 'package:provider/provider.dart';
+import 'package:art_connect/theme_provider.dart';
 import 'package:art_connect/views/edit_profile_page.dart';
 import 'package:art_connect/views/add_artwork_page.dart';
 import 'package:art_connect/views/profile_page.dart';
@@ -9,40 +10,124 @@ import 'package:art_connect/firebase_options.dart';
 import 'package:art_connect/views/auth_gate.dart';
 import 'package:art_connect/views/home_page.dart';
 
-//
-// Need the main, which will run the app, providing the main stateless widget
-//
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
 
-  runApp(const MyApp());
+  runApp(
+    ChangeNotifierProvider(
+      create: (context) => ThemeProvider(),
+      child: const MyApp(),
+    ),
+  );
 }
 
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
-  final ThemeMode _themeMode = ThemeMode.system;
-  
-  
+
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Art Connect',
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
-        useMaterial3: true,
-      ),
-      darkTheme: ThemeData.dark(
-        useMaterial3: true,
-      ),
+    return Consumer<ThemeProvider>(
+      builder: (context, themeProvider, child) {
+        
+        // light theme
+        final lightTheme = ThemeData(
+          brightness: Brightness.light,
+          colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
+          useMaterial3: true,
+          scaffoldBackgroundColor: Colors.white,
+          
+          // AppBar 
+          appBarTheme: const AppBarTheme(
+            backgroundColor: Colors.deepPurple,
+            foregroundColor: Colors.white, // Text/Icon color
+          ),
+          
+          // Bottom Nav Bar
+          bottomNavigationBarTheme: const BottomNavigationBarThemeData(
+            backgroundColor: Colors.white,
+            selectedItemColor: Colors.deepPurple,
+            unselectedItemColor: Colors.grey,
+          ),
+        );
 
-      themeMode: ThemeMode.system,
-      initialRoute: '/',
-      routes: {
-        '/': (context) => const AuthGate(
-          clientId:
-              '602449853599-n9amioseg9jchv40atd1acnt2il54pt7.apps.googleusercontent.com',
-        ),
+        //dark mode
+        final darkTheme = ThemeData(
+          brightness: Brightness.dark,
+          colorScheme: ColorScheme.fromSeed(
+            seedColor: Colors.deepPurple,
+            brightness: Brightness.dark,
+          ),
+          useMaterial3: true,
+          // Scaffold background automatically becomes dark grey
+          
+          // AppBar 
+          appBarTheme: AppBarTheme(
+            backgroundColor: Colors.grey[900],
+            foregroundColor: Colors.white,
+          ),
+          
+          // Bottom Nav Bar 
+          bottomNavigationBarTheme: BottomNavigationBarThemeData(
+            backgroundColor: Colors.grey[900],
+            selectedItemColor: const Color.fromARGB(255, 38, 0, 143),
+            unselectedItemColor: Colors.grey,
+          ),
+        );
+
+        //high contrast
+        final highContrastTheme = ThemeData(
+          brightness: Brightness.dark,
+          colorScheme: const ColorScheme.highContrastDark(
+            primary: Colors.yellowAccent,
+            secondary: Colors.white,
+            surface: Colors.black,
+            onSurface: Colors.white,
+          ),
+          scaffoldBackgroundColor: Colors.black,
+          useMaterial3: true,
+          
+          // AppBar 
+          appBarTheme: const AppBarTheme(
+            backgroundColor: Colors.black,
+            foregroundColor: Colors.yellowAccent,
+          ),
+          
+          // Bottom Nav Bar 
+          bottomNavigationBarTheme: const BottomNavigationBarThemeData(
+            backgroundColor: Colors.black,
+            selectedItemColor: Colors.yellowAccent,
+            unselectedItemColor: Colors.white,
+          ),
+          
+          iconTheme: const IconThemeData(color: Colors.yellowAccent),
+          textTheme: const TextTheme(
+            bodyMedium: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+            titleMedium: TextStyle(color: Colors.yellowAccent, fontWeight: FontWeight.bold),
+          ),
+        );
+
+        // Logic to select theme
+        ThemeData activeTheme;
+        if (themeProvider.isHighContrast) {
+          activeTheme = highContrastTheme;
+        } else if (themeProvider.isDarkMode) {
+          activeTheme = darkTheme;
+        } else {
+          activeTheme = lightTheme;
+        }
+
+        return MaterialApp(
+          title: 'Art Connect',
+          theme: activeTheme, 
+          initialRoute: '/',
+          routes: {
+            '/': (context) => const AuthGate(
+                  clientId:
+                      '602449853599-n9amioseg9jchv40atd1acnt2il54pt7.apps.googleusercontent.com',
+                ),
+          },
+        );
       },
     );
   }
