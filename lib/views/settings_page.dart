@@ -1,5 +1,7 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:art_connect/theme_provider.dart';
 
 class SettingsPage extends StatefulWidget {
   const SettingsPage({super.key});
@@ -9,10 +11,6 @@ class SettingsPage extends StatefulWidget {
 }
 
 class _SettingsPageState extends State<SettingsPage> {
-  bool _isDarkMode = false;
-  // --- NEW STATE VARIABLES FOR EVENT PREFERENCES ---
-  String _selectedLocation = "Not Set"; // 1. Given: User is on settings page
-  double _proximity = 25.0; // Default proximity
 
   // Function to show a confirmation dialog for logout
   Future<void> _showLogoutConfirmation() async {
@@ -39,13 +37,9 @@ class _SettingsPageState extends State<SettingsPage> {
             TextButton(
               child: const Text('Logout'),
               onPressed: () async {
-                // 1. Dismiss the dialog
                 Navigator.of(dialogContext).pop(); 
-                
-                // 2. Sign out
                 await FirebaseAuth.instance.signOut();
                 
-                // 3. Force navigate to the root ('/') and remove all other pages.
                 if (context.mounted) {
                   Navigator.of(context).pushNamedAndRemoveUntil(
                     '/', 
@@ -62,9 +56,11 @@ class _SettingsPageState extends State<SettingsPage> {
 
   @override
   Widget build(BuildContext context) {
+    // Access the theme provider to get current state
+    final themeProvider = Provider.of<ThemeProvider>(context);
+
     return Scaffold(
-      backgroundColor: Colors.white,
-      
+      // Remove hardcoded backgroundColor so it adapts to the theme
       appBar: AppBar(
         leading: BackButton(),
         title: const Text("Settings"),
@@ -73,92 +69,20 @@ class _SettingsPageState extends State<SettingsPage> {
       body: ListView(
         children: [
           
+          // --- REAL DARK MODE SWITCH ---
           SwitchListTile(
             title: const Text('Dark Mode'),
             secondary: const Icon(Icons.dark_mode_outlined),
-            value: _isDarkMode,
+            // Read the value from the provider
+            value: themeProvider.isDarkMode,
+            // Update the provider when changed
             onChanged: (bool value) {
-              setState(() {
-                _isDarkMode = value;
-              });
-              // show message
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Dark mode not implemented yet.')),
-              );
+              themeProvider.toggleTheme(value);
             },
           ),
 
-          ListTile(
-            leading: const Icon(Icons.notifications_outlined),
-            title: const Text('Manage Notifications'),
-            trailing: const Icon(Icons.arrow_forward_ios, size: 16),
-            onTap: () {
-              // TODO: Navigate to a new notification settings page
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Notification settings not implemented yet.')),
-              );
-            },
-          ),
-          
-          //event preferences UI
           const Divider(),
-          const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
-            child: Text(
-              'Event Preferences',
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-                color: Colors.deepPurple,
-              ),
-            ),
-          ),
-          ListTile(
-            leading: const Icon(Icons.location_on_outlined),
-            title: const Text('Preferred Event Location'),
-            subtitle: Text(_selectedLocation),
-            trailing: const Icon(Icons.arrow_forward_ios, size: 16),
-            onTap: () {
-              //user sets or updates their preferred location using google maps
-              // This is the placeholder for that action.
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Google Maps location picker not implemented yet.')),
-              );
-            },
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Event Proximity (${_proximity.toInt()} miles)',
-                  style: const TextStyle(fontSize: 16),
-                ),
-                Slider(
-                  value: _proximity,
-                  min: 5,  // min 5 miles
-                  max: 100, // max 100 miles
-                  divisions: 19, // inc/dec of 5 miles
-                  label: '${_proximity.toInt()} miles',
-                  onChanged: (double value) {
-                    setState(() {
-                      _proximity = value;
-                    });
-                  },
-                  onChangeEnd: (double value) {
-                    // user home feed will include events now
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text('Proximity set to ${value.toInt()} miles.')),
-                    );
-                  },
-                ),
-              ],
-            ),
-          ),
-    
 
-          const Divider(),
           ListTile(
             leading: const Icon(Icons.logout, color: Colors.red),
             title: const Text(
