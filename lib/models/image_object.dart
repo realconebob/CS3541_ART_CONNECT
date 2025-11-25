@@ -114,6 +114,13 @@ class ImageObject implements IImage, DBIUploadable {
 
   @override
   Future<Map<String, String>> formatForUpload() async {
+    // initialized res map - sahto
+    Map<String, String> res = <String, String>{};
+
+    res["title"] = getImageTitle; // added these back to ensure title/desc/id are saved - sahto
+    res["description"] = getImageDesc;
+    res["id"] = getImageId;
+
     String tags = "";
     for(String tag in getImageTags) {
         tags += "$tag ";
