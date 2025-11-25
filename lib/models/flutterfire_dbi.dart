@@ -47,7 +47,7 @@ class FlutterFireDBI implements DBI {
 
   static FlutterFireDBI get getInstance => _instance;
 
-  // --- MESSAGING METHODS ---
+  
   String _buildChatId(String userAId, String userBId) {
     final users = [userAId, userBId]..sort();
     return '${users[0]}_${users[1]}';
@@ -120,7 +120,27 @@ class FlutterFireDBI implements DBI {
         .orderBy('lastTimeStamp', descending: true) 
         .snapshots();
   }
-  // --- END MESSAGING METHODS ---
+
+
+    Future<bool> deleteChat(String chatId) async {
+  try {
+    final chatRef = _firebase.collection('chats').doc(chatId);
+    final messagesRef = chatRef.collection('messages');
+
+   
+    final messages = await messagesRef.get();
+    for (var msg in messages.docs) {
+      await msg.reference.delete();
+    }
+    await chatRef.delete();
+
+    return true;
+  } catch (e) {
+    print("Error deleting chat: $e");
+    return false;
+  }
+}
+
 
 
   // search
