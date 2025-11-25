@@ -12,11 +12,10 @@ class SettingsPage extends StatefulWidget {
 
 class _SettingsPageState extends State<SettingsPage> {
 
-  // Function to show a confirmation dialog for logout
   Future<void> _showLogoutConfirmation() async {
     return showDialog<void>(
       context: context,
-      barrierDismissible: false, // User must tap a button
+      barrierDismissible: false,
       builder: (BuildContext dialogContext) {
         return AlertDialog(
           title: const Text('Confirm Logout'),
@@ -31,7 +30,7 @@ class _SettingsPageState extends State<SettingsPage> {
             TextButton(
               child: const Text('Cancel'),
               onPressed: () {
-                Navigator.of(dialogContext).pop(); // Dismiss the dialog
+                Navigator.of(dialogContext).pop(); 
               },
             ),
             TextButton(
@@ -39,7 +38,6 @@ class _SettingsPageState extends State<SettingsPage> {
               onPressed: () async {
                 Navigator.of(dialogContext).pop(); 
                 await FirebaseAuth.instance.signOut();
-                
                 if (context.mounted) {
                   Navigator.of(context).pushNamedAndRemoveUntil(
                     '/', 
@@ -56,11 +54,9 @@ class _SettingsPageState extends State<SettingsPage> {
 
   @override
   Widget build(BuildContext context) {
-    // Access the theme provider to get current state
     final themeProvider = Provider.of<ThemeProvider>(context);
 
     return Scaffold(
-      // Remove hardcoded backgroundColor so it adapts to the theme
       appBar: AppBar(
         leading: BackButton(),
         title: const Text("Settings"),
@@ -69,15 +65,26 @@ class _SettingsPageState extends State<SettingsPage> {
       body: ListView(
         children: [
           
-          // --- REAL DARK MODE SWITCH ---
+          // Dark Mode Switch
           SwitchListTile(
             title: const Text('Dark Mode'),
             secondary: const Icon(Icons.dark_mode_outlined),
-            // Read the value from the provider
             value: themeProvider.isDarkMode,
-            // Update the provider when changed
             onChanged: (bool value) {
+              // Disable high contrast if enabling dark mode to avoid confusion
+              if (value) themeProvider.toggleHighContrast(false);
               themeProvider.toggleTheme(value);
+            },
+          ),
+
+          // --- NEW HIGH CONTRAST SWITCH ---
+          SwitchListTile(
+            title: const Text('High Contrast Mode'),
+            secondary: const Icon(Icons.contrast),
+            value: themeProvider.isHighContrast,
+            onChanged: (bool value) {
+              // Enabling High Contrast overrides regular Dark Mode setting visually
+              themeProvider.toggleHighContrast(value);
             },
           ),
 
