@@ -1,12 +1,12 @@
 import 'dart:io';
 import 'package:art_connect/interfaces/artist_interface.dart';
 import 'package:art_connect/interfaces/database_interface.dart';
-import 'package:art_connect/interfaces/image_interface.dart'; // Needed for helper class
+import 'package:art_connect/interfaces/image_interface.dart';
 import 'package:art_connect/models/flutterfire_dbi.dart';
 import 'package:uuid/uuid.dart';
 import 'package:art_connect/models/image_object.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:cloud_firestore/cloud_firestore.dart'; // Import Firestore directly for post creation
+import 'package:cloud_firestore/cloud_firestore.dart';
 
 // Helper class to satisfy IArtist interface for uploads
 class _SimpleArtist implements IArtist, DBIUploadable {
@@ -40,14 +40,11 @@ class AddArtPresenter {
     File? img,
     String ownerId, 
   ) async {
-    // 1. Generate IDs
     String imageId = const Uuid().v4(); 
     String postId = const Uuid().v4();
     
     if (img == null) return;
     
-    // 2. Create Image Object
-    // ImageObject implements DBIUploadable, so this satisfies the interface check
     var imageToPass = ImageObject(
       title: title,
       desc: desc,
@@ -59,8 +56,6 @@ class AddArtPresenter {
     try {
       IArtist targetArtist = _SimpleArtist(ownerId);
 
-      // 3. Upload Image to 'images' collection
-      // imageToPass is cast to DBIUploadable inside uploadImages if necessary, which works because ImageObject implements it.
       bool success = await dbi.uploadImages([
         imageToPass,
       ], target: targetArtist);
@@ -68,18 +63,15 @@ class AddArtPresenter {
       if (!success) {
         throw Exception("Image upload failed");
       }
-
-      // 4. Create Post in 'posts' collection
-      // This links the post to the image we just uploaded
       final postRef = FirebaseFirestore.instance.collection('posts').doc(postId);
       
       final Map<String, dynamic> postData = {
         'postId': postId,
         'ownerId': ownerId,
-        'postType': 'Artwork', // Important!
+        'postType': 'Artwork',
         'title': title,
         'description': desc,
-        'imageId': imageId, // Link to the image document
+        'imageId': imageId, // Link to the image doc
         'createdAt': FieldValue.serverTimestamp(),
         'likes': 0,
         'tags': tags,

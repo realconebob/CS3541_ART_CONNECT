@@ -104,52 +104,26 @@ class _EditProfilePageState extends State<EditProfilePage> {
         // Get the DBI instance
         final DBI dbi = FlutterFireDBI.getInstance;
         
-        // We need an IArtist target to satisfy the uploadImages interface.
-        // Try to get the current artist.
         IArtist? currentArtist;
         try {
            currentArtist = await Artist.artistFromDB(dbi, userId);
-        } catch (e) {
-           // If artist doesn't exist yet (e.g. first time setup), we create a temporary one
-           // This assumes your DBI checks auth against the object passed.
-           // Note: This requires Artist to have a constructor or way to be created without fetching from DB if it doesn't exist.
-           // Since we can't easily mock it without modifying Artist, we will rely on your security check.
-           // Ideally, DBI security checks `target.getArtistId == currentUser.uid`.
-           // So a dummy artist with correct ID should work if we are authenticated.
-           // But `Artist` requires an `IImage pfp` in constructor.
-           // This is a catch-22 if we don't have a PFP yet!
-           
-           // WORKAROUND: If we can't create a valid Artist object because of strict constructor requirements,
-           // we might need to bypass DBI and use Firestore directly for this specific case, 
-           // OR modify Artist to be more flexible.
-           
-           // Let's assume we can't easily get `currentArtist` if they are new.
-           // However, `uploadImages` in `FlutterFireDBI` checks `_secgate.checkAuth(target)`.
-           // If `checkAuth` just checks IDs, we are good.
-           // But we can't instantiate `Artist` without a PFP IImage.
-        }
+        } catch (e) {}
 
-        // If we have an artist, upload via DBI.
         if (currentArtist != null) {
              await dbi.uploadImages([newPfp], target: currentArtist);
              pfpId = newImageId;
         } else {
-             // FALLBACK: If we can't satisfy the DBI interface (e.g. new user has no PFP to create Artist object),
-             // we upload manually to Firestore to bootstrap the account.
-             // This replicates what `uploadImages` does.
+             //this replicates what `uploadImages` does
              final DocumentReference doc = FirebaseFirestore.instance
-                .collection('images') // Using the string from your FFDBICollections
+                .collection('images') // Using the string from FFDBICollections
                 .doc(newPfp.getImageId);
-             
-             // We need to cast to DBIUploadable to get formatForUpload, OR just manually map it since we know what it needs.
-             // Using `formatForUpload` is cleaner if we can access it.
              await doc.set(await newPfp.formatForUpload(), SetOptions(merge: true));
              pfpId = newImageId;
         }
       }
 
 
-      // 2. Update User Profile Data
+      // update user profile data
       final docRef = FirebaseFirestore.instance.collection('artists').doc(userId);
 
       Map<String, dynamic> updateData = {
@@ -162,14 +136,14 @@ class _EditProfilePageState extends State<EditProfilePage> {
         updateData['pfp_id'] = pfpId;
       }
 
-      // Update the document in Firestore
+      // update doc in firestore
       await docRef.set(updateData, SetOptions(merge: true));
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Profile updated successfully!')),
         );
-        Navigator.pop(context); // Go back to the profile page
+        Navigator.pop(context); //back to profile page
       }
     } catch (e) {
       if (mounted) {
@@ -194,8 +168,8 @@ class _EditProfilePageState extends State<EditProfilePage> {
         return FilterChip(
           label: Text(category),
           selected: isSelected,
-          selectedColor: Colors.deepPurple[100],
-          checkmarkColor: Colors.deepPurple,
+          selectedColor: const Color.fromARGB(255, 89, 0, 254),
+          checkmarkColor: const Color.fromARGB(255, 234, 8, 8),
           onSelected: (bool selected) {
             setState(() {
               if (selected) {
@@ -244,7 +218,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
                       right: 0,
                       child: Container(
                         decoration: const BoxDecoration(
-                          color: Colors.deepPurple,
+                          color: Color.fromARGB(255, 0, 255, 8),
                           shape: BoxShape.circle,
                         ),
                         child: IconButton(
@@ -319,8 +293,8 @@ class _EditProfilePageState extends State<EditProfilePage> {
                       Navigator.pop(context);
                     },
                     style: OutlinedButton.styleFrom(
-                      foregroundColor: Colors.deepPurple,
-                      side: const BorderSide(color: Colors.deepPurple),
+                      foregroundColor: const Color.fromARGB(255, 93, 0, 255),
+                      side: const BorderSide(color: Color.fromARGB(255, 255, 0, 174)),
                       padding: const EdgeInsets.symmetric(
                         horizontal: 24,
                         vertical: 12,

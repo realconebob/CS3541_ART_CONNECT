@@ -2,7 +2,6 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:art_connect/theme_provider.dart';
-
 import 'package:art_connect/views/edit_profile_page.dart';
 import 'package:art_connect/views/add_artwork_page.dart';
 import 'package:art_connect/views/profile_page.dart';
@@ -31,20 +30,20 @@ class MyApp extends StatelessWidget {
     return Consumer<ThemeProvider>(
       builder: (context, themeProvider, child) {
         
-        // --- LIGHT THEME ---
+        // light theme
         final lightTheme = ThemeData(
           brightness: Brightness.light,
           colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
           useMaterial3: true,
           scaffoldBackgroundColor: Colors.white,
           
-          // AppBar Theme
+          // AppBar 
           appBarTheme: const AppBarTheme(
             backgroundColor: Colors.deepPurple,
             foregroundColor: Colors.white, // Text/Icon color
           ),
           
-          // Bottom Nav Bar Theme
+          // Bottom Nav Bar
           bottomNavigationBarTheme: const BottomNavigationBarThemeData(
             backgroundColor: Colors.white,
             selectedItemColor: Colors.deepPurple,
@@ -52,7 +51,7 @@ class MyApp extends StatelessWidget {
           ),
         );
 
-        // --- DARK THEME ---
+        //dark mode
         final darkTheme = ThemeData(
           brightness: Brightness.dark,
           colorScheme: ColorScheme.fromSeed(
@@ -62,21 +61,21 @@ class MyApp extends StatelessWidget {
           useMaterial3: true,
           // Scaffold background automatically becomes dark grey
           
-          // AppBar Theme
+          // AppBar 
           appBarTheme: AppBarTheme(
             backgroundColor: Colors.grey[900],
             foregroundColor: Colors.white,
           ),
           
-          // Bottom Nav Bar Theme
+          // Bottom Nav Bar 
           bottomNavigationBarTheme: BottomNavigationBarThemeData(
             backgroundColor: Colors.grey[900],
-            selectedItemColor: Colors.deepPurpleAccent,
+            selectedItemColor: const Color.fromARGB(255, 38, 0, 143),
             unselectedItemColor: Colors.grey,
           ),
         );
 
-        // --- HIGH CONTRAST THEME ---
+        //high contrast
         final highContrastTheme = ThemeData(
           brightness: Brightness.dark,
           colorScheme: const ColorScheme.highContrastDark(
@@ -88,13 +87,13 @@ class MyApp extends StatelessWidget {
           scaffoldBackgroundColor: Colors.black,
           useMaterial3: true,
           
-          // AppBar Theme
+          // AppBar 
           appBarTheme: const AppBarTheme(
             backgroundColor: Colors.black,
             foregroundColor: Colors.yellowAccent,
           ),
           
-          // Bottom Nav Bar Theme
+          // Bottom Nav Bar 
           bottomNavigationBarTheme: const BottomNavigationBarThemeData(
             backgroundColor: Colors.black,
             selectedItemColor: Colors.yellowAccent,

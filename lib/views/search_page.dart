@@ -132,7 +132,7 @@ class _SearchPageState extends State<SearchPage> {
               textInputAction: TextInputAction.search,
               onSubmitted: (_) => _performSearch(),
               decoration: InputDecoration(
-                hintText: 'Search by exact username...',
+                hintText: 'Search by exact name',
                 prefixIcon: const Icon(Icons.search),
                 suffixIcon: IconButton(
                   icon: const Icon(Icons.arrow_forward),
@@ -186,7 +186,7 @@ class _SearchPageState extends State<SearchPage> {
                                     padding: const EdgeInsets.symmetric(horizontal: 16),
                                   ),
                                   onPressed: _currentUser == null ? null : () async {
-                                    // 1. Optimistic UI Update
+                                    // ui
                                     setState(() {
                                       if (isFollowing) {
                                         _myFollowingIds.remove(artist.getArtistId);
@@ -195,7 +195,7 @@ class _SearchPageState extends State<SearchPage> {
                                       }
                                     });
 
-                                    // 2. Update Database
+                                    // update db
                                     bool success;
                                     if (isFollowing) {
                                       success = await _dbi.removeFollowing([artist], target: _currentUser!);
@@ -203,7 +203,7 @@ class _SearchPageState extends State<SearchPage> {
                                       success = await _dbi.addFollowing([artist], target: _currentUser!);
                                     }
 
-                                    // 3. Revert if failed
+                                    //revert if failed
                                     if (!success) {
                                       setState(() {
                                         if (isFollowing) {

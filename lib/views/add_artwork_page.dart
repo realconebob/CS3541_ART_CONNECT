@@ -47,7 +47,7 @@ class _AddArtworkPageState extends State<AddArtworkPage> {
                   setState(() => _isLoading = true); 
 
                   try {
-                    // --- FIX: Await the upload and Catch Errors ---
+                
                     await _addArtPresenter.uploadPost(
                       imageTitle,
                       imageDescription,
@@ -64,7 +64,6 @@ class _AddArtworkPageState extends State<AddArtworkPage> {
                       Navigator.pop(context);
                     }
                   } catch (e) {
-                    // --- THIS WILL SHOW YOU THE REAL ERROR ---
                     if (mounted) {
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(

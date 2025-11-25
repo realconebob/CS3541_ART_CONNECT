@@ -13,15 +13,15 @@ class _AddEventPageState extends State<AddEventPage> {
   final _formKey = GlobalKey<FormState>();
   String _eventType = 'Showcase'; 
 
-  // 1. Add Controllers
+  
   final _titleController = TextEditingController();
   final _locationController = TextEditingController();
   final _descriptionController = TextEditingController();
   
-  // 2. Add loading state
+
   bool _isLoading = false;
 
-  // 3. Clean up controllers
+  
   @override
   void dispose() {
     _titleController.dispose();
@@ -30,7 +30,7 @@ class _AddEventPageState extends State<AddEventPage> {
     super.dispose();
   }
 
-  // 4. Implement the Post function
+
   Future<void> _postEvent() async {
     if (!_formKey.currentState!.validate()) {
       return; // Don't post if form is invalid
@@ -41,17 +41,17 @@ class _AddEventPageState extends State<AddEventPage> {
     });
 
     try {
-      // 1. Get the current user ID
+      
       final user = FirebaseAuth.instance.currentUser;
       if (user == null) {
         throw Exception("No user logged in");
       }
       final String userId = user.uid;
 
-      // 2. Create a new document in the 'posts' collection
+      // create a new doc in events collection
       final postRef = FirebaseFirestore.instance.collection('event').doc();
 
-      // 3. Create the data map
+      // datamap
       final Map<String, dynamic> eventData = {
         'postId': postRef.id,
         'ownerId': userId,
@@ -64,10 +64,10 @@ class _AddEventPageState extends State<AddEventPage> {
         'likes': 0,
       };
 
-      // 4. Set the data in Firestore
+      // set the data in firestore
       await postRef.set(eventData);
 
-      // 5. Show success and pop page
+      // success message
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Event posted successfully!')),
@@ -97,7 +97,7 @@ class _AddEventPageState extends State<AddEventPage> {
       appBar: AppBar(
         title: const Text('Create New Event'),
         actions: [
-          // 5. Connect the TextButton to the new logic
+          
           if (_isLoading)
             const Padding(
               padding: EdgeInsets.all(16.0),
@@ -105,7 +105,7 @@ class _AddEventPageState extends State<AddEventPage> {
             )
           else
             TextButton(
-              onPressed: _postEvent, // <-- Call the new function
+              onPressed: _postEvent, //func call
               child: const Text(
                 'POST',
                 style: TextStyle(
@@ -124,9 +124,9 @@ class _AddEventPageState extends State<AddEventPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                // 6. Connect Controllers to TextFormFields
+                // connect controller
                 TextFormField(
-                  controller: _titleController, // <-- Connect controller
+                  controller: _titleController,
                   decoration: const InputDecoration(
                     labelText: 'Event Title',
                     border: OutlineInputBorder(),

@@ -85,7 +85,7 @@ class AuthGate extends StatelessWidget {
           );
         }
         
-        // Create artist document if missing (Simple implementation)
+        // Create artist document if missing
         final user = snapshot.data!;
         final artistsRef = FirebaseFirestore.instance.collection('artists').doc(user.uid);
 

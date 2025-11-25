@@ -123,7 +123,7 @@ class FlutterFireDBI implements DBI {
   // --- END MESSAGING METHODS ---
 
 
-  // --- SEARCH IMPLEMENTATION ---
+  // search
   @override
   Future<List<IArtist>> searchArtistsByName(String query) async {
     if (query.isEmpty) return [];
@@ -141,10 +141,8 @@ class FlutterFireDBI implements DBI {
 
       List<IArtist> results = [];
       for (var doc in querySnapshot.docs) {
-        // --- TEMPORARILY DISABLED SELF-FILTER FOR TESTING ---
-        // If you enable this line, you won't see yourself in search results.
-        // if (_secgate.getCurrentUser != null && doc.id == _secgate.getCurrentUser!.getArtistId) continue;
-        // -------------------------------------------------------
+
+       if (_secgate.getCurrentUser != null && doc.id == _secgate.getCurrentUser!.getArtistId) continue;
         
         final data = doc.data();
         final stringData = data.map((key, value) => MapEntry(key, value.toString()));
@@ -163,7 +161,7 @@ class FlutterFireDBI implements DBI {
     }
   }
 
-  // --- FOLLOW LOGIC ---
+  // follow logic
   @override
   Future<bool> addFollowing(List<IArtist> toFollow, {required IArtist target}) async {
     bool res = false;
@@ -191,7 +189,7 @@ class FlutterFireDBI implements DBI {
       }
     }).then((val) {
       res = true;
-      print("Successfully followed users");
+      print("Followed Selected user");
     }, onError: (e) => print("Error following: $e"));
 
     return res;
@@ -224,13 +222,11 @@ class FlutterFireDBI implements DBI {
       }
     }).then((val) {
       res = true;
-      print("Successfully unfollowed users");
+      print("Unfollowed user");
     }, onError: (e) => print("Error unfollowing: $e"));
 
     return res;
   }
-
-  // --- OTHER METHODS ---
 
   @override
   Future<bool> addBlocked(List<IArtist> toBlock, {required IArtist target}) async {

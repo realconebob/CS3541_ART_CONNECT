@@ -65,25 +65,25 @@ class _SettingsPageState extends State<SettingsPage> {
       body: ListView(
         children: [
           
-          // Dark Mode Switch
+          // dark mode toggle
           SwitchListTile(
             title: const Text('Dark Mode'),
             secondary: const Icon(Icons.dark_mode_outlined),
             value: themeProvider.isDarkMode,
             onChanged: (bool value) {
-              // Disable high contrast if enabling dark mode to avoid confusion
+              // disable high contrast if enabling dark mode 
               if (value) themeProvider.toggleHighContrast(false);
               themeProvider.toggleTheme(value);
             },
           ),
 
-          // --- NEW HIGH CONTRAST SWITCH ---
+         //high contrast toggle
           SwitchListTile(
             title: const Text('High Contrast Mode'),
             secondary: const Icon(Icons.contrast),
             value: themeProvider.isHighContrast,
             onChanged: (bool value) {
-              // Enabling High Contrast overrides regular Dark Mode setting visually
+              // high contrast ovverrides dark mode
               themeProvider.toggleHighContrast(value);
             },
           ),

@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart'; 
 import 'edit_profile_page.dart';
 import 'package:art_connect/views/navbar.dart';
-
 import 'package:art_connect/models/flutterfire_dbi.dart';
 import 'package:art_connect/interfaces/database_interface.dart';
 import 'package:art_connect/models/artist.dart'; 
@@ -28,13 +27,33 @@ class _ProfilePageState extends State<ProfilePage> {
       throw Exception("User is not logged in.");
     }
 
+    // 1. Get Basic Info (Name, Bio, etc.)
     final info = await dbi.getArtistAssocInfo(artistId: userId);
     
+    // 2. Get Profile Picture
     IImage? pfp;
     try {
        pfp = await dbi.getArtistPFP(artistId: userId);
     } catch (e) {
        print("Error fetching PFP: $e");
+    }
+
+   
+    try {
+      final postCountQuery = await FirebaseFirestore.instance
+          .collection('posts')
+          .where('ownerId', isEqualTo: userId)
+          .count()
+          .get();
+      
+      final int realCount = postCountQuery.count ?? 0;
+
+      if (info != null) {
+
+        info['posts'] = List.filled(realCount, null);
+      }
+    } catch (e) {
+      print("Error counting posts: $e");
     }
     
     if (info != null) {
@@ -47,14 +66,14 @@ class _ProfilePageState extends State<ProfilePage> {
   Widget _buildPostsList(String userId, String type) {
     Query query;
     
-    // --- FIX: LOOK IN 'event' COLLECTION ---
+  
     if (type == 'Event') {
-      // Query the 'event' collection for events owned by this user
+  
       query = FirebaseFirestore.instance
           .collection('event') 
           .where('ownerId', isEqualTo: userId);
     } else {
-      // Artwork is in 'images' collection
+  
       query = FirebaseFirestore.instance
           .collection('images') 
           .where('owners', arrayContains: userId);
@@ -267,7 +286,7 @@ class _ProfilePageState extends State<ProfilePage> {
                             icon: const Icon(Icons.edit),
                             label: const Text('Edit Profile'),
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: Colors.deepPurple,
+                              backgroundColor: const Color.fromARGB(255, 0, 255, 89),
                               foregroundColor: Colors.white,
                               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
                             ),
@@ -288,9 +307,9 @@ class _ProfilePageState extends State<ProfilePage> {
                   SliverPersistentHeader(
                     delegate: _SliverAppBarDelegate(
                       const TabBar(
-                        labelColor: Colors.deepPurple,
+                        labelColor: Color.fromARGB(255, 19, 149, 91),
                         unselectedLabelColor: Colors.grey,
-                        indicatorColor: Colors.deepPurple,
+                        indicatorColor: Color.fromARGB(255, 208, 255, 0),
                         tabs: [
                           Tab(icon: Icon(Icons.grid_on), text: "Posts"), 
                           Tab(icon: Icon(Icons.event), text: "Events"), 

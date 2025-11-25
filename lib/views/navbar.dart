@@ -18,7 +18,7 @@ class Navbar extends StatelessWidget {
     return Container(
       height: 60,
       decoration: const BoxDecoration(
-        color: Colors.deepPurple,
+        color: Color.fromARGB(255, 19, 0, 115),
         borderRadius: BorderRadius.only(
           topLeft: Radius.circular(20),
           topRight: Radius.circular(20),
@@ -42,9 +42,8 @@ class Navbar extends StatelessWidget {
             },
           ),
           IconButton(
-            icon: const Icon(Icons.search, color: Colors.white70), // Adjusted color logic 
+            icon: const Icon(Icons.search, color: Colors.white70),
             onPressed: () {
-               // Navigate to SearchPage instead of using showSearch 
                Navigator.push(
                   context,
                   MaterialPageRoute(builder: (context) => const SearchPage()),

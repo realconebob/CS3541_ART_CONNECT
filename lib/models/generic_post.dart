@@ -1,5 +1,4 @@
 import 'dart:math';
-
 import 'package:art_connect/interfaces/artist_interface.dart';
 import 'package:art_connect/interfaces/database_interface.dart'; // Import for DBIUploadable
 import 'package:art_connect/interfaces/post_interface.dart';
@@ -52,12 +51,12 @@ class GenericPost implements IPost, DBIUploadable {
     Set<IArtist> artists = {};
     List<IPost> comments = [];
 
-    // --- FIXED CONSTRUCTOR CALL (9 arguments) ---
+    
     return GenericPost(postId, ownerId, title, description, postType, artists, comments, likes, dislikes);
   }
 
   static Future<List<IPost>> fromDB(DBI db, List<String> postIds, {required IArtist target}) async {
-    // Stub implementation matching your previous file structure
+    
     return []; 
   }
 
