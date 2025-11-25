@@ -142,12 +142,13 @@ class FlutterFireDBI implements DBI {
       List<IArtist> results = [];
       for (var doc in querySnapshot.docs) {
         // --- TEMPORARILY DISABLED SELF-FILTER FOR TESTING ---
+        // If you enable this line, you won't see yourself in search results.
         // if (_secgate.getCurrentUser != null && doc.id == _secgate.getCurrentUser!.getArtistId) continue;
         // -------------------------------------------------------
         
         final data = doc.data();
         final stringData = data.map((key, value) => MapEntry(key, value.toString()));
-        stringData['artistId'] = doc.id;
+        stringData['artistId'] = doc.id; 
         
         try {
            results.add(await Artist.artistFactory(this, stringData));

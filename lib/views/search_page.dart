@@ -1,8 +1,35 @@
+import 'dart:io';
 import 'package:art_connect/interfaces/artist_interface.dart';
 import 'package:art_connect/interfaces/database_interface.dart';
+import 'package:art_connect/interfaces/image_interface.dart';
 import 'package:art_connect/models/flutterfire_dbi.dart';
 import 'package:art_connect/models/security.dart';
+import 'package:firebase_auth/firebase_auth.dart'; 
 import 'package:flutter/material.dart';
+import 'package:art_connect/models/artist.dart'; 
+
+// Helper class for dummy image to satisfy non-nullable requirement in Artist
+class _DummyImage implements IImage, DBIUploadable {
+  @override String get getImageTitle => "";
+  @override String get getImageDesc => "";
+  @override String get getImageId => "";
+  @override List<String> get getImageTags => [];
+  @override Map<String, List<String>> get getImageMetadata => {};
+  @override File? get getImageFile => null;
+
+  @override set setImageTitle(String newTitle) {}
+  @override set setImageDesc(String newDesc) {}
+  @override set setImageTags(List<String> newTags) {}
+  @override set setImageMetadata(Map<String, List<String>> newMetadata) {}
+  @override set setImageFile(File imageFile) {}
+  @override set addImageTags(List<String> tags) {}
+  @override set delImageTags(List<String> tags) {}
+
+  @override
+  Future<Map<String, String>> formatForUpload() async {
+    return {};
+  }
+}
 
 class SearchPage extends StatefulWidget {
   const SearchPage({super.key});
@@ -19,6 +46,7 @@ class _SearchPageState extends State<SearchPage> {
   List<String> _myFollowingIds = [];
   bool _isLoading = false;
   IArtist? _currentUser;
+  String? _currentUserId; 
 
   @override
   void initState() {
@@ -28,8 +56,22 @@ class _SearchPageState extends State<SearchPage> {
 
   Future<void> _loadCurrentUserAndFollowing() async {
     try {
+       final authUser = FirebaseAuth.instance.currentUser;
+       if (authUser == null) return;
+       _currentUserId = authUser.uid;
+
+       // Get or create a valid user object
        _currentUser = Security().getCurrentUser;
+       if (_currentUser == null) {
+           try {
+             // Create a valid object with ID so we can call getFollowing
+             _currentUser = Artist(authUser.uid, "", "", _DummyImage()); 
+           } catch (e) {
+             print("Error creating shell user: $e");
+           }
+       }
        
+       // Load Following List
        if (_currentUser != null) {
           List<IArtist>? following = await _dbi.getFollowing(target: _currentUser!);
           if (following != null) {
@@ -53,7 +95,7 @@ class _SearchPageState extends State<SearchPage> {
     setState(() => _isLoading = true);
 
     try {
-      // Search exactly what the user typed
+      // Search users
       List<IArtist> results = await _dbi.searchArtistsByName(query);
       setState(() {
         _searchResults = results;
@@ -62,7 +104,7 @@ class _SearchPageState extends State<SearchPage> {
       if (results.isEmpty && mounted) {
          ScaffoldMessenger.of(context).showSnackBar(
            const SnackBar(
-             content: Text("No results found."),
+             content: Text("No results found. Check spelling and case."),
              duration: Duration(seconds: 2),
            )
          );
@@ -90,7 +132,7 @@ class _SearchPageState extends State<SearchPage> {
               textInputAction: TextInputAction.search,
               onSubmitted: (_) => _performSearch(),
               decoration: InputDecoration(
-                hintText: 'Search by username...',
+                hintText: 'Search by exact username...',
                 prefixIcon: const Icon(Icons.search),
                 suffixIcon: IconButton(
                   icon: const Icon(Icons.arrow_forward),
@@ -125,6 +167,7 @@ class _SearchPageState extends State<SearchPage> {
                       itemBuilder: (context, index) {
                         final artist = _searchResults[index];
                         final isFollowing = _myFollowingIds.contains(artist.getArtistId);
+                        final isMe = artist.getArtistId == _currentUserId;
 
                         return ListTile(
                           leading: const CircleAvatar(
@@ -132,46 +175,49 @@ class _SearchPageState extends State<SearchPage> {
                             child: Icon(Icons.person, color: Colors.white),
                           ),
                           title: Text(artist.getUsername),
-                          trailing: SizedBox(
-                            height: 32,
-                            child: ElevatedButton(
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: isFollowing ? Colors.grey[300] : Colors.deepPurple,
-                                foregroundColor: isFollowing ? Colors.black : Colors.white,
-                                padding: const EdgeInsets.symmetric(horizontal: 16),
-                              ),
-                              onPressed: _currentUser == null ? null : () async {
-                                // Toggle Logic
-                                setState(() {
-                                  if (isFollowing) {
-                                    _myFollowingIds.remove(artist.getArtistId);
-                                  } else {
-                                    _myFollowingIds.add(artist.getArtistId);
-                                  }
-                                });
+                          trailing: isMe 
+                            ? null 
+                            : SizedBox(
+                                height: 32,
+                                child: ElevatedButton(
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: isFollowing ? Colors.grey[300] : Colors.deepPurple,
+                                    foregroundColor: isFollowing ? Colors.black : Colors.white,
+                                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                                  ),
+                                  onPressed: _currentUser == null ? null : () async {
+                                    // 1. Optimistic UI Update
+                                    setState(() {
+                                      if (isFollowing) {
+                                        _myFollowingIds.remove(artist.getArtistId);
+                                      } else {
+                                        _myFollowingIds.add(artist.getArtistId);
+                                      }
+                                    });
 
-                                bool success;
-                                if (isFollowing) {
-                                  success = await _dbi.removeFollowing([artist], target: _currentUser!);
-                                } else {
-                                  success = await _dbi.addFollowing([artist], target: _currentUser!);
-                                }
-
-                                if (!success) {
-                                  // Revert
-                                  setState(() {
+                                    // 2. Update Database
+                                    bool success;
                                     if (isFollowing) {
-                                      _myFollowingIds.add(artist.getArtistId);
+                                      success = await _dbi.removeFollowing([artist], target: _currentUser!);
                                     } else {
-                                      _myFollowingIds.remove(artist.getArtistId);
+                                      success = await _dbi.addFollowing([artist], target: _currentUser!);
                                     }
-                                  });
-                                  if(mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("Action failed")));
-                                }
-                              },
-                              child: Text(isFollowing ? 'Unfollow' : 'Follow'),
-                            ),
-                          ),
+
+                                    // 3. Revert if failed
+                                    if (!success) {
+                                      setState(() {
+                                        if (isFollowing) {
+                                          _myFollowingIds.add(artist.getArtistId);
+                                        } else {
+                                          _myFollowingIds.remove(artist.getArtistId);
+                                        }
+                                      });
+                                      if(mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("Action failed")));
+                                    }
+                                  },
+                                  child: Text(isFollowing ? 'Unfollow' : 'Follow'),
+                                ),
+                              ),
                           onTap: () {},
                         );
                       },
