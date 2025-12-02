@@ -3,24 +3,50 @@ import 'package:art_connect/interfaces/database_interface.dart';
 import 'package:art_connect/interfaces/image_interface.dart';
 import 'package:art_connect/interfaces/post_interface.dart';
 import 'package:art_connect/models/flutterfire_dbi.dart';
+import 'package:art_connect/models/artist.dart';
+
 
 class PostRepository {
   final DBI _dbi = FlutterFireDBI();
+  late Artist _artist;
+  
 
+
+//test with fancy for loops 
+// create a few new classes to handle artits, then posts information. 
   Future<List<Map<String, dynamic>>> get allPosts async {
     List<String>? randomArtistIds = await _dbi.getRandomArtistIds(max: 2);
-    Iterator<String> artistIdIterator = randomArtistIds!.iterator;
-    List<IImage>? postImage = await _dbi.getImages(target: artistIdIterator.current as IArtist);
-    List<IPost>? getPostId= await _dbi.getPosts(target: artistIdIterator.current as IArtist);
-    Iterator<IPost> postIterator = getPostId!.iterator;
+    List<IPost> getPostId = [];
 
+    for(String artistId in randomArtistIds!){
+      print('Artist ID: $artistId');
+
+      Artist artistObjects = await Artist.artistFromDB(_dbi, artistId);
+      
+      print(  'Artist Username: ${artistObjects.getUsername}');
+      print("Artist Biography: ${artistObjects.getBiography}");
+
+
+
+      List<IPost>? getPostId= await _dbi.getPosts(target: artistObjects);
+     if(getPostId != null) {
+     print('Number of posts retrieved: $getPostId');
+     }else{
+      print('No posts found for artist ID: $artistId');
+     }
+     List<IImage>? postImage = await _dbi.getImages(target: artistObjects);
+     if(postImage != null){
+      print('Number of images retrieved: $postImage');
+     }else{
+      print('No images found for artist ID: $artistId');
+     }
+
+    }
     
-    
+
     //things needed yet for posts: profileImage, username, postImage, caption.
     return getPostId.map((post) => { 
-      'username': postIterator.current,
-      'profileImage':postIterator.current,
-      'postImage': postImage?.first,
+     
       'comments': post.getComments.map((comment) => comment.getPostId).toList(),
       'likes': post.getLikes,
       'dislikes': post.getDislikes,

@@ -18,8 +18,8 @@ class PostcardPresenter extends ChangeNotifier {
    _isLoadingMore = true;
     notifyListeners();
 
-    
 
+    
     final nextPosts = await _repository.fetchPosts(_posts.length, _postsToLoad);
     _posts.addAll(nextPosts);
 
@@ -29,5 +29,5 @@ class PostcardPresenter extends ChangeNotifier {
 
   bool get hasMorePosts => _posts.length < _repository.totalPosts;
 
-   
 }
+

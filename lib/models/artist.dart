@@ -29,7 +29,7 @@ class Artist implements IArtist {
       await database.getArtistAssocInfo(artistId: artistId),
     );
     return Artist.artistFactory(database, <String, String>{
-      "artistId": castOrExcept<String>(dbres["artistId"]),
+      "artistId": artistId,
       "username": castOrExcept<String>(dbres["username"]),
       "biography": castOrExcept<String>(dbres["biography"])
     });
