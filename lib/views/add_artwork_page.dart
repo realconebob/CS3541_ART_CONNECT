@@ -1,9 +1,12 @@
 import 'dart:io';
-import 'package:firebase_auth/firebase_auth.dart';
+import 'package:art_connect/models/security.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:art_connect/models/image_object.dart';
 import 'package:art_connect/presenters/add_art_presenter.dart';
 import 'package:flutter/material.dart';
+import 'package:art_connect/views/navbar.dart';
 
+//gemini 2.5 pro was used to format this layout and suggest widgets to use
 class AddArtworkPage extends StatefulWidget {
   const AddArtworkPage({super.key});
 
@@ -13,93 +16,52 @@ class AddArtworkPage extends StatefulWidget {
 
 class _AddArtworkPageState extends State<AddArtworkPage> {
   final AddArtPresenter _addArtPresenter = AddArtPresenter();
+  //these will be used later when we have to store the image data
   String imageId = '';
   File? _imageFile;
   String imageTitle = '';
   String imageDescription = '';
   List<String> imageTags = [];
-  bool _isLoading = false; 
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      
       appBar: AppBar(
-        
-        
         title: const Text('Add New Artwork'),
         actions: [
-          if (_isLoading)
-            const Padding(
-              padding: EdgeInsets.all(16.0),
-              child: CircularProgressIndicator(color: Colors.blue),
-            )
-          else
-            TextButton(
-              onPressed: () async {
-                final user = FirebaseAuth.instance.currentUser;
-                
-                if (user != null) {
-                  if (_imageFile == null) {
-                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Please select an image first.')),
-                    );
-                    return;
-                  }
+          // This button triggers the post
+          TextButton(
+            
+            onPressed: () {
+              if (Security().getCurrentUser != null) {
+                _addArtPresenter.uploadPost(
+                  imageTitle,
+                  imageDescription,
+                  imageId,
+                  imageTags,
+                  _imageFile,
+                );
+              } else {
+                print(Security().getCurrentUser);
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text('You must be signed in to post.'),
+                    duration: Duration(seconds: 1),
+                  ),
+                );
+                null;
+              }
+            },
 
-                  setState(() => _isLoading = true); 
-
-                  try {
-                
-                    await _addArtPresenter.uploadPost(
-                      imageTitle,
-                      imageDescription,
-                      imageId,
-                      imageTags,
-                      _imageFile,
-                      user.uid, 
-                    );
-
-                    if (mounted) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(content: Text('Artwork uploaded successfully!')),
-                      );
-                      Navigator.pop(context);
-                    }
-                  } catch (e) {
-                    if (mounted) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text('Upload Failed: $e'),
-                          duration: const Duration(seconds: 5),
-                          backgroundColor: Colors.red,
-                        ),
-                      );
-                    }
-                  } finally {
-                    if (mounted) {
-                      setState(() => _isLoading = false);
-                    }
-                  }
-
-                } else {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text('You must be signed in to post.'),
-                      duration: Duration(seconds: 1),
-                    ),
-                  );
-                }
-              },
-              child: const Text(
-                'POST',
-                style: TextStyle(
-                  
-                  fontWeight: FontWeight.bold,
-                  fontSize: 16,
-                ),
+            child: const Text(
+              'POST',
+              style: TextStyle(
+                color: Colors.blue,
+                fontWeight: FontWeight.bold,
+                fontSize: 16,
               ),
             ),
+          ),
         ],
       ),
       body: SingleChildScrollView(
@@ -110,8 +72,11 @@ class _AddArtworkPageState extends State<AddArtworkPage> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 GestureDetector(
+                  //this triggers the image selection
+                  //update this to callbacks instead of direct function call
                   onTap: () async {
-                    final File? pickedImage = await _addArtPresenter.pickImageFromGallery();
+                    final File? pickedImage = await _addArtPresenter
+                        .pickImageFromGallery();
                     if (pickedImage != null) {
                       setState(() {
                         _imageFile = pickedImage;
@@ -130,11 +95,16 @@ class _AddArtworkPageState extends State<AddArtworkPage> {
                             borderRadius: BorderRadius.circular(8.0),
                             child: Image.file(_imageFile!, fit: BoxFit.cover),
                           )
+                        //we show this filler if _imageFile is null
                         : const Center(
                             child: Column(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
-                                Icon(Icons.add_a_photo, size: 50, color: Colors.grey),
+                                Icon(
+                                  Icons.add_a_photo,
+                                  size: 50,
+                                  color: Colors.grey,
+                                ),
                                 SizedBox(height: 8),
                                 Text('Tap to select an image'),
                               ],
@@ -143,30 +113,61 @@ class _AddArtworkPageState extends State<AddArtworkPage> {
                   ),
                 ),
                 const SizedBox(height: 24),
+
+                // --- Title Field ---
                 TextFormField(
-                  decoration: const InputDecoration(labelText: 'Title', border: OutlineInputBorder()),
-                  onChanged: (value) => setState(() => imageTitle = value),
+                  decoration: const InputDecoration(
+                    labelText: 'Title',
+                    border: OutlineInputBorder(),
+                  ),
+                  onChanged: (value) {
+                    setState(() {
+                      imageTitle = value;
+                    });
+                  },
                 ),
                 const SizedBox(height: 16),
-                TextFormField(
-                  onChanged: (value) => setState(() => imageDescription = value),
-                  decoration: const InputDecoration(labelText: 'Description (Optional)', border: OutlineInputBorder()),
-                  maxLines: 5,
-                ),
-                const SizedBox(height: 16),
+
+                // --- Description Field ---
                 TextFormField(
                   onChanged: (value) {
                     setState(() {
-                      imageTags = value.split(',').map((tag) => tag.trim()).where((tag) => tag.isNotEmpty).toList();
+                      imageDescription = value;
                     });
                   },
-                  decoration: const InputDecoration(labelText: 'Tags (comma separated)', border: OutlineInputBorder()),
+                  decoration: const InputDecoration(
+                    labelText: 'Description (Optional)',
+                    border: OutlineInputBorder(),
+                    alignLabelWithHint: true,
+                  ),
+                  maxLines: 5,
+                ),
+
+                const SizedBox(height: 16),
+
+                // --- Tags Field ---
+                TextFormField(
+                  onChanged: (value) {
+                    setState(() {
+                      imageTags = value
+                          .split(',')
+                          .map((tag) => tag.trim())
+                          .where((tag) => tag.isNotEmpty)
+                          .toList();
+                    });
+                  },
+                  decoration: const InputDecoration(
+                    labelText: 'Tags (comma separated)',
+                    hintText: 'e.g., painting, digital, watercolor',
+                    border: OutlineInputBorder(),
+                  ),
                 ),
               ],
             ),
           ),
         ),
       ),
+      bottomNavigationBar: const Navbar(activePage: NavPage.add),
     );
   }
 }

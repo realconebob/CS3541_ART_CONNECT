@@ -5,9 +5,6 @@ import 'package:art_connect/interfaces/post_interface.dart';
 abstract interface class DBI {
   static DBI get getInstance => throw UnimplementedError();
 
-  // --- SEARCH METHOD ---
-  Future<List<IArtist>> searchArtistsByName(String query);
-
   Future<List<String>?> getRandomArtistIds({required int max});
   Future<List<IImage>?> getImages({required IArtist target});
   Future<List<IPost>?> getPosts({required IArtist target});

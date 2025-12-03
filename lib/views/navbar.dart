@@ -2,11 +2,10 @@ import 'package:art_connect/views/home_page.dart';
 import 'package:art_connect/views/profile_page.dart';
 import 'package:flutter/material.dart';
 import 'package:art_connect/views/add_artwork_page.dart';
-import 'package:art_connect/views/event_page.dart'; 
-import 'package:art_connect/views/messages_page.dart';
-import 'package:art_connect/views/search_page.dart'; 
+import 'package:art_connect/views/event_page.dart';
 
-enum NavPage { home, add, messages, profile, search } 
+
+enum NavPage { home, add, messages, profile }
 
 class Navbar extends StatelessWidget {
   final NavPage activePage;
@@ -17,9 +16,9 @@ class Navbar extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       height: 60,
-      decoration: const BoxDecoration(
-        color: Color.fromARGB(255, 19, 0, 115),
-        borderRadius: BorderRadius.only(
+      decoration: BoxDecoration(
+        color: Colors.deepPurple,
+        borderRadius: const BorderRadius.only(
           topLeft: Radius.circular(20),
           topRight: Radius.circular(20),
         ),
@@ -42,12 +41,9 @@ class Navbar extends StatelessWidget {
             },
           ),
           IconButton(
-            icon: const Icon(Icons.search, color: Colors.white70),
+            icon: const Icon(Icons.search, color: Colors.white),
             onPressed: () {
-               Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (context) => const SearchPage()),
-               );
+              showSearch(context: context, delegate: CustomSearchDelegate());
             },
           ),
           IconButton(
@@ -102,15 +98,8 @@ class Navbar extends StatelessWidget {
             },
           ),
           IconButton(
-            icon: Icon(Icons.message_rounded, color: activePage == NavPage.messages ? Colors.white : Colors.white70),
-            onPressed: () {
-              if (activePage != NavPage.messages) {
-               Navigator.pushReplacement(
-                 context,
-                 MaterialPageRoute(builder: (context) => const MessagesPage()),
-               );
-              }
-            },
+            icon: const Icon(Icons.message_rounded, color: Colors.white),
+            onPressed: () {},
           ),
           IconButton(
             icon: Icon(
@@ -130,6 +119,67 @@ class Navbar extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+class CustomSearchDelegate extends SearchDelegate {
+  List<String> searchHistory = [];
+
+  @override
+  List<Widget>? buildActions(BuildContext context) {
+    return [
+      IconButton(
+        onPressed: () {
+          query = '';
+        },
+        icon: Icon(Icons.clear),
+      ),
+    ];
+  }
+
+  @override
+  Widget? buildLeading(BuildContext context) {
+    return IconButton(
+      onPressed: () {
+        close(context, null);
+      },
+      icon: Icon(Icons.arrow_back),
+    );
+  }
+
+  @override
+  Widget buildResults(BuildContext context) {
+    List<String> matchQuery = [];
+    for (var history in searchHistory) {
+      if (history.toLowerCase().contains(query.toLowerCase())) {
+        matchQuery.add(history);
+      }
+    }
+    return ListView.builder(
+      itemCount: matchQuery.length,
+      itemBuilder: (context, index) {
+        var result = matchQuery[index];
+        return ListTile(title: Text(result));
+      },
+    );
+  }
+
+  @override
+  Widget buildSuggestions(BuildContext context) {
+    List<String> matchQuery = [];
+
+    for (var history in searchHistory) {
+      if (history.toLowerCase().contains(query.toLowerCase())) {
+        matchQuery.add(history);
+      }
+    }
+    return ListView.builder(
+      itemCount: matchQuery.length,
+      itemBuilder: (context, index) {
+        var result = matchQuery[index];
+        return ListTile(title: Text(result));
+      },
     );
   }
 }
