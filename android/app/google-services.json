@@ -9,7 +9,7 @@
       "client_info": {
         "mobilesdk_app_id": "1:602449853599:android:49f54692f1137dc2ae76aa",
         "android_client_info": {
-          "package_name": "com.example.art_connect"
+          "package_name": "edu.umn.d.cs3541.martmads.artconnect"
         }
       },
       "oauth_client": [],
