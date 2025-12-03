@@ -6,10 +6,10 @@ import 'package:art_connect/shared.dart';
 
 class GenericPost implements IPost, DBIUploadable {
   String _postId = "";
-  String _ownerId = ""; 
+  String _ownerId = "";
   String _title = "";
   String _description = "";
-  String _postType = "Post"; 
+  String _postType = "Post";
   final Set<IArtist> _artists;
   final List<IPost> _comments;
   int _likes = 0, _dislikes = 0;
@@ -39,25 +39,24 @@ class GenericPost implements IPost, DBIUploadable {
   }
 
   static Future<IPost> genericPostFactory(DBI db, Map<String, String> data, {required IArtist target}) async {
-    String? postId = data["postId"] ?? "";
+    String postId = data["postId"] ?? "";
     String ownerId = data["ownerId"] ?? target.getArtistId; // Default to target ID if missing
     String title = data["title"] ?? "";
     String description = data["description"] ?? "";
     String postType = data["postType"] ?? "Post";
-    
+
     int likes = int.tryParse(data["likes"] ?? "0") ?? 0;
     int dislikes = int.tryParse(data["dislikes"] ?? "0") ?? 0;
 
     Set<IArtist> artists = {};
     List<IPost> comments = [];
 
-    
     return GenericPost(postId, ownerId, title, description, postType, artists, comments, likes, dislikes);
   }
 
   static Future<List<IPost>> fromDB(DBI db, List<String> postIds, {required IArtist target}) async {
-    
-    return []; 
+    // Implemented in Chris' branch
+    return [];
   }
 
   @override String get getPostId => _postId;
@@ -77,10 +76,12 @@ class GenericPost implements IPost, DBIUploadable {
   }
 
   @override set setLikes(int likes) {
+    if(likes < 0) throw InvalidArgumentException();
     _likes = likes;
   }
 
   @override set setDislikes(int dislikes) {
+    if(dislikes < 0) throw InvalidArgumentException();
     _dislikes = dislikes;
   }
 
@@ -93,10 +94,12 @@ class GenericPost implements IPost, DBIUploadable {
   }
 
   @override set addLikes(int likes) {
+    if(likes <= 0) throw InvalidArgumentException();
     _likes += likes;
   }
 
   @override set addDislikes(int dislikes) {
+    if(dislikes <= 0) throw InvalidArgumentException();
     _dislikes += dislikes;
   }
 
@@ -111,10 +114,12 @@ class GenericPost implements IPost, DBIUploadable {
   }
 
   @override set delLikes(int likes) {
+    if(likes <= 0) throw InvalidArgumentException();
     _likes = max(0, _likes - likes);
   }
 
   @override set delDislikes(int dislikes) {
+    if(dislikes <= 0) throw InvalidArgumentException();
     _dislikes = max(0, _dislikes - dislikes);
   }
 
