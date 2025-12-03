@@ -63,7 +63,7 @@ class DefaultFirebaseOptions {
     messagingSenderId: '602449853599',
     projectId: 'art-connect-b3fa6',
     storageBucket: 'art-connect-b3fa6.firebasestorage.app',
-    iosBundleId: 'com.example.artConnect',
+    iosBundleId: 'edu.umn.d.cs3541.martmads.artconnect',
   );
 
   static const FirebaseOptions macos = FirebaseOptions(
@@ -72,7 +72,7 @@ class DefaultFirebaseOptions {
     messagingSenderId: '602449853599',
     projectId: 'art-connect-b3fa6',
     storageBucket: 'art-connect-b3fa6.firebasestorage.app',
-    iosBundleId: 'com.example.artConnect',
+    iosBundleId: 'edu.umn.d.cs3541.martmads.artconnect',
   );
 
   static const FirebaseOptions windows = FirebaseOptions(

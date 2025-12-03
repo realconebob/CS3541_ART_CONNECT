@@ -8,7 +8,7 @@
 PRODUCT_NAME = art_connect
 
 // The application's bundle identifier
-PRODUCT_BUNDLE_IDENTIFIER = com.example.artConnect
+PRODUCT_BUNDLE_IDENTIFIER = edu.umn.d.cs3541.martmads.artconnect
 
 // The copyright displayed in application information
 PRODUCT_COPYRIGHT = Copyright © 2025 com.example. All rights reserved.
