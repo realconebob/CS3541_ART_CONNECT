@@ -77,7 +77,20 @@ class ImageObject implements IImage {
       tags as List<String>,
       file,
     );
+    
   }
+  
+  static ImageObject placeholder() {
+    return ImageObject.internal(
+      "[No Profile Picture]",
+      "Default placeholder image",
+      "placeholder_${DateTime.now().millisecondsSinceEpoch}",
+      ["placeholder", "default"],
+      null,
+    );
+  }
+
+  
 
   static Future<List<ImageObject>> imagesFromDB(
     DBI database,

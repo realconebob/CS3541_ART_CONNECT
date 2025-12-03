@@ -4,7 +4,9 @@ import 'package:art_connect/interfaces/artist_interface.dart';
 import 'package:art_connect/interfaces/database_interface.dart';
 import 'package:art_connect/interfaces/post_interface.dart';
 import 'package:art_connect/models/artist.dart';
+import 'package:art_connect/models/flutterfire_dbi.dart';
 import 'package:art_connect/shared.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 
 class GenericPost implements IPost {
   String _postId = "";
@@ -62,11 +64,23 @@ class GenericPost implements IPost {
     // For each post id, fetch the post data & make the post object
     List<IPost> res = [];
 
-    List<String>? data = await db.getPostIdsByArtist(postIds, target: target);
-    if(data == null || data.length != postIds.length) return [];
+    for(String curId in postIds) {
+      final data = await FirebaseFirestore
+      .instance
+        .collection(FFDBICollections.posts.getPath)
+          .doc(curId)
+          .get()
+          .then((doc) => doc.data() as Map<String, String>?)
+          .catchError((e) {
+            print("error getting post data for post $curId: $e");
+            return null;
+          });
 
-    for(int i = 0; i < data.length; i++) {
-        data[i] = postIds[i];
+      if(data == null) {
+        print("No data found for post $curId");
+        continue;
+      }
+      res.add(await genericPostFactory(db, data, target: target));
     }
 
     return res;

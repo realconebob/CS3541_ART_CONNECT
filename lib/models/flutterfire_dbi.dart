@@ -217,7 +217,7 @@ class FlutterFireDBI implements DBI {
 
   @override
   Future<List<IPost>?> getPosts({required IArtist target}) async {
-    if (!_secgate.checkAuth(target)) return null;
+   if (!_secgate.checkAuth(target)) return null;
     List<IPost>? res = [];
 
     List<String> postIds = await _firebase
@@ -227,7 +227,8 @@ class FlutterFireDBI implements DBI {
         .then(
             (doc) async {
                 final data = doc.data() as Map<String, dynamic>;
-                return data[FFDBIFields.posts.getPath];
+                String unsplit = data[FFDBIFields.posts.getPath] ?? "";
+                return unsplit.trim().split(" ");
             },
             onError: (e) => print("Could not get posts from \"${target.getArtistId}\": $e")
         );
@@ -534,14 +535,16 @@ class FlutterFireDBI implements DBI {
             onError: (e) => print("error getting pfp: $e")
         );
 
-    if(imageId.isEmpty) return null;
+    if(imageId.isEmpty) return ImageObject.placeholder();
+
+
     res = (await ImageObject.imagesFromDB(this, [imageId], await Artist.artistFromDB(this, artistId)))[0];
 
     return res;
   }
 
   @override
-  Future<List<String>?> getPostIdsByArtist(List<String> postIds, {required IArtist target}) async {
+  Future<List<String>?> getPostIdsByArtist({required IArtist target}) async {
     if(!_secgate.checkAuth(target)) return null;
     return await _firebase
         .collection(FFDBICollections.artists.getPath)

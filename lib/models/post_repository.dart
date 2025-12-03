@@ -20,20 +20,37 @@ class PostRepository {
 
     for(String artistId in randomArtistIds!){
       print('Artist ID: $artistId');
+     Map<String, dynamic>? dbres = await _dbi.getArtistAssocInfo(artistId: artistId);
+     if(dbres == null){
+      print('No data found for artist ID: $artistId');
+      }else{
+        print(  'Artist Data: $dbres');
+      }
+      IImage? pfp = await _dbi.getArtistPFP(artistId: artistId);
+      if(pfp == null){
+        print('No profile picture found for artist ID: $artistId');
+      }else{
+        print(  'Profile Picture ID: ${pfp.getImageId}');
+        print('Profile Picture Title: ${pfp.getImageTitle}');
+        print('Profile Picture Description: ${pfp.getImageDesc}');
+        print('Profile Picture Tags: ${pfp.getImageTags}');
+        print('Profile Picture File: ${pfp.getImageFile}');
+      }
 
       Artist artistObjects = await Artist.artistFromDB(_dbi, artistId);
-      
+      print('artists object created $artistObjects');
+      print('Artist ID: ${artistObjects.getArtistId}');
       print(  'Artist Username: ${artistObjects.getUsername}');
       print("Artist Biography: ${artistObjects.getBiography}");
 
+     List<IPost>? getPostId = await _dbi.getPosts(target: artistObjects);
 
-
-      List<IPost>? getPostId= await _dbi.getPosts(target: artistObjects);
      if(getPostId != null) {
-     print('Number of posts retrieved: $getPostId');
+     print('Number of posts retrieved: ${getPostId.length}');
      }else{
       print('No posts found for artist ID: $artistId');
      }
+     
      List<IImage>? postImage = await _dbi.getImages(target: artistObjects);
      if(postImage != null){
       print('Number of images retrieved: $postImage');

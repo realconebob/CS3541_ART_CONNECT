@@ -2,6 +2,8 @@ import 'package:art_connect/interfaces/artist_interface.dart';
 import 'package:art_connect/interfaces/database_interface.dart';
 import 'package:art_connect/interfaces/image_interface.dart';
 import 'package:art_connect/shared.dart';
+import 'image_object.dart';
+
 
 class Artist implements IArtist {
   final String _id;
@@ -15,23 +17,25 @@ class Artist implements IArtist {
 
     id = data["artistId"];
     uname = data["username"];
-    bio = data["biography"];
-    pfp = await database.getArtistPFP(artistId: castOrExcept<String>(id));
+    bio = "No bio"; // data["biography"];
+    pfp ??=  ImageObject.placeholder(); // await database.getArtistPFP(artistId: castOrExcept<String>(id));
 
-    if (!checkNulls([id, uname, bio, pfp])) throw InvalidArgumentError();
+    if (!checkNulls([id, uname, bio])) throw InvalidArgumentError();
 
     return Artist(id as String, uname as String, bio as String, pfp as IImage);
     // Yeah the typecasting is icky but checkNulls will throw an exception and prevent this from happening
   }
 
   static Future<Artist> artistFromDB(DBI database, String artistId) async {
-    Map<String, String> dbres = castOrExcept<Map<String, String>>(
+    Map<String, dynamic> dbres = castOrExcept<Map<String, dynamic>>(
       await database.getArtistAssocInfo(artistId: artistId),
     );
+
+
     return Artist.artistFactory(database, <String, String>{
       "artistId": artistId,
       "username": castOrExcept<String>(dbres["username"]),
-      "biography": castOrExcept<String>(dbres["biography"])
+      "biography": 'no bio'
     });
   }
 
