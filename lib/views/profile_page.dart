@@ -13,43 +13,65 @@ import 'dart:convert';
 import 'dart:typed_data'; 
 
 class ProfilePage extends StatefulWidget {
-  const ProfilePage({super.key});
+  //if null, shows logged in users profile
+  final String? targetUserId;
+
+  const ProfilePage({super.key, this.targetUserId});
 
   @override
   State<ProfilePage> createState() => _ProfilePageState();
 }
 
 class _ProfilePageState extends State<ProfilePage> {
+  late String _userId;
+  bool _isMe = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _initializeUser();
+  }
+
+  void _initializeUser() {
+    final currentUser = FirebaseAuth.instance.currentUser;
+    if (widget.targetUserId != null) {
+      // viewing another profile
+      _userId = widget.targetUserId!;
+      _isMe = (currentUser != null && currentUser.uid == _userId);
+    } else {
+      // viewing my profile
+      if (currentUser == null) {
+        throw Exception("User is not logged in.");
+      }
+      _userId = currentUser.uid;
+      _isMe = true;
+    }
+  }
+
   Future<Map<String, dynamic>?> _loadProfileData() async {
     final DBI dbi = FlutterFireDBI.getInstance;
-    final String? userId = FirebaseAuth.instance.currentUser?.uid;
-    if (userId == null) {
-      throw Exception("User is not logged in.");
-    }
-
-    // 1. Get Basic Info (Name, Bio, etc.)
-    final info = await dbi.getArtistAssocInfo(artistId: userId);
     
-    // 2. Get Profile Picture
+    //basic info
+    final info = await dbi.getArtistAssocInfo(artistId: _userId);
+    
+    //getprofile 
     IImage? pfp;
     try {
-       pfp = await dbi.getArtistPFP(artistId: userId);
+       pfp = await dbi.getArtistPFP(artistId: _userId);
     } catch (e) {
        print("Error fetching PFP: $e");
     }
 
-   
     try {
       final postCountQuery = await FirebaseFirestore.instance
           .collection('posts')
-          .where('ownerId', isEqualTo: userId)
+          .where('ownerId', isEqualTo: _userId)
           .count()
           .get();
       
       final int realCount = postCountQuery.count ?? 0;
 
       if (info != null) {
-
         info['posts'] = List.filled(realCount, null);
       }
     } catch (e) {
@@ -66,29 +88,23 @@ class _ProfilePageState extends State<ProfilePage> {
   Widget _buildPostsList(String userId, String type) {
     Query query;
     
-  
     if (type == 'Event') {
-  
       query = FirebaseFirestore.instance
-          .collection('event') 
-          .where('ownerId', isEqualTo: userId);
+          .collection('posts') 
+          .where('ownerId', isEqualTo: userId)
+          .where('postType', isEqualTo: 'Event');
     } else {
-  
       query = FirebaseFirestore.instance
-          .collection('images') 
-          .where('owners', arrayContains: userId);
+          .collection('posts') 
+          .where('ownerId', isEqualTo: userId)
+          .where('postType', isEqualTo: 'Artwork');
     }
 
     return StreamBuilder<QuerySnapshot>(
       stream: query.snapshots(),
       builder: (context, snapshot) {
-        if (snapshot.hasError) {
-          return Center(child: Text('Error: ${snapshot.error}'));
-        }
-
-        if (snapshot.connectionState == ConnectionState.waiting) {
-          return const Center(child: CircularProgressIndicator());
-        }
+        if (snapshot.hasError) return Center(child: Text('Error: ${snapshot.error}'));
+        if (snapshot.connectionState == ConnectionState.waiting) return const Center(child: CircularProgressIndicator());
 
         if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
           return Center(
@@ -102,7 +118,6 @@ class _ProfilePageState extends State<ProfilePage> {
           );
         }
 
-        // EVENTS LIST
         if (type == 'Event') {
           return ListView.builder(
             physics: const NeverScrollableScrollPhysics(),
@@ -110,91 +125,47 @@ class _ProfilePageState extends State<ProfilePage> {
             padding: const EdgeInsets.all(8.0),
             itemCount: snapshot.data!.docs.length,
             itemBuilder: (context, index) {
-              final doc = snapshot.data!.docs[index];
-              final data = doc.data() as Map<String, dynamic>;
-              
+              final data = snapshot.data!.docs[index].data() as Map<String, dynamic>;
               return Card(
                 margin: const EdgeInsets.symmetric(vertical: 6.0, horizontal: 4.0),
                 elevation: 2,
                 child: ListTile(
                   contentPadding: const EdgeInsets.all(12.0),
-                  leading: const Icon(Icons.event, 
-                  //color: Colors.deepPurple, 
-                  size: 32),
-                  title: Text(
-                    data['title'] ?? 'Event', 
-                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
-                  ),
+                  leading: const Icon(Icons.event, color: Colors.deepPurple, size: 32),
+                  title: Text(data['title'] ?? 'Event', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
                   subtitle: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       const SizedBox(height: 4),
-                      Row(
-                        children: [
-                          const Icon(Icons.location_on, size: 14, color: Colors.grey),
-                          const SizedBox(width: 4),
-                          Text(data['location'] ?? 'No location'),
-                        ],
-                      ),
+                      Row(children: [const Icon(Icons.location_on, size: 14, color: Colors.grey), const SizedBox(width: 4), Text(data['location'] ?? 'No location')]),
                       const SizedBox(height: 4),
-                      Text(
-                        data['eventType'] ?? 'Type not specified',
-                        style: TextStyle(fontSize: 12, color: Colors.grey[600]),
-                      ),
+                      Text(data['eventType'] ?? 'Type not specified', style: TextStyle(fontSize: 12, color: Colors.grey[600])),
                     ],
                   ),
-                  trailing: const Icon(Icons.arrow_forward_ios, size: 16),
                 ),
               );
             },
           );
-        } 
-        // ARTWORK GRID
-        else {
+        } else {
           return GridView.builder(
             physics: const NeverScrollableScrollPhysics(),
             shrinkWrap: true,
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 3, 
-              crossAxisSpacing: 2,
-              mainAxisSpacing: 2,
-              childAspectRatio: 1.0,
-            ),
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 3, crossAxisSpacing: 2, mainAxisSpacing: 2, childAspectRatio: 1.0),
             itemCount: snapshot.data!.docs.length,
             itemBuilder: (context, index) {
-              final doc = snapshot.data!.docs[index];
-              final data = doc.data() as Map<String, dynamic>;
-              
+              final data = snapshot.data!.docs[index].data() as Map<String, dynamic>;
               Widget imageWidget;
               if (data['data'] != null && (data['data'] as String).isNotEmpty) {
                 try {
                   Uint8List bytes = base64Decode(data['data']);
-                  imageWidget = Image.memory(
-                    bytes,
-                    fit: BoxFit.cover,
-                    errorBuilder: (context, error, stackTrace) => 
-                        const Center(child: Icon(Icons.broken_image, color: Colors.grey)),
-                  );
+                  imageWidget = Image.memory(bytes, fit: BoxFit.cover);
                 } catch (e) {
-                  imageWidget = const Center(child: Icon(Icons.error, color: Colors.red));
+                  imageWidget = const Center(child: Icon(Icons.broken_image, color: Colors.grey));
                 }
               } else {
-                imageWidget = Container(
-                  color: Colors.grey[300],
-                  child: Center(
-                    child: Text(
-                        data['title'] ?? 'No Img', 
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(fontSize: 10),
-                    ),
-                  ),
-                );
+                imageWidget = Container(color: Colors.grey[300], child: Center(child: Text(data['title'] ?? 'Post', textAlign: TextAlign.center, style: const TextStyle(fontSize: 10))));
               }
-
-              return GestureDetector(
-                onTap: () {},
-                child: imageWidget,
-              );
+              return GestureDetector(onTap: () {}, child: imageWidget);
             },
           );
         }
@@ -204,15 +175,14 @@ class _ProfilePageState extends State<ProfilePage> {
 
   @override
   Widget build(BuildContext context) {
-    final String? userId = FirebaseAuth.instance.currentUser?.uid;
-
     return DefaultTabController(
       length: 2, 
       child: Scaffold(
         appBar: AppBar(
-          title: const Text('My Account'), 
+          title: Text(_isMe ? 'My Account' : 'Artist Profile'), 
           centerTitle: true,
-          actions: [
+          //shows setting only im viewing MY profile page
+          actions: _isMe ? [
             IconButton(
               icon: const Icon(Icons.settings),
               onPressed: () {
@@ -222,22 +192,18 @@ class _ProfilePageState extends State<ProfilePage> {
                 );
               },
             ),
-          ],
+          ] : [],
         ),
         body: FutureBuilder<Map<String, dynamic>?>(
           future: _loadProfileData(),
           builder: (context, snapshot) {
-            if (snapshot.connectionState == ConnectionState.waiting) {
-              return const Center(child: CircularProgressIndicator());
-            }
-
-            if (snapshot.hasError) {
-              return Center(child: Text("Error loading profile: ${snapshot.error}"));
-            }
+            if (snapshot.connectionState == ConnectionState.waiting) return const Center(child: CircularProgressIndicator());
+            if (snapshot.hasError) return Center(child: Text("Error loading profile: ${snapshot.error}"));
 
             final data = snapshot.data;
-            final String artistName = data?['username'] ?? 'New Artist';
-            final String bio = data?['biography'] ?? 'Please update your profile!';
+            final String artistName = data?['username'] ?? 'Unknown Artist';
+            final String bio = data?['biography'] ?? 'No bio available.';
+            
             final List<dynamic> postsList = data?['posts'] ?? [];
             final List<dynamic> followersList = data?['followers'] ?? []; 
             final List<dynamic> followingList = data?['followed_users'] ?? [];
@@ -255,12 +221,12 @@ class _ProfilePageState extends State<ProfilePage> {
                         children: [
                           CircleAvatar(
                             radius: 60,
-                            backgroundColor: Theme.of(context).colorScheme.inversePrimary,
+                            backgroundColor: Colors.grey,
                             backgroundImage: (pfp != null && pfp.getImageFile != null)
                                 ? FileImage(pfp.getImageFile!)
                                 : null,
                             child: (pfp == null || pfp.getImageFile == null)
-                                ? const Icon(Icons.person, size: 60, )//color: Colors.white)
+                                ? const Icon(Icons.person, size: 60, color: Colors.white)
                                 : null,
                           ),
                           const SizedBox(height: 16),
@@ -270,30 +236,33 @@ class _ProfilePageState extends State<ProfilePage> {
                           const SizedBox(height: 20),
                           _buildCategoryChips(categories),
                           const SizedBox(height: 20),
-                          ElevatedButton.icon(
-                            onPressed: () {
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (context) => EditProfilePage(
-                                    currentName: artistName, 
-                                    currentBio: bio,
-                                    currentCategories: categories.cast<String>(),
+                          
+                          // Only show edit profile if its my profile
+                          if (_isMe) ...[
+                            ElevatedButton.icon(
+                              onPressed: () {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (context) => EditProfilePage(
+                                      currentName: artistName, 
+                                      currentBio: bio,
+                                      currentCategories: categories.cast<String>(),
+                                    ),
                                   ),
-                                ),
-                              ).then((_) {
-                                  setState(() {}); 
-                              }); 
-                            },
-                            icon: const Icon(Icons.edit),
-                            label: const Text('Edit Profile'),
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: Theme.of(context).colorScheme.inversePrimary,//const Color.fromARGB(255, 0, 255, 89),
-                              //foregroundColor: Colors.white,
-                              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                                ).then((_) { setState(() {}); }); 
+                              },
+                              icon: const Icon(Icons.edit),
+                              label: const Text('Edit Profile'),
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: Colors.deepPurple,
+                                foregroundColor: Colors.white,
+                                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                              ),
                             ),
-                          ),
-                          const SizedBox(height: 25),
+                            const SizedBox(height: 25),
+                          ],
+
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                             children: [
@@ -309,10 +278,9 @@ class _ProfilePageState extends State<ProfilePage> {
                   SliverPersistentHeader(
                     delegate: _SliverAppBarDelegate(
                       const TabBar(
-                        
-                        //labelColor: Color.fromARGB(255, 19, 149, 91),
-                        //unselectedLabelColor: Colors.grey,
-                        //indicatorColor: Color.fromARGB(255, 208, 255, 0),
+                        labelColor: Colors.deepPurple,
+                        unselectedLabelColor: Colors.grey,
+                        indicatorColor: Colors.deepPurple,
                         tabs: [
                           Tab(icon: Icon(Icons.grid_on), text: "Posts"), 
                           Tab(icon: Icon(Icons.event), text: "Events"), 
@@ -324,37 +292,31 @@ class _ProfilePageState extends State<ProfilePage> {
                 ];
               },
               body: TabBarView(
-                
                 children: [
-                  userId != null ? _buildPostsList(userId, 'Artwork') : const Center(child: Text("Log in to see posts")),
-                  userId != null ? _buildPostsList(userId, 'Event') : const Center(child: Text("Log in to see events")),
+                  // Use _userId me or searched user
+                  _buildPostsList(_userId, 'Artwork'),
+                  _buildPostsList(_userId, 'Event'),
                 ],
               ),
             );
           },
         ),
-        bottomNavigationBar: const Navbar(activePage: NavPage.profile),
+        // Only show Navbar if it's ME 
+        //no navbar and only back button for target profile id
+        bottomNavigationBar: _isMe ? const Navbar(activePage: NavPage.profile) : null,
       ),
     );
   }
 
   Widget _buildCategoryChips(List<dynamic> categories) {
     if (categories.isEmpty) {
-      return const Text(
-        "No art interests set.",
-        style: TextStyle(color: Colors.grey, fontStyle: FontStyle.italic),
-      );
+      return const Text("No art interests set.", style: TextStyle(color: Colors.grey, fontStyle: FontStyle.italic));
     }
     return Wrap(
       spacing: 8.0,
       runSpacing: 4.0,
       alignment: WrapAlignment.center,
-      children: categories.map((category) {
-        return Chip(
-          label: Text(category.toString()),
-          backgroundColor: Colors.grey.shade200,
-        );
-      }).toList(),
+      children: categories.map((category) => Chip(label: Text(category.toString()), backgroundColor: Colors.grey.shade200)).toList(),
     );
   }
 }
@@ -363,41 +325,14 @@ class _ProfileStat extends StatelessWidget {
   final String label;
   final String value;
   const _ProfileStat({required this.label, required this.value});
-
   @override
   Widget build(BuildContext context) {
     return Column(
       children: [
-        Text(
-          value,
-          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
-        ),
+        Text(value, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
         const SizedBox(height: 4),
         Text(label, style: const TextStyle(color: Colors.grey)),
       ],
     );
-  }
-}
-
-class _SliverAppBarDelegate extends SliverPersistentHeaderDelegate {
-  final TabBar _tabBar;
-  _SliverAppBarDelegate(this._tabBar);
-
-  @override
-  double get minExtent => _tabBar.preferredSize.height;
-  @override
-  double get maxExtent => _tabBar.preferredSize.height;
-
-  @override
-  Widget build(BuildContext context, double shrinkOffset, bool overlapsContent) {
-    return Container(
-      color: Colors.white,
-      child: _tabBar,
-    );
-  }
-
-  @override
-  bool shouldRebuild(_SliverAppBarDelegate oldDelegate) {
-    return false;
   }
 }
