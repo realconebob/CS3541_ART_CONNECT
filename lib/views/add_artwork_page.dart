@@ -1,11 +1,9 @@
 import 'dart:convert';
 import 'dart:io';
-import 'package:art_connect/models/security.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:art_connect/models/image_object.dart';
 import 'package:art_connect/presenters/add_art_presenter.dart';
 import 'package:flutter/material.dart';
-import 'package:art_connect/views/navbar.dart';
 
 /*//gemini 2.5 pro was used to format this layout and suggest widgets to use
 class AddArtworkPage extends StatefulWidget {
@@ -17,7 +15,6 @@ class AddArtworkPage extends StatefulWidget {
 
 class _AddArtworkPageState extends State<AddArtworkPage> {
   final AddArtPresenter _addArtPresenter = AddArtPresenter();
-  //these will be used later when we have to store the image data
   String imageId = '';
   File? _imageFile;
   String imageTitle = '';
@@ -135,7 +132,10 @@ class _AddArtworkPageState extends State<AddArtworkPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      
       appBar: AppBar(
+        
+        
         title: const Text('Add New Artwork'),
         actions: [
           // This button triggers the post
@@ -176,11 +176,8 @@ class _AddArtworkPageState extends State<AddArtworkPage> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 GestureDetector(
-                  //this triggers the image selection
-                  //update this to callbacks instead of direct function call
                   onTap: () async {
-                    final File? pickedImage = await _addArtPresenter
-                        .pickImageFromGallery();
+                    final File? pickedImage = await _addArtPresenter.pickImageFromGallery();
                     if (pickedImage != null) {
                       setState(() {
                         _imageFile = pickedImage;
@@ -199,16 +196,11 @@ class _AddArtworkPageState extends State<AddArtworkPage> {
                             borderRadius: BorderRadius.circular(8.0),
                             child: Image.file(_imageFile!, fit: BoxFit.cover),
                           )
-                        //we show this filler if _imageFile is null
                         : const Center(
                             child: Column(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
-                                Icon(
-                                  Icons.add_a_photo,
-                                  size: 50,
-                                  color: Colors.grey,
-                                ),
+                                Icon(Icons.add_a_photo, size: 50, color: Colors.grey),
                                 SizedBox(height: 8),
                                 Text('Tap to select an image'),
                               ],
@@ -217,8 +209,6 @@ class _AddArtworkPageState extends State<AddArtworkPage> {
                   ),
                 ),
                 const SizedBox(height: 24),
-
-                // --- Title Field ---
                 TextFormField(
                   controller: _titleController,
                   decoration: const InputDecoration(
@@ -232,8 +222,6 @@ class _AddArtworkPageState extends State<AddArtworkPage> {
                   },*/
                 ),
                 const SizedBox(height: 16),
-
-                // --- Description Field ---
                 TextFormField(
                   onChanged: (value) {
                     setState(() {
@@ -248,10 +236,7 @@ class _AddArtworkPageState extends State<AddArtworkPage> {
                   ),
                   maxLines: 5,
                 ),
-
                 const SizedBox(height: 16),
-
-                // --- Tags Field ---
                 TextFormField(
                   
                   controller: _tagsController,
@@ -266,7 +251,6 @@ class _AddArtworkPageState extends State<AddArtworkPage> {
           ),
         ),
       ),
-      bottomNavigationBar: const Navbar(activePage: NavPage.add),
     );
   }
 }

@@ -1,52 +1,88 @@
 import 'dart:io';
-
 import 'package:art_connect/interfaces/artist_interface.dart';
 import 'package:art_connect/interfaces/database_interface.dart';
 import 'package:art_connect/interfaces/image_interface.dart';
-import 'package:art_connect/interfaces/post_interface.dart';
 import 'package:art_connect/models/flutterfire_dbi.dart';
 import 'package:uuid/uuid.dart';
 import 'package:art_connect/models/image_object.dart';
-import 'package:art_connect/models/security.dart';
-import 'package:art_connect/shared.dart';
-import 'package:art_connect/views/add_artwork_page.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+
+// Helper class to satisfy IArtist interface for uploads
+class _SimpleArtist implements IArtist, DBIUploadable {
+  final String _id;
+  _SimpleArtist(this._id);
+  @override String get getArtistId => _id;
+  @override String get getUsername => "";
+  @override String get getBiography => "";
+  @override IImage get getProfilePicture => throw UnimplementedError();
+  @override set setUsername(String newUname) {}
+  @override set setBiography(String newBio) {}
+  @override set setProfilePicture(IImage newImage) {}
+
+  @override
+  Future<Map<String, String>> formatForUpload() async {
+    return {}; 
+  }
+}
 
 class AddArtPresenter {
   AddArtPresenter();
 
   DBI dbi = FlutterFireDBI.getInstance;
-  late IArtist user;
   ImagePicker picker = ImagePicker();
 
-  void uploadPost(
+  Future<void> uploadPost(
     String title,
     String desc,
     String id,
     List<String> tags,
     File? img,
+    String ownerId, 
   ) async {
-    id = Uuid().v4();
-    if (img == null) {
-      return;
-    }
+    String imageId = const Uuid().v4(); 
+    String postId = const Uuid().v4();
+    
+    if (img == null) return;
     
     var imageToPass = ImageObject(
       title: title,
       desc: desc,
-      id: id,
+      id: imageId, 
       tags: tags,
       file: img,
     );
 
     try {
-      dbi.uploadImages([
-        imageToPass,
-      ], target: castOrExcept<IArtist>(Security().getCurrentUser));
+      IArtist targetArtist = _SimpleArtist(ownerId);
 
-      print('Image successfully uploaded');
+      bool success = await dbi.uploadImages([
+        imageToPass,
+      ], target: targetArtist);
+
+      if (!success) {
+        throw Exception("Image upload failed");
+      }
+      final postRef = FirebaseFirestore.instance.collection('posts').doc(postId);
+      
+      final Map<String, dynamic> postData = {
+        'postId': postId,
+        'ownerId': ownerId,
+        'postType': 'Artwork',
+        'title': title,
+        'description': desc,
+        'imageId': imageId, // Link to the image doc
+        'createdAt': FieldValue.serverTimestamp(),
+        'likes': 0,
+        'tags': tags,
+      };
+
+      await postRef.set(postData);
+
+      print('Artwork post successfully created');
     } catch (e) {
-      print('Error during upload');
+      print('Error during upload: $e');
+      rethrow;
     }
   }
 
@@ -62,15 +98,9 @@ class AddArtPresenter {
   }
 
   Future<List<File?>?>? pickImagesFromGallery() async {
-    //for when we rebuild using multiple image selection
     final List<XFile?> images = await picker.pickMultiImage();
-
     if (images.isNotEmpty) {
-      List<File?> filesToReturn = images
-          .map((xFile) => File(xFile!.path))
-          .toList();
-
-      return filesToReturn;
+      return images.map((xFile) => File(xFile!.path)).toList();
     } else {
       return null;
     }
