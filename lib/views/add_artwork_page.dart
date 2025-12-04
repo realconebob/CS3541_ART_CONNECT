@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 import 'package:art_connect/models/security.dart';
 import 'package:image_picker/image_picker.dart';
@@ -6,7 +7,7 @@ import 'package:art_connect/presenters/add_art_presenter.dart';
 import 'package:flutter/material.dart';
 import 'package:art_connect/views/navbar.dart';
 
-//gemini 2.5 pro was used to format this layout and suggest widgets to use
+/*//gemini 2.5 pro was used to format this layout and suggest widgets to use
 class AddArtworkPage extends StatefulWidget {
   const AddArtworkPage({super.key});
 
@@ -23,6 +24,114 @@ class _AddArtworkPageState extends State<AddArtworkPage> {
   String imageDescription = '';
   List<String> imageTags = [];
 
+
+  */
+  import 'package:flutter/material.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+
+
+class AddArtworkPage extends StatefulWidget {
+  const AddArtworkPage({super.key});
+
+  @override
+  State<AddArtworkPage> createState() => _AddArtworkPageState();
+}
+
+class _AddArtworkPageState extends State<AddArtworkPage> {
+  //final _formKey = GlobalKey<FormState>();
+  String imageId = '';
+  File? _imageFile;
+  String imageTitle = '';
+  String imageDescription = '';
+  List<String> imageTags = [];
+  final AddArtPresenter _addArtPresenter = AddArtPresenter();
+  
+  
+    
+  // 1. Add Controllers
+  final _titleController = TextEditingController();
+  final _descriptionController = TextEditingController();
+  final _tagsController = TextEditingController();
+  
+  // 2. Add loading state
+  bool _isLoading = false;
+
+  // 3. Clean up controllers
+  @override
+  void dispose() {
+    _titleController.dispose();
+    _descriptionController.dispose();
+    _tagsController.dispose();
+    super.dispose();
+  }
+
+  // 4. Implement the Post function
+  Future<void> postArtwork() async {
+    /*if (!_formKey.currentState!.validate()) {
+      return; // Don't post if form is invalid
+    }*/
+    if (_imageFile == null) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Please select an image')),
+    );
+    return;
+  }
+
+    setState(() {
+      _isLoading = true;
+    });
+
+    try {
+      // 1. Get the current user ID
+      final user = FirebaseAuth.instance.currentUser;
+      if (user == null) {
+        throw Exception("No user logged in");
+      }
+      final String userId = user.uid;
+
+    var bytes = await _imageFile?.readAsBytes();
+      final String imageAsbase64 = base64Encode(bytes as List<int>);
+      // 2. Create a new document in the 'posts' collection
+      final postRef = FirebaseFirestore.instance.collection('images').doc();
+
+      // 3. Create the data map
+      final Map<String, dynamic> imageData = {
+        'data': imageAsbase64,
+        'id': postRef.id,
+        'owners': [userId],
+        'title': _titleController.text,
+        'description': _descriptionController.text,
+        'tags': _tagsController.text.split(','),
+      };
+
+      // 4. Set the data in Firestore
+      await postRef.set(imageData);
+
+      // 5. Show success and pop page
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Event posted successfully!')),
+        );
+        Navigator.pop(context);
+      }
+
+    } catch (e) {
+      // 6. Handle errors
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Failed to post event: $e')),
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+        });
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -33,14 +142,9 @@ class _AddArtworkPageState extends State<AddArtworkPage> {
           TextButton(
             
             onPressed: () {
-              if (Security().getCurrentUser != null) {
-                _addArtPresenter.uploadPost(
-                  imageTitle,
-                  imageDescription,
-                  imageId,
-                  imageTags,
-                  _imageFile,
-                );
+              postArtwork();
+              /*if (Security().getCurrentUser != null) {
+                
               } else {
                 print(Security().getCurrentUser);
                 ScaffoldMessenger.of(context).showSnackBar(
@@ -50,7 +154,7 @@ class _AddArtworkPageState extends State<AddArtworkPage> {
                   ),
                 );
                 null;
-              }
+              }*/
             },
 
             child: const Text(
@@ -116,15 +220,16 @@ class _AddArtworkPageState extends State<AddArtworkPage> {
 
                 // --- Title Field ---
                 TextFormField(
+                  controller: _titleController,
                   decoration: const InputDecoration(
                     labelText: 'Title',
                     border: OutlineInputBorder(),
                   ),
-                  onChanged: (value) {
+                  /*onChanged: (value) {
                     setState(() {
                       imageTitle = value;
                     });
-                  },
+                  },*/
                 ),
                 const SizedBox(height: 16),
 
@@ -135,8 +240,9 @@ class _AddArtworkPageState extends State<AddArtworkPage> {
                       imageDescription = value;
                     });
                   },
+                  controller: _descriptionController,
                   decoration: const InputDecoration(
-                    labelText: 'Description (Optional)',
+                    labelText: 'Description',
                     border: OutlineInputBorder(),
                     alignLabelWithHint: true,
                   ),
@@ -147,15 +253,8 @@ class _AddArtworkPageState extends State<AddArtworkPage> {
 
                 // --- Tags Field ---
                 TextFormField(
-                  onChanged: (value) {
-                    setState(() {
-                      imageTags = value
-                          .split(',')
-                          .map((tag) => tag.trim())
-                          .where((tag) => tag.isNotEmpty)
-                          .toList();
-                    });
-                  },
+                  
+                  controller: _tagsController,
                   decoration: const InputDecoration(
                     labelText: 'Tags (comma separated)',
                     hintText: 'e.g., painting, digital, watercolor',
