@@ -1,9 +1,11 @@
+import 'dart:convert';
 import 'dart:io';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:art_connect/presenters/add_art_presenter.dart';
 import 'package:flutter/material.dart';
 
+/*//gemini 2.5 pro was used to format this layout and suggest widgets to use
 class AddArtworkPage extends StatefulWidget {
   const AddArtworkPage({super.key});
 
@@ -18,7 +20,114 @@ class _AddArtworkPageState extends State<AddArtworkPage> {
   String imageTitle = '';
   String imageDescription = '';
   List<String> imageTags = [];
-  bool _isLoading = false; 
+
+
+  */
+  import 'package:flutter/material.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+
+
+class AddArtworkPage extends StatefulWidget {
+  const AddArtworkPage({super.key});
+
+  @override
+  State<AddArtworkPage> createState() => _AddArtworkPageState();
+}
+
+class _AddArtworkPageState extends State<AddArtworkPage> {
+  //final _formKey = GlobalKey<FormState>();
+  String imageId = '';
+  File? _imageFile;
+  String imageTitle = '';
+  String imageDescription = '';
+  List<String> imageTags = [];
+  final AddArtPresenter _addArtPresenter = AddArtPresenter();
+  
+  
+    
+  // 1. Add Controllers
+  final _titleController = TextEditingController();
+  final _descriptionController = TextEditingController();
+  final _tagsController = TextEditingController();
+  
+  // 2. Add loading state
+  bool _isLoading = false;
+
+  // 3. Clean up controllers
+  @override
+  void dispose() {
+    _titleController.dispose();
+    _descriptionController.dispose();
+    _tagsController.dispose();
+    super.dispose();
+  }
+
+  // 4. Implement the Post function
+  Future<void> postArtwork() async {
+    /*if (!_formKey.currentState!.validate()) {
+      return; // Don't post if form is invalid
+    }*/
+    if (_imageFile == null) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Please select an image')),
+    );
+    return;
+  }
+
+    setState(() {
+      _isLoading = true;
+    });
+
+    try {
+      // 1. Get the current user ID
+      final user = FirebaseAuth.instance.currentUser;
+      if (user == null) {
+        throw Exception("No user logged in");
+      }
+      final String userId = user.uid;
+
+    var bytes = await _imageFile?.readAsBytes();
+      final String imageAsbase64 = base64Encode(bytes as List<int>);
+      // 2. Create a new document in the 'posts' collection
+      final postRef = FirebaseFirestore.instance.collection('images').doc();
+
+      // 3. Create the data map
+      final Map<String, dynamic> imageData = {
+        'data': imageAsbase64,
+        'id': postRef.id,
+        'owners': [userId],
+        'title': _titleController.text,
+        'description': _descriptionController.text,
+        'tags': _tagsController.text.split(','),
+      };
+
+      // 4. Set the data in Firestore
+      await postRef.set(imageData);
+
+      // 5. Show success and pop page
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Event posted successfully!')),
+        );
+        Navigator.pop(context);
+      }
+
+    } catch (e) {
+      // 6. Handle errors
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Failed to post event: $e')),
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+        });
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -29,77 +138,23 @@ class _AddArtworkPageState extends State<AddArtworkPage> {
         
         title: const Text('Add New Artwork'),
         actions: [
-          if (_isLoading)
-            const Padding(
-              padding: EdgeInsets.all(16.0),
-              child: CircularProgressIndicator(color: Colors.blue),
-            )
-          else
-            TextButton(
-              onPressed: () async {
-                final user = FirebaseAuth.instance.currentUser;
-                
-                if (user != null) {
-                  if (_imageFile == null) {
-                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Please select an image first.')),
-                    );
-                    return;
-                  }
+          // This button triggers the post
+          TextButton(
+            onPressed: () {
+              postArtwork();
 
-                  setState(() => _isLoading = true); 
-
-                  try {
-                
-                    await _addArtPresenter.uploadPost(
-                      imageTitle,
-                      imageDescription,
-                      imageId,
-                      imageTags,
-                      _imageFile,
-                      user.uid, 
-                    );
-
-                    if (mounted) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(content: Text('Artwork uploaded successfully!')),
-                      );
-                      Navigator.pop(context);
-                    }
-                  } catch (e) {
-                    if (mounted) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text('Upload Failed: $e'),
-                          duration: const Duration(seconds: 5),
-                          backgroundColor: Colors.red,
-                        ),
-                      );
-                    }
-                  } finally {
-                    if (mounted) {
-                      setState(() => _isLoading = false);
-                    }
-                  }
-
-                } else {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text('You must be signed in to post.'),
-                      duration: Duration(seconds: 1),
-                    ),
-                  );
-                }
-              },
-              child: const Text(
-                'POST',
-                style: TextStyle(
-                  
-                  fontWeight: FontWeight.bold,
-                  fontSize: 16,
-                ),
+            },
+            child: const Text(
+              'POST',
+              
+              style: TextStyle(
+                inherit: true,
+                fontWeight: FontWeight.bold,
+                fontSize: 16,
               ),
             ),
+            
+          ),
         ],
       ),
       body: SingleChildScrollView(
@@ -144,23 +199,41 @@ class _AddArtworkPageState extends State<AddArtworkPage> {
                 ),
                 const SizedBox(height: 24),
                 TextFormField(
-                  decoration: const InputDecoration(labelText: 'Title', border: OutlineInputBorder()),
-                  onChanged: (value) => setState(() => imageTitle = value),
-                ),
-                const SizedBox(height: 16),
-                TextFormField(
-                  onChanged: (value) => setState(() => imageDescription = value),
-                  decoration: const InputDecoration(labelText: 'Description (Optional)', border: OutlineInputBorder()),
-                  maxLines: 5,
+                  controller: _titleController,
+                  decoration: const InputDecoration(
+                    labelText: 'Title',
+                    border: OutlineInputBorder(),
+                  ),
+                  /*onChanged: (value) {
+                    setState(() {
+                      imageTitle = value;
+                    });
+                  },*/
                 ),
                 const SizedBox(height: 16),
                 TextFormField(
                   onChanged: (value) {
                     setState(() {
-                      imageTags = value.split(',').map((tag) => tag.trim()).where((tag) => tag.isNotEmpty).toList();
+                      imageDescription = value;
                     });
                   },
-                  decoration: const InputDecoration(labelText: 'Tags (comma separated)', border: OutlineInputBorder()),
+                  controller: _descriptionController,
+                  decoration: const InputDecoration(
+                    labelText: 'Description',
+                    border: OutlineInputBorder(),
+                    alignLabelWithHint: true,
+                  ),
+                  maxLines: 5,
+                ),
+                const SizedBox(height: 16),
+                TextFormField(
+                  
+                  controller: _tagsController,
+                  decoration: const InputDecoration(
+                    labelText: 'Tags (comma separated)',
+                    hintText: 'e.g., painting, digital, watercolor',
+                    border: OutlineInputBorder(),
+                  ),
                 ),
               ],
             ),
