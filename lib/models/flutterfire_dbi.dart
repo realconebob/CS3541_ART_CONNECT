@@ -232,6 +232,9 @@ class FlutterFireDBI implements DBI {
             },
             onError: (e) => print("Could not get posts from \"${target.getArtistId}\": $e")
         );
+        for(String curId in postIds) {
+      print('Post ID: $curId');
+        }
 
     res.addAll(await GenericPost.fromDB(this, postIds, target: target));
     return res;

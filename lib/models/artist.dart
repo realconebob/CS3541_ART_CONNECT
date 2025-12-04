@@ -20,9 +20,9 @@ class Artist implements IArtist {
     bio = "No bio"; // data["biography"];
     pfp ??=  ImageObject.placeholder(); // await database.getArtistPFP(artistId: castOrExcept<String>(id));
 
-    if (!checkNulls([id, uname, bio])) throw InvalidArgumentError();
+    if (!checkNulls([id, uname, bio])) throw Exception("Invalid data for Artist creation: $data");
 
-    return Artist(id as String, uname as String, bio as String, pfp as IImage);
+    return Artist(id as String, uname as String, bio, pfp);
     // Yeah the typecasting is icky but checkNulls will throw an exception and prevent this from happening
   }
 
