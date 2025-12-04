@@ -140,31 +140,20 @@ class _AddArtworkPageState extends State<AddArtworkPage> {
         actions: [
           // This button triggers the post
           TextButton(
-            
             onPressed: () {
               postArtwork();
-              /*if (Security().getCurrentUser != null) {
-                
-              } else {
-                print(Security().getCurrentUser);
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('You must be signed in to post.'),
-                    duration: Duration(seconds: 1),
-                  ),
-                );
-                null;
-              }*/
-            },
 
+            },
             child: const Text(
               'POST',
+              
               style: TextStyle(
-                color: Colors.blue,
+                inherit: true,
                 fontWeight: FontWeight.bold,
                 fontSize: 16,
               ),
             ),
+            
           ),
         ],
       ),
