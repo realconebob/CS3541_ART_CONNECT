@@ -9,12 +9,17 @@ void main() {
     IArtist artist1 = Artist("artist1", "testing guy 1", "We do a little testing", ImageObject.placeholder());
     IArtist artist2 = Artist("artist2", "testing guy 2", "We do a bit testing", ImageObject.placeholder());
     IArtist artist3 = Artist("artist3", "testing guy 3", "We do a lot of testing", ImageObject.placeholder());
-    GenericPost post = GenericPost("postid", "owner", "test post", "test desc", "TESTING_POST", {artist1, artist2}, [], 10, 10);
+
+    GenericPost comment1 =  GenericPost("comment1", "artist1", "test comment1", "cool art", "TESTING_COMMENT", {artist1}, [], 0, 0);
+    GenericPost comment2 =  GenericPost("comment2", "artist2", "test comment2", "uncool art", "TESTING_COMMENT", {artist2}, [], 0, 0);
+    GenericPost comment3 =  GenericPost("comment3", "artist3", "test comment3", "art", "TESTING_COMMENT", {artist3}, [], 0, 0);
+
+    GenericPost post = GenericPost("postid", "owner", "test post", "test desc", "TESTING_POST", {artist1, artist2}, [comment1], 10, 10);
 
     test("Simple getters", () async {
       expect(post.getPostId, "postid");
       expect(post.getArtists, {artist1, artist2});
-      expect(post.getComments.isEmpty, true);
+      expect(post.getComments, [comment1]);
       expect(post.getLikes, 10);
       expect(post.getDislikes, 10);
     });
@@ -26,6 +31,13 @@ void main() {
       expect(post.getArtists, {artist3, artist1});
       post.delArtists = {artist3};
       expect(post.getArtists, {artist1});
+
+      post.setComments = [comment1, comment3];
+      expect(post.getComments, [comment1, comment3]);
+      post.addComments = [comment2];
+      expect(post.getComments, [comment1, comment3, comment2]);
+      post.delComments = [comment1];
+      expect(post.getComments, [comment3, comment2]);
 
       post.setLikes = 11;
       expect(post.getLikes, 11);
@@ -53,20 +65,6 @@ void main() {
 /*
 
 class GenericPost implements IPost, DBIUploadable {
-  @override set setComments(List<IPost> comments) {
-    _comments.clear();
-    _comments.addAll(comments);
-  }
-
-  @override set addComments(List<IPost> comments) {
-    _comments.addAll(comments);
-  }
-
-  @override set delComments(List<IPost> comments) {
-    for(IPost comment in comments) {
-      _comments.remove(comment);
-    }
-  }
 
   @override
   Future<Map<String, String>> formatForUpload() async {
