@@ -4,22 +4,22 @@ import "artist_interface.dart";
 abstract interface class IPost implements DBIUploadable {
   String get getPostId;
   Set<IArtist> get getArtists;
-  List<IPost> get getComments;
+  List<String> get getComments;
   int get getLikes;
   int get getDislikes;
 
   set setArtists(Set<IArtist> artists);
-  set setComments(List<IPost> comments);
+  set setComments(List<String> comments);
   set setLikes(int likes);
   set setDislikes(int dislikes);
 
   set addArtists(Set<IArtist> artists);
-  set addComments(List<IPost> comments);
+  set addComments(List<String> comments);
   set addLikes(int likes);
   set addDislikes(int dislikes);
 
   set delArtists(Set<IArtist> artists);
-  set delComments(List<IPost> comments);
+  set delComments(List<String> comments);
   set delLikes(int likes);
   set delDislikes(int dislikes);
 }

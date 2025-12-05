@@ -60,12 +60,11 @@ class _HomepageState extends State<Homepage> {
 
           final post = _presenter.posts[index];
           return PostCard(
-            username: post['username'],
             profileImage: post['profileImage'],
+            username: post['username'],
             postImage: post['postImage'],
-            comments: List<String>.generate(
-                post['comments'], (i) => 'Comment ${i + 1}'),
             likes: post['likes'],
+            comments: List<String>.from(post['comments']),
             dislikes: post['dislikes'],
           );
         },

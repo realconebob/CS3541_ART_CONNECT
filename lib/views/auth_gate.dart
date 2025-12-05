@@ -8,7 +8,6 @@ import 'package:art_connect/views/home_page.dart';
 class AuthGate extends StatelessWidget {
   const AuthGate({super.key, required this.clientId});
 
-  final Homepage _homePage = const Homepage();
   final String clientId;
   
 
@@ -82,7 +81,7 @@ class AuthGate extends StatelessWidget {
         }
         //convert to callback
         //AuthGateLogic().getUserFromLogin(snapshot);
-        return _homePage;
+        return const Homepage();
       },
     );
   }

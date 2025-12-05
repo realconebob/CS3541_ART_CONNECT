@@ -43,6 +43,7 @@ class MyApp extends StatelessWidget {
           clientId:
               '602449853599-n9amioseg9jchv40atd1acnt2il54pt7.apps.googleusercontent.com',
         ),
+        '/home': (context) => const Homepage(),
       },
     );
   }

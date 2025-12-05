@@ -86,7 +86,7 @@ class ImageObject implements IImage {
       "Default placeholder image",
       "placeholder_${DateTime.now().millisecondsSinceEpoch}",
       ["placeholder", "default"],
-      null,
+      File("assets/images/placeholder.png"),
     );
   }
 

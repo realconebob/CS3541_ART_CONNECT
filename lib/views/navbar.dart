@@ -1,4 +1,3 @@
-import 'package:art_connect/views/home_page.dart';
 import 'package:art_connect/views/profile_page.dart';
 import 'package:flutter/material.dart';
 import 'package:art_connect/views/add_artwork_page.dart';
@@ -33,10 +32,7 @@ class Navbar extends StatelessWidget {
             ),
             onPressed: () {
               if (activePage != NavPage.home) {
-                Navigator.pushReplacement(
-                  context,
-                  MaterialPageRoute(builder: (context) => const Homepage()),
-                );
+                Navigator.of(context).pushNamedAndRemoveUntil('/', (route) => false);
               }
             },
           ),

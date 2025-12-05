@@ -40,32 +40,35 @@ class PostRepository {
       Artist artistObjects = await Artist.artistFromDB(_dbi, artistId);
       print('artists object created $artistObjects');
       print('Artist ID: ${artistObjects.getArtistId}');
-      print(  'Artist Username: ${artistObjects.getUsername}');
+      print( 'Artist Username: ${artistObjects.getUsername}');
       print("Artist Biography: ${artistObjects.getBiography}");
 
      List<IPost>? getPostId = await _dbi.getPosts(target: artistObjects);
 
-     if(getPostId != null) {
-     print('Number of posts retrieved: ${getPostId.length}');
-     }else{
-      print('No posts found for artist ID: $artistId');
-     }
-     
-     List<IImage>? postImage = await _dbi.getImages(target: artistObjects);
-     if(postImage != null){
-      print('Number of images retrieved: $postImage');
-     }else{
-      print('No images found for artist ID: $artistId');
+     for(IPost post in getPostId!){
+      print('Post ID: ${post.getPostId}');
+      print('profile image path: ${post.getArtists.first.getProfilePicture.getImageFile!.path}');
+      print('Post Owners: ${post.getArtists.map((artist) => artist.getArtistId).join(', ')}');
+      print('Post Comments: ${post.getComments}');
+      print('Post Likes: ${post.getLikes}');
+      print('Post Dislikes: ${post.getDislikes}');
+
      }
 
+     if(getPostId != null) {
+     print('Number of posts retrieved: ${getPostId.length}');
+     }
+     
     }
     
 
     //things needed yet for posts: profileImage, username, postImage, caption.
     return getPostId.map((post) => { 
-     
-      'comments': post.getComments.map((comment) => comment.getPostId).toList(),
+      'profileImage': post.getArtists.first.getProfilePicture.getImageFile!.path,
+      'username': {post.getArtists.map((artist) => artist.getArtistId).join(', ')},
+      'postImage': post.getArtists.first.getProfilePicture.getImageFile!.path,
       'likes': post.getLikes,
+      'comments': post.getComments.toList(),
       'dislikes': post.getDislikes,
     }).toList();
   }

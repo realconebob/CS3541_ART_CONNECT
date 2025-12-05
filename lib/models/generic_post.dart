@@ -1,5 +1,5 @@
 import 'dart:math';
-
+import 'package:art_connect/interfaces/image_interface.dart';
 import 'package:art_connect/interfaces/artist_interface.dart';
 import 'package:art_connect/interfaces/database_interface.dart';
 import 'package:art_connect/interfaces/post_interface.dart';
@@ -11,17 +11,18 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 class GenericPost implements IPost {
   String _postId = "";
   final Set<IArtist> _artists;
-  final List<IPost> _comments;
+  final List<String> _comments;
   int _likes = 0, _dislikes = 0;
 
   GenericPost(
     String postId,
     Set<IArtist> artists,
-    List<IPost> comments,
+    List<String> comments,
     int likes,
     int dislikes,
+    String profileImagePath,
   ) : _artists = <IArtist>{},
-      _comments = <IPost>[] {
+      _comments = <String>[] {
     _postId = postId;
     setArtists = artists;
     setComments = comments;
@@ -30,14 +31,18 @@ class GenericPost implements IPost {
   }
 
   static Future<IPost> genericPostFactory(DBI db, Map<String, String> data, {required IArtist target}) async {
-    String? postId;
+    String postId;
     Set<IArtist>? artists;
-    List<IPost>? comments;
+    List<String>? comments;
     int? likes;
     int? dislikes;
     IArtist artist = target;
     String artistId = artist.getArtistId;
+    String profileImagePath;
  
+    IImage? pfp = await db.getArtistPFP(artistId: target.getArtistId);
+    profileImagePath = pfp?.getImageFile?.path ?? "no image path";
+    print('profile image path: $profileImagePath');
     print('Fetching GenericPost for artist ID: $artistId');
 
     List<String> ids = data["owners"]?.split(" ") ?? [];
@@ -52,23 +57,23 @@ class GenericPost implements IPost {
     print('Artist added to post owners: $artist');
     }
 
-    postId = data["postId"];
+    postId = data["postId"]!;
     print('Post ID: $postId');
     likes = int.parse(data["likes"] ?? "-1"); if (likes < 0) throw IllegalStateException();
     print('Likes: $likes');
     dislikes = int.parse(data["dislikes"] ?? "-1"); if (dislikes < 0) throw IllegalStateException();
     print('Dislikes: $dislikes');
 
-    // Oh dear lord
-    comments = [];
-    List<String>? postIds = data["comments"]?.split(" ");
-    if(postIds == null) throw Exception('no comments $postIds');
-    for(String cur in postIds) {
-        comments.addAll(await GenericPost.fromDB(db, [cur], target: target));
+    
+    comments =  data["comments"]?.split(" ");
+    for(String cur in comments!){
+      print('Comment ID: $cur');
     }
+   
+    
 
-    if(!checkNulls([postId, artists, comments, likes, dislikes])) throw Exception('generic post null check failed');
-    return GenericPost(postId as String, artists, comments, likes, dislikes);
+    if(!checkNulls([postId, artists, likes, dislikes])) throw Exception('generic post null check failed');
+    return GenericPost(postId, artists,  comments, likes, dislikes, profileImagePath);
   }
 
   static Future<List<IPost>> fromDB(DBI db, List<String> postIds, {required IArtist target}) async {
@@ -102,7 +107,7 @@ class GenericPost implements IPost {
 
   @override String          get getPostId   => _postId;
   @override Set<IArtist>    get getArtists  => _artists;
-  @override List<IPost>     get getComments => _comments;
+  @override List<String>     get getComments => _comments;
   @override int             get getLikes    => _likes;
   @override int             get getDislikes => _dislikes;
 
@@ -114,7 +119,7 @@ class GenericPost implements IPost {
   }
 
   @override
-  set setComments(List<IPost> comments) {
+  set setComments(List<String> comments) {
     if (comments.isEmpty) throw InvalidArgumentException();
     _comments.clear();
     _comments.addAll(comments);
@@ -139,7 +144,7 @@ class GenericPost implements IPost {
   }
 
   @override
-  set addComments(List<IPost> comments) {
+  set addComments(List<String> comments) {
     if (comments.isEmpty) throw InvalidArgumentException();
     _comments.addAll(comments);
   }
@@ -163,9 +168,9 @@ class GenericPost implements IPost {
   }
 
   @override
-  set delComments(List<IPost> comments) {
+  set delComments(List<String> comments) {
     if (comments.isEmpty) throw InvalidArgumentException();
-    for (IPost comment in comments) {
+    for (String comment in comments) {
       _comments.remove(comment);
     }
   }
@@ -191,8 +196,8 @@ class GenericPost implements IPost {
     owners.trim();
 
     String comments = "";
-    for(IPost cur in getComments) {
-        comments += "${cur.getPostId} ";
+    for(String cur in getComments) {
+        comments += "$cur ";
     }
     comments.trim();
 
