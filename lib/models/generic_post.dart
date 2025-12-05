@@ -35,28 +35,39 @@ class GenericPost implements IPost {
     List<IPost>? comments;
     int? likes;
     int? dislikes;
+    IArtist artist = target;
+    String artistId = artist.getArtistId;
+ 
+    print('Fetching GenericPost for artist ID: $artistId');
 
     List<String> ids = data["owners"]?.split(" ") ?? [];
-    if(ids.isEmpty) throw IllegalStateException();
+    for(String id in ids){
+      print('Owner ID: $id');
+    }
+    if(ids.isEmpty) throw Exception('no owners $ids');
 
     artists = {};
-    for(String cur in ids) {
-        artists.add(await Artist.artistFromDB(db, cur));
+    artists.add(await Artist.artistFromDB(db, artistId));
+    for(artist in artists){ 
+    print('Artist added to post owners: $artist');
     }
 
     postId = data["postId"];
+    print('Post ID: $postId');
     likes = int.parse(data["likes"] ?? "-1"); if (likes < 0) throw IllegalStateException();
+    print('Likes: $likes');
     dislikes = int.parse(data["dislikes"] ?? "-1"); if (dislikes < 0) throw IllegalStateException();
+    print('Dislikes: $dislikes');
 
     // Oh dear lord
     comments = [];
     List<String>? postIds = data["comments"]?.split(" ");
-    if(postIds == null) throw IllegalStateException();
+    if(postIds == null) throw Exception('no comments $postIds');
     for(String cur in postIds) {
         comments.addAll(await GenericPost.fromDB(db, [cur], target: target));
     }
 
-    if(!checkNulls([postId, artists, comments, likes, dislikes])) throw IllegalStateException();
+    if(!checkNulls([postId, artists, comments, likes, dislikes])) throw Exception('generic post null check failed');
     return GenericPost(postId as String, artists, comments, likes, dislikes);
   }
 
@@ -70,16 +81,19 @@ class GenericPost implements IPost {
         .collection(FFDBICollections.posts.getPath)
           .doc(curId)
           .get()
-          .then((doc) => doc.data() as Map<String, String>?)
+          .then((doc) => doc.data()?.map((key, value) => MapEntry(key, value.toString())))
           .catchError((e) {
             print("error getting post data for post $curId: $e");
             return null;
           });
+        
+        print('Data for post $curId: $data');
 
       if(data == null) {
         print("No data found for post $curId");
         continue;
       }
+      
       res.add(await genericPostFactory(db, data, target: target));
     }
 
