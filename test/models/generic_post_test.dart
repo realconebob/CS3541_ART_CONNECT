@@ -2,7 +2,8 @@ import 'package:art_connect/interfaces/artist_interface.dart';
 import 'package:art_connect/models/artist.dart';
 import 'package:art_connect/models/generic_post.dart';
 import 'package:art_connect/models/image_object.dart';
-import 'package:test/test.dart';
+import 'package:flutter_test/flutter_test.dart';
+
 
 void main() {
   group('Generic Post', () {

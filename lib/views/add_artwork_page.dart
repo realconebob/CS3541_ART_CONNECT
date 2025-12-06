@@ -40,7 +40,6 @@ class _AddArtworkPageState extends State<AddArtworkPage> {
   String imageId = '';
   File? _imageFile;
   String imageTitle = '';
-  String imageDescription = '';
   List<String> imageTags = [];
   final AddArtPresenter _addArtPresenter = AddArtPresenter();
   
@@ -134,15 +133,39 @@ class _AddArtworkPageState extends State<AddArtworkPage> {
     return Scaffold(
       
       appBar: AppBar(
-        
-        
         title: const Text('Add New Artwork'),
         actions: [
           // This button triggers the post
           TextButton(
-            onPressed: () {
-              postArtwork();
-
+            onPressed: () async {
+              try {
+                await _addArtPresenter.postArtwork(
+                  _imageFile!, 
+                  _titleController.text,       
+                  _descriptionController.text, 
+                  _tagsController.text         
+                );
+                if (mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('Artwork uploaded successfully!')),
+                  );
+                  Navigator.pop(context);
+                }
+              } catch (e) {
+                
+                if (mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text('Upload failed: $e')),
+                  );
+                }
+              } finally {
+                
+                if (mounted) {
+                  setState(() {
+                    _isLoading = false;
+                  });
+                }
+              }
             },
             child: const Text(
               'POST',
@@ -204,19 +227,10 @@ class _AddArtworkPageState extends State<AddArtworkPage> {
                     labelText: 'Title',
                     border: OutlineInputBorder(),
                   ),
-                  /*onChanged: (value) {
-                    setState(() {
-                      imageTitle = value;
-                    });
-                  },*/
+                  
                 ),
                 const SizedBox(height: 16),
                 TextFormField(
-                  onChanged: (value) {
-                    setState(() {
-                      imageDescription = value;
-                    });
-                  },
                   controller: _descriptionController,
                   decoration: const InputDecoration(
                     labelText: 'Description',
