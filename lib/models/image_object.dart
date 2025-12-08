@@ -22,6 +22,9 @@ class ImageObject implements IImage, DBIUploadable {
   ImageObject({required String title, required String desc, required String id, required List<String> tags, required File file}):
     this.internal(title, desc, id, tags, file);
 
+  ImageObject.placeholder(): _id = "PLACEHOLDER_IMAGE", _title = "placeholder image",
+    _desc = "placeholder image", _tags = ["PLACEHOLDER"], _file = null;
+
   static Future<ImageObject> imageObjectFactory(Map<String, String> data) async {
     String? title, desc, id;
     List<String>? tags;
@@ -41,10 +44,10 @@ class ImageObject implements IImage, DBIUploadable {
     }
     if(!checkNulls([title, desc, id, tags, encoded])) throw InvalidArgumentError("Necessary field left blank in string map");
 
-    // Decode base64 string to bytes and save using writeBytesToTemp 
+    // Decode base64 string to bytes and save using writeBytesToTemp
     try {
       Uint8List decodedBytes = base64.decode(encoded as String);
-      // updated flutter filehandler for this to work 
+      // updated flutter filehandler for this to work
       file = await FlutterFilehandler().writeBytesToTemp(decodedBytes, ".png");
     } catch (e) {
       print("Error decoding image: $e");
@@ -76,7 +79,7 @@ class ImageObject implements IImage, DBIUploadable {
 
   @override set setImageMetadata(Map<String, List<String>> newMetadata) {
     throw UnimplementedError();
-  } 
+  }
 
   @override set setImageTitle(String newTitle) {
     String tmp = newTitle;
@@ -84,7 +87,7 @@ class ImageObject implements IImage, DBIUploadable {
       tmp = newTitle.substring(0, titleMaxLen + 1);
     }
     _title = tmp;
-  } 
+  }
 
   @override set setImageDesc(String newDesc) {
     String tmp = newDesc;
@@ -92,11 +95,11 @@ class ImageObject implements IImage, DBIUploadable {
       tmp = newDesc.substring(0, descMaxLen + 1);
     }
     _desc = tmp;
-  } 
+  }
 
   @override set setImageTags(List<String> newTags) {
     _tags = newTags;
-  } 
+  }
 
   @override set setImageFile(File imageFile) {_file = imageFile;}
 
