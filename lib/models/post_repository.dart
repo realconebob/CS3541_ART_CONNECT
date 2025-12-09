@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:art_connect/interfaces/artist_interface.dart';
 import 'package:art_connect/interfaces/database_interface.dart';
 import 'package:art_connect/interfaces/image_interface.dart';
@@ -65,13 +67,17 @@ class PostRepository {
       print('Aggregated Post ID: $post');
     }
     
-
+    Base64Decoder decoder = Base64Decoder();
+    String imageString = 'assets/images/placeholder_image.png';
+    List<int> imageBytes = decoder.convert(base64Encode(imageString.codeUnits));
+    
+   int count = 0;
   
     //things needed yet for posts: profileImage, username, postImage, caption.
     return getPostId.map((post) => { 
-      'profileImage': post.getArtists.first.getProfilePicture.getImageFile!.path,
+      'profileImage': 'https://i.pravatar.cc/150?img=${count++}',
       'username': post.getArtists.map((artist) => artist.getArtistId).join(', '),
-      'postImage': post.getArtists.first.getProfilePicture.getImageFile!.path,
+      'postImage': 'https://picsum.photos/400/250?image=${count++}',
       'likes': post.getLikes,
       'comments': post.getComments.toList(),
       'dislikes': post.getDislikes,
