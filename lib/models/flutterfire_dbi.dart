@@ -37,6 +37,7 @@ enum FFDBIFields {
   // IN GENERAL, DO NOT EDIT STRINGS IN THIS FILE ONCE A COMMIT HAS BEEN MADE. IT WILL BREAK THINGS
   blockedUsers("blocked_users"),
   followedUsers("followed_users"),
+  followers("followers"),
   posts("posts"),
   profilePicture("profile_picture"),
   images("images");
@@ -51,14 +52,158 @@ class FlutterFireDBI implements DBI {
   final FirebaseFirestore _firebase;
   final Security _secgate;
 
-  FlutterFireDBI._()
-    : _firebase = FirebaseFirestore.instance,
-      _secgate = Security();
+  FlutterFireDBI._():
+    _firebase = FirebaseFirestore.instance,
+    _secgate = Security();
 
   factory FlutterFireDBI() {
     return _instance;
   }
 
+  static FlutterFireDBI get getInstance => _instance;
+
+  String _buildChatId(String userAId, String userBId) {
+    final users = [userAId, userBId]..sort();
+    return '${users[0]}_${users[1]}';
+  }
+
+  Future<String?> findOrCreateChat({
+    required String userAId,
+    required String userBId,
+  }) async {
+    try {
+      final chatId = _buildChatId(userAId, userBId);
+      final chatRef = _firebase.collection('chats').doc(chatId);
+      return await chatRef
+        .get()
+        .then(
+          (chatSnap) async {
+            if(!chatSnap.exists) {
+              await chatRef.set({
+                'users': [userAId, userBId],
+                'lastMessage': '',
+                'lastTimeStamp': FieldValue.serverTimestamp(),
+              });
+            }
+
+            return chatId;
+          },
+          onError: (e) => print('error in findOrCreateChat: $e')
+        );
+
+    // TODO: This block may now be redundant due to using .then(, onError:)
+    } catch (e) {
+      print('error in findOrCreateChat: $e');
+      return null;
+    }
+  }
+
+  Future<bool> sendMessage({
+    required String chatId,
+    required String senderId,
+    required String text,
+  }) async {
+    try {
+      final trimmed = text.trim();
+      if (trimmed.isEmpty) return false;
+
+      final chatRef = _firebase.collection('chats').doc(chatId);
+      final messagesRef = chatRef.collection('messages');
+
+      await messagesRef.add({
+        'senderId': senderId,
+        'text': trimmed,
+        'timestamp': FieldValue.serverTimestamp(),
+      });
+
+      await chatRef.update({
+        'lastMessage': trimmed,
+        'updatedAt': FieldValue.serverTimestamp(),
+      });
+      return true;
+    } catch (e) {
+      print('error sending message');
+      return false;
+    }
+  }
+
+  Stream<QuerySnapshot<Map<String, dynamic>>> getMessagesStream(String chatId) {
+    return _firebase
+        .collection('chats')
+        .doc(chatId)
+        .collection('messages')
+        .orderBy('timestamp')
+        .snapshots();
+  }
+
+  Stream<QuerySnapshot<Map<String, dynamic>>> getUserChatsStream(String userId) {
+    return _firebase
+        .collection('chats')
+        .where('users', arrayContains: userId)
+        .orderBy('lastTimeStamp', descending: true)
+        .snapshots();
+  }
+
+
+    Future<bool> deleteChat(String chatId) async {
+  try {
+    final chatRef = _firebase.collection('chats').doc(chatId);
+    final messagesRef = chatRef.collection('messages');
+
+    final messages = await messagesRef.get();
+    for (var msg in messages.docs) {
+      await msg.reference.delete();
+    }
+    await chatRef.delete();
+
+    return true;
+  } catch (e) {
+    print("Error deleting chat: $e");
+    return false;
+  }
+}
+
+
+
+  // search
+  @override
+  Future<List<IArtist>> searchArtistsByName(String query) async {
+    if (query.isEmpty) return [];
+
+    print("DEBUG: Searching for username starting with: $query");
+
+    try {
+      final querySnapshot = await _firebase
+          .collection(FFDBICollections.artists.getPath)
+          .where('username', isGreaterThanOrEqualTo: query)
+          .where('username', isLessThan: '$query\uf8ff')
+          .get();
+
+      print("DEBUG: Found ${querySnapshot.docs.length} matching documents");
+
+      List<IArtist> results = [];
+      for (var doc in querySnapshot.docs) {
+
+       if (_secgate.getCurrentUser != null && doc.id == _secgate.getCurrentUser!.getArtistId) continue;
+
+        final data = doc.data();
+        final stringData = data.map((key, value) => MapEntry(key, value.toString()));
+        stringData['artistId'] = doc.id;
+
+        try {
+           results.add(await Artist.artistFactory(this, stringData));
+        } catch (e) {
+           print("Error creating artist object for search result ${doc.id}: $e");
+        }
+      }
+      return results;
+    } catch (e) {
+      print("Search Error: $e");
+      return [];
+    }
+  }
+
+  // follow logic
   @override
   Future<bool> addBlocked(List<IArtist> toBlock, {required IArtist target}) async {
     if (!_secgate.checkAuth(target)) return false;
@@ -213,7 +358,7 @@ class FlutterFireDBI implements DBI {
     return await ImageObject.imagesFromDB(this, data[FFDBIFields.images.getPath], target);
   }
 
-  static DBI get getInstance => _instance;
+ 
 
   @override
   Future<List<IPost>?> getPosts({required IArtist target}) async {

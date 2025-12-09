@@ -51,7 +51,7 @@ class AddArtPresenter {
   }
 
   Future<File?> pickImageFromGallery() async {
-    final XFile? image = await picker.pickImage(source: ImageSource.gallery);
+    final XFile? image = await picker.pickImage(source: ImageSource.gallery, imageQuality: 25);
 
     if (image != null) {
       final fileToReturn = File(image.path);

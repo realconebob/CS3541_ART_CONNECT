@@ -92,6 +92,8 @@ class ImageObject implements IImage {
 
   
 
+  
+
   static Future<List<ImageObject>> imagesFromDB(
     DBI database,
     List<String> imageIds,
@@ -138,7 +140,7 @@ class ImageObject implements IImage {
       tmp = newTitle.substring(0, titleMaxLen + 1);
     }
     _title = tmp;
-  } // TODO: Consider constraints
+  }
 
   @override
   set setImageDesc(String newDesc) {
@@ -147,12 +149,12 @@ class ImageObject implements IImage {
       tmp = newDesc.substring(0, descMaxLen + 1);
     }
     _desc = tmp;
-  } // TODO: Consider constraints
+  }
 
   @override
   set setImageTags(List<String> newTags) {
     _tags = newTags;
-  } // TODO: Consider constraints
+  }
 
   @override
   set setImageMetadata(Map<String, List<String>> newMetadata) {
