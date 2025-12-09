@@ -243,6 +243,7 @@ class FlutterFireDBI implements DBI {
   @override
   Future<List<String>?> getRandomArtistIds({required int max}) async {
     if(max <= 0) return null;
+
     List<String> res = [];
 
     QuerySnapshot<Map<String, dynamic>> querySnapshot = await _firebase
@@ -252,14 +253,17 @@ class FlutterFireDBI implements DBI {
             (querySnapshot) {
                 return querySnapshot;
             },
-            onError: (e) => print("Error getting artist ids: $e")
+            onError: (e) {
+              print("Error getting artist ids: $e");
+              return null;
+            }
         );
 
-    for(var docSanpshot in querySnapshot.docs) {
-        res.add(docSanpshot.id);
+    for(var docSnapshot in querySnapshot.docs) {
+        res.add(docSnapshot.id);
     }
 
-    return res;
+    return res.take(max).toList();
   }
 
   @override

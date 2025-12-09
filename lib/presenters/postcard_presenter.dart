@@ -21,7 +21,19 @@ class PostcardPresenter extends ChangeNotifier {
 
     
     final nextPosts = await _repository.fetchPosts(_posts.length, _postsToLoad);
+    if(nextPosts.isEmpty){
+      print('No posts fetched in this load.');
+    }
+    for (var post in nextPosts) {
+     print('Fetched post: $post');
+    }
     _posts.addAll(nextPosts);
+    if(_posts.isEmpty){
+      print('No more posts to load.');
+    }
+    for (var post in _posts) {
+        print('Loaded post: $post');
+    }
 
     _isLoadingMore = false;
     notifyListeners();

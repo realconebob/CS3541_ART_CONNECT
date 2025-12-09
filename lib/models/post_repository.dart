@@ -60,8 +60,10 @@ class PostRepository {
      }
      
     }
+    for (IPost post in getPostId) {
+      print('Post ID in final loop: $post');
+    }
     
-
     //things needed yet for posts: profileImage, username, postImage, caption.
     return getPostId.map((post) => { 
       'profileImage': post.getArtists.first.getProfilePicture.getImageFile!.path,
@@ -71,13 +73,14 @@ class PostRepository {
       'comments': post.getComments.toList(),
       'dislikes': post.getDislikes,
     }).toList();
+    
+    
   }
 
   Future<List<Map<String, dynamic>>> fetchPosts(int start, int count) async {
-  await Future.delayed(const Duration(seconds: 1));
-  final end = (start + count).clamp(0, (await allPosts).length);
-  return (await allPosts).sublist(start, end);
-
+    await Future.delayed(const Duration(seconds: 1));
+    final end = (start + count).clamp(0, (await allPosts).length);
+    return (await allPosts).sublist(start, end);
   }
   get totalPosts async => (await allPosts).length;
 
