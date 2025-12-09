@@ -43,9 +43,9 @@ class PostRepository {
       print( 'Artist Username: ${artistObjects.getUsername}');
       print("Artist Biography: ${artistObjects.getBiography}");
 
-     List<IPost>? getPostId = await _dbi.getPosts(target: artistObjects);
+     List<IPost>? _getPostId = await _dbi.getPosts(target: artistObjects);
 
-     for(IPost post in getPostId!){
+     for(IPost post in _getPostId!){
       print('Post ID: ${post.getPostId}');
       print('profile image path: ${post.getArtists.first.getProfilePicture.getImageFile!.path}');
       print('Post Owners: ${post.getArtists.map((artist) => artist.getArtistId).join(', ')}');
@@ -55,26 +55,29 @@ class PostRepository {
 
      }
 
-     if(getPostId != null) {
-     print('Number of posts retrieved: ${getPostId.length}');
+     if(_getPostId.isEmpty){
+      print('No posts found for artist ID: $artistId');
+  
      }
-     
+      getPostId.addAll(_getPostId);
     }
-    for (IPost post in getPostId) {
-      print('Post ID in final loop: $post');
+    for(var post in getPostId) {
+      print('Aggregated Post ID: $post');
     }
     
+
+  
     //things needed yet for posts: profileImage, username, postImage, caption.
     return getPostId.map((post) => { 
       'profileImage': post.getArtists.first.getProfilePicture.getImageFile!.path,
-      'username': {post.getArtists.map((artist) => artist.getArtistId).join(', ')},
+      'username': post.getArtists.map((artist) => artist.getArtistId).join(', '),
       'postImage': post.getArtists.first.getProfilePicture.getImageFile!.path,
       'likes': post.getLikes,
       'comments': post.getComments.toList(),
       'dislikes': post.getDislikes,
     }).toList();
     
-    
+     
   }
 
   Future<List<Map<String, dynamic>>> fetchPosts(int start, int count) async {
