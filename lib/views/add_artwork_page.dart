@@ -37,20 +37,19 @@ class AddArtworkPage extends StatefulWidget {
 
 class _AddArtworkPageState extends State<AddArtworkPage> {
   //final _formKey = GlobalKey<FormState>();
-  String imageId = '';
+
   File? _imageFile;
-  String imageTitle = '';
-  String imageDescription = '';
-  List<String> imageTags = [];
-  final AddArtPresenter _addArtPresenter = AddArtPresenter();
+
   
+  final AddArtPresenter _addArtPresenter = AddArtPresenter();
+
   
     
   // 1. Add Controllers
   final _titleController = TextEditingController();
   final _descriptionController = TextEditingController();
   final _tagsController = TextEditingController();
-  
+    final _formKey = GlobalKey<FormState>();
   // 2. Add loading state
   bool _isLoading = false;
 
@@ -65,9 +64,13 @@ class _AddArtworkPageState extends State<AddArtworkPage> {
 
   // 4. Implement the Post function
   Future<void> postArtwork() async {
-    /*if (!_formKey.currentState!.validate()) {
+    if (!_formKey.currentState!.validate()) {
+      ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('invalid input')),
+    );
       return; // Don't post if form is invalid
-    }*/
+    }
+
     if (_imageFile == null) {
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(content: Text('Please select an image')),
@@ -98,8 +101,8 @@ class _AddArtworkPageState extends State<AddArtworkPage> {
         'id': postRef.id,
         'owners': [userId],
         'title': _titleController.text,
-        'description': _descriptionController.text,
-        'tags': _tagsController.text.split(','),
+        'description': _descriptionController.text.trim(),
+        'tags': _tagsController.text.split(',').map((e)=> e.trim()).where((e) => e.isNotEmpty).toList(),
       };
 
       // 4. Set the data in Firestore
@@ -161,6 +164,7 @@ class _AddArtworkPageState extends State<AddArtworkPage> {
         child: Padding(
           padding: const EdgeInsets.all(16.0),
           child: Form(
+            key: _formKey,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -204,27 +208,31 @@ class _AddArtworkPageState extends State<AddArtworkPage> {
                     labelText: 'Title',
                     border: OutlineInputBorder(),
                   ),
-                  /*onChanged: (value) {
-                    setState(() {
-                      imageTitle = value;
-                    });
-                  },*/
+                  validator: (value) {
+                  if (value == null || value.isEmpty) {
+                    return 'Please enter a title';
+                  }
+                  return null;
+                },
                 ),
                 const SizedBox(height: 16),
                 TextFormField(
-                  onChanged: (value) {
-                    setState(() {
-                      imageDescription = value;
-                    });
-                  },
+                  
                   controller: _descriptionController,
                   decoration: const InputDecoration(
                     labelText: 'Description',
                     border: OutlineInputBorder(),
                     alignLabelWithHint: true,
                   ),
+                  validator: (value) {
+                  if (value == null || value.isEmpty) {
+                    return 'Please enter a title';
+                    }
+                  },
                   maxLines: 5,
+                  
                 ),
+                
                 const SizedBox(height: 16),
                 TextFormField(
                   
@@ -234,6 +242,11 @@ class _AddArtworkPageState extends State<AddArtworkPage> {
                     hintText: 'e.g., painting, digital, watercolor',
                     border: OutlineInputBorder(),
                   ),
+                  validator: (value) {
+                  if (value == null || value.isEmpty) {
+                    return 'Please enter a title';
+                    }
+                  },
                 ),
               ],
             ),
