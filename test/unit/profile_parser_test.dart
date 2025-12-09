@@ -26,12 +26,12 @@ void main() {
     test('parseCategories handles list conversion correctly', () {
       //case1:  lsit is valid
       final data = {
-        'art_categories': ['Oil', 'Acrylic']
+        'art_categories': ['Ceramics', 'Textile Art']
       };
       final result = ProfileParser.parseCategories(data);
       
       expect(result.length, 2);
-      expect(result.first, 'Oil');
+      expect(result.first, 'Ceramics');
 
       // case2:  NULL data returns empty list
       expect(ProfileParser.parseCategories(null), isEmpty);
